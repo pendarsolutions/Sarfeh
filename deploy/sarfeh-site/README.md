@@ -23,6 +23,9 @@ visitor ─ Cloudflare ─ mn2-nginx (edge.conf: /sarfeh/) ─ sarfeh-site:80 (n
 | `state/stats.json` | Visit counts per day, and GitHub's numbers per day |
 | `stats/` | The owner's panel, served at `/sarfeh/stats/` behind a password |
 | `stats-auth/htpasswd`, `state/stats-password.txt` | The panel's password: as nginx checks it, and as the owner types it |
+| `state/submissions.db`, `state/submissions/` | Providers' price submissions and their files (container `sarfeh-submit`, [docs/provider-submissions.md](../../docs/provider-submissions.md)); reviewed at `/sarfeh/admin/` with the panel's password |
+| `state/admin-secret`, `state/admin-nginx.conf` | The header nginx adds to the owner's requests to that service; made once by `deploy.sh` |
+| `state/smtp.json`, `state/admin-notify.json` | Optional: email to providers, and a Telegram message to the owner on a new request (not set up as of 2026-11-29) |
 
 ## Deploying a change to the site
 
