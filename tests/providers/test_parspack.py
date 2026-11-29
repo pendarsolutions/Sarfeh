@@ -97,3 +97,30 @@ def test_sync_against_the_seed_changes_nothing(snapshot):
     a = ParsPackAdapter()
     plan = plan_sync(a, raw(), snapshot.provider_items("parspack"))
     assert plan.applicable and plan.changes == []
+
+
+def test_the_page_of_29_november_2026_keeps_its_table_in_a_json_script():
+    # ParsPack moved its table from a script constant into a JSON script and marks datacenters it doesn't sell in
+    # (Tehran16 and Tehran1 that day); the read used to fail with "pricing table not found". 1 GB of RAM is no longer
+    # sold; the other prices are the same as on 24 November.
+    page = gzip.decompress(FIX.with_name("parspack-2026-11-29.html.gz").read_bytes()).decode()
+    assert "const productDataAllLocations" not in page
+    by = {i.sku: i for i in ParsPackAdapter().normalize_catalog(raw(page))}
+    assert (by["PP-CPU-2"].daily_price_toman, by["PP-RAM-4"].daily_price_toman, by["PP-DISK-50"].daily_price_toman) == (
+        D(21047), D(33675), D(8143))
+    assert "PP-RAM-1" not in by and by["PP-RAM-2"].daily_price_toman == D(18489)
+
+
+def test_a_datacenter_that_cant_be_ordered_doesnt_count():
+    page = gzip.decompress(FIX.with_name("parspack-2026-11-29.html.gz").read_bytes()).decode()
+    head, rest = page.split("data-server-custom>", 1)
+    body, tail = rest.split("</script>", 1)
+    data = json.loads(body)
+    centers = [dc for city in data["locations"]["Iran"]["cities"] for dc in city["data_centers"]]
+    off = next(dc for dc in centers if dc["available"] is False)
+    off["billings"]["pricingTable"]["linux"]["2048"]["ram"] += 1  # a price no one can pay
+    assert ParsPackAdapter().normalize_catalog(raw(f"{head}data-server-custom>{json.dumps(data)}</script>{tail}"))
+    for dc in centers:
+        dc["available"] = False
+    with pytest.raises(ParseError, match="can be ordered"):
+        ParsPackAdapter().normalize_catalog(raw(f"{head}data-server-custom>{json.dumps(data)}</script>{tail}"))

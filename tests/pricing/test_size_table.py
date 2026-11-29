@@ -66,7 +66,7 @@ def test_two_cores_four_gb_and_fifty_gb_of_disk(snapshot):
         "Cost-Optimized 4 (Economy)", "1770000", "unlimited")
     assert (by["hostiran"]["cluster"], by["hostiran"]["generation"], by["hostiran"]["disk_type"]) == (
         "کلاستر اقتصادی", "G8", "ssd")
-    assert {"id": "terms_by_provider", "date": "2026-11-28"} in by["hostiran"]["conditions"]
+    assert {"id": "terms_by_provider", "date": "2026-11-29"} in by["hostiran"]["conditions"]
     assert not any(c["id"] == "traffic_not_stated" for o in by.values() for c in o["conditions"])
     # a provider that doesn't name its clusters, or an offer built from component prices or by size, names none
     assert all((by[p]["cluster"], by[p]["generation"]) == (None, None) for p in ("mobinhost", "arvancloud", "parspack"))

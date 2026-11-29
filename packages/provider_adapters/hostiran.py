@@ -29,7 +29,7 @@ and their plain plan names as SKUs, so they stay the same rows on the change rec
 cluster ("General Purpose 4 (Enterprise)"): the engine finds a plan by its SKU and the page prints it as the name.
 
 Prices in the API are in Rial (the table HostIran sent shows the same numbers in Toman, a tenth). The API states no
-traffic terms, IPv4 or CPU class; HostIran stated them in writing to Pendar on 2026-11-28 (TERMS), for its cloud
+traffic terms, IPv4 or CPU class; HostIran stated them in writing to Pendar on 2026-11-29 (TERMS), for its cloud
 servers as a whole: download traffic is free and billed at 1,000 Toman a GB only where its abuse policy applies, upload
 traffic is free in every case, the first IP address is free, and CPU resources are dedicated. Every row carries them,
 with `terms_stated_on`, so the page can say where they come from: they aren't in the source the prices are read from.
@@ -54,7 +54,7 @@ from .base import HttpAdapterMixin, ParseError, RawCatalog, SourceBlockedError, 
 CHALLENGE_MARKERS = ("Transferring to the website", "isTehranTimezone", "error-section--waiting")
 RIAL_PER_TOMAN = Decimal(10)
 #: HostIran's terms for its cloud servers, which its price API doesn't carry: stated by HostIran in writing on this date
-TERMS_STATED_ON = "2026-11-28"
+TERMS_STATED_ON = "2026-11-29"
 TERMS = {
     "traffic_policy": "unlimited",  # download free, upload free in every case
     "abuse_download_toman_per_gb": 1000,  # download, only where HostIran's abuse policy applies

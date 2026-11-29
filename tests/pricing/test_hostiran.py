@@ -35,7 +35,7 @@ def test_the_page_shows_its_cheapest_cluster_for_a_size_and_says_which(snapshot)
     # its terms, as HostIran stated them in writing: free traffic (billed only under its abuse policy), one IPv4 free
     assert (hostiran["traffic"], hostiran["cpu_shared"]) == ("unlimited", False)
     assert hostiran["conditions"] == [{"id": "ipv4_included"}, {"id": "traffic_abuse_rate", "toman": "1000"},
-                                      {"id": "terms_by_provider", "date": "2026-11-28"}]
+                                      {"id": "terms_by_provider", "date": "2026-11-29"}]
     # at 8 vCPU, 16 GB and 200 GB it is the enterprise cluster (G9) with economy disks, HDD and SSD together
     offers, _ = offers_for(snapshot, 8, 16, 200)
     hostiran = next(o for o in offers if o["provider_id"] == "hostiran")

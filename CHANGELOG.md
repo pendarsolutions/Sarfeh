@@ -7,7 +7,7 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
-- **HostIran's traffic, IPv4 and CPU terms**, as HostIran stated them in writing on 2026-11-28 (its price API
+- **HostIran's traffic, IPv4 and CPU terms**, as HostIran stated them in writing on 2026-11-29 (its price API
   has none): download traffic is free and billed at 1,000 Toman a GB only under its abuse policy, upload is
   free, the first IPv4 is free, and CPUs are dedicated. Its plans are now priced exactly, and the price page says
   these terms are HostIran's written statement instead of "priced without traffic".

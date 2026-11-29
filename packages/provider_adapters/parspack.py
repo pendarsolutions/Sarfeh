@@ -2,11 +2,17 @@
 
 The page's own calculator charges, per day: disk price + RAM price + CPU price, each looked up in this table.
 Only Iranian datacenters and Linux prices are read. Monthly prices are 30 x the daily price, the engine's month.
+
+Where the table is: until 2026-11-28 a script constant (`const productDataAllLocations = {...}`); since 2026-11-29 a
+JSON script (`<script type="application/json" data-server-custom>`, under "locations"), where each datacenter also
+says whether it can be ordered (`available`). Both are read, so saved pages of either kind still work. A datacenter
+that can't be ordered is left out: its prices are no one's to pay, and a difference there shouldn't fail the read.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from decimal import Decimal
 from typing import Any
 
@@ -14,7 +20,8 @@ from pricing_engine.models import CatalogItem
 
 from .base import HttpAdapterMixin, ParseError, RawCatalog, base_item
 
-MARKER = "const productDataAllLocations"
+MARKER = "const productDataAllLocations"  # until 2026-11-28
+JSON_SCRIPT = re.compile(r'<script type="application/json" data-server-custom>(.*?)</script>', re.S)  # since 2026-11-29
 DAYS_PER_MONTH = Decimal(30)
 FAMILY = "cloud_server"
 
@@ -25,18 +32,34 @@ def _priced(table: dict[str, Any]) -> dict[str, Any]:
     return {k: {part: v[part] for part in ("cpu", "ram", "hdd")} for k, v in table.items() if k.isdigit()}
 
 
-def _table(content: str) -> dict[str, Any]:
+def _locations(content: str) -> Any:
+    """The page's locations, from its JSON script or, on a page from before 2026-11-29, its script constant."""
+    for m in JSON_SCRIPT.finditer(content):
+        try:
+            data = json.loads(m.group(1))
+        except ValueError as exc:
+            raise ParseError(f"ParsPack page data isn't JSON: {exc}") from exc
+        if isinstance(data, dict) and "locations" in data:
+            return data["locations"]
     start = content.find(MARKER)
     if start < 0:
         raise ParseError("ParsPack pricing table not found on the page")
     try:
-        locations = json.JSONDecoder().raw_decode(content[content.index("{", start):])[0]
-        centers = [dc for city in locations["Iran"]["cities"] for dc in city["data_centers"]]
+        return json.JSONDecoder().raw_decode(content[content.index("{", start):])[0]
+    except ValueError as exc:
+        raise ParseError(f"ParsPack pricing table not understood: {exc}") from exc
+
+
+def _table(content: str) -> dict[str, Any]:
+    locations = _locations(content)
+    try:
+        centers = [dc for city in locations["Iran"]["cities"] for dc in city["data_centers"]
+                   if dc.get("available", True) is not False]  # older pages don't say: every one could be ordered
         tables = [dc["billings"]["pricingTable"]["linux"] for dc in centers]
-    except (ValueError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ParseError(f"ParsPack pricing table not understood: {exc}") from exc
     if not tables:
-        raise ParseError("no Iranian ParsPack datacenters found")
+        raise ParseError("no Iranian ParsPack datacenter that can be ordered")
     try:
         priced = [_priced(t) for t in tables]
     except (KeyError, TypeError) as exc:
