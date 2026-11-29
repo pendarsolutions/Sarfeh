@@ -2,7 +2,7 @@ import { Fragment, useRef, useState, type CSSProperties } from "react";
 import { Lockup, PoweredBy } from "./Brand";
 import { Icon, type IconName } from "./Icon";
 import { formatWhole, localizeDigits } from "./format";
-import { GUIDE, INSTALL_COMMAND, LICENSE, PRICES, RELEASES, REPO } from "./links";
+import { GUIDE, INSTALL_COMMAND, LICENSE, PRICES, RELEASES, REPO, SUBMIT } from "./links";
 import { useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
@@ -357,6 +357,7 @@ export function Landing() {
         <span>{t("lpFooter")}</span>
         <a href={REPO}>GitHub</a>
         <a href={GUIDE}>{t("lpLinkGuide")}</a>
+        <a href={SUBMIT}>{t("lpSubmitLink")}</a>
         <a href={LICENSE}>{t("lpLicense")}</a>
         <span>© {localizeDigits("2026", lang)}</span>
         <PoweredBy />

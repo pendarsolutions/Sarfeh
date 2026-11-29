@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 # Dependencies: requirements.txt / requirements-dev.txt (pinned; used by Docker and CI).
 
 [tool.pytest.ini_options]
-pythonpath = ["packages", "apps/api", "apps/worker", "apps/relay", "."]
+pythonpath = ["packages", "apps/api", "apps/worker", "apps/relay", "apps/submit", "."]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 filterwarnings = ["ignore::DeprecationWarning"]
@@ -21,4 +21,4 @@ select = ["E4", "E7", "E9", "F", "I", "B"]
 ignore = ["B008", "E741"]  # Depends() defaults are idiomatic FastAPI; `l` = line item
 
 [tool.ruff.lint.isort]
-known-first-party = ["pricing_engine", "recommendation_engine", "provider_adapters", "ai_gateway", "invoice_parser", "shared_types", "fleet", "finops_api", "finops_worker", "tests"]
+known-first-party = ["pricing_engine", "recommendation_engine", "provider_adapters", "ai_gateway", "invoice_parser", "shared_types", "fleet", "finops_api", "finops_worker", "finops_submit", "tests"]

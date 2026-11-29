@@ -16,6 +16,8 @@ services:
       # the owner's panel at /sarfeh/stats/ (stats.py writes it), and the password file that guards it
       - ./stats:/usr/share/nginx/stats:ro
       - ./stats-auth:/etc/nginx/sarfeh-stats:ro
+      # the secret nginx adds to the owner's requests to the submission service (deploy.sh writes it)
+      - ./state/admin-nginx.conf:/etc/nginx/sarfeh-admin.conf:ro
     networks: [infrastructure_default]
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/sarfeh/"]
@@ -23,6 +25,23 @@ services:
       timeout: 5s
       retries: 3
     mem_limit: 64m
+  # Provider price submissions (apps/submit; docs/provider-submissions.md): nginx above passes /sarfeh/api/ here. It
+  # runs the code in ./src (the reader's checkout) and writes the reader's state and the site's price files.
+  submit:
+    build: {context: ./src, dockerfile: apps/submit/Dockerfile}
+    image: sarfeh-submit:local
+    container_name: sarfeh-submit
+    restart: unless-stopped
+    volumes:
+      - ./src:/src:ro
+      - ./state:/state
+      - ./www:/www
+    environment:
+      SARFEH_STATE_DIR: /state
+      SARFEH_WWW_DIR: /www
+      SARFEH_PUBLIC_URL: https://pendarsolutions.ir/sarfeh
+    networks: [infrastructure_default]
+    mem_limit: 256m
 networks:
   infrastructure_default:
     external: true

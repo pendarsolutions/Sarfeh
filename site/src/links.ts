@@ -11,6 +11,9 @@ const BASE = import.meta.env.BASE_URL;
 export const HOME = BASE;
 export const PRICES = `${BASE}prices/`;
 export const PRICES_JSON = `${BASE}prices.json`;
+/** where providers put their prices (src/Submit.tsx), and the submit service behind it (docs/provider-submissions.md) */
+export const SUBMIT = `${BASE}submit/`;
+export const API = `${BASE}api/`;
 export const CHANGES_JSON = `${BASE}changes.json`;
 export const WRONG_PRICE = `${REPO}/issues/new?template=wrong-price.md`;
 export const CPU_MODEL = `${REPO}/issues/new?template=cpu-model.md`;

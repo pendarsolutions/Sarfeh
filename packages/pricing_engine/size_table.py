@@ -92,6 +92,9 @@ def _conditions(priced: PriceBreakdown, row: CatalogItem | None, pol: dict[str, 
     if attrs.get("abuse_download_toman_per_gb") is not None and attrs.get("traffic_policy") == "unlimited":
         # traffic is free, but traffic the provider judges abuse is billed per GB
         out.append({"id": "traffic_abuse_rate", "toman": _serialize(Decimal(str(attrs["abuse_download_toman_per_gb"])))})
+    if attrs.get("submitted_on"):
+        # prices and terms the provider submitted itself (apps/submit), not read from its own pages
+        out.append({"id": "submitted_by_provider", "date": attrs["submitted_on"]})
     if attrs.get("terms_stated_on"):
         # terms the provider stated in writing, not in the source its prices are read from: the page says so
         out.append({"id": "terms_by_provider", "date": attrs["terms_stated_on"]})

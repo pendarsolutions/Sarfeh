@@ -8,26 +8,45 @@ const pendar = fileURLToPath(new URL("../apps/web/src/pendar", import.meta.url))
 
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-/** /prices without its last slash goes to the price page, as static hosts do for a folder. Left alone, Vite's own
- *  servers (npm run dev, npm run preview) answer it with the home page. */
-const toPrices: Connect.NextHandleFunction = (req, res, next) => {
+/** A page's folder without its last slash (/prices, /submit, /admin) goes to the page, as static hosts do for a
+ *  folder. Left alone, Vite's own servers (npm run dev, npm run preview) answer it with the home page. */
+const FOLDERS = new Set(["/prices", "/submit", "/admin"]);
+const toFolder: Connect.NextHandleFunction = (req, res, next) => {
   const [path, query] = (req.url ?? "").split("?");
-  if (path !== "/prices") return next();
-  res.writeHead(302, { Location: `/prices/${query ? `?${query}` : ""}` });
+  if (!FOLDERS.has(path)) return next();
+  res.writeHead(302, { Location: `${path}/${query ? `?${query}` : ""}` });
   res.end();
 };
 const pricesSlash: Plugin = {
-  name: "prices-trailing-slash",
-  configureServer: (server) => void server.middlewares.use(toPrices),
-  configurePreviewServer: (server) => void server.middlewares.use(toPrices),
+  name: "folder-trailing-slash",
+  configureServer: (server) => void server.middlewares.use(toFolder),
+  configurePreviewServer: (server) => void server.middlewares.use(toFolder),
+};
+
+/** The submit service (apps/submit) in development: <base>api/... goes to it with that prefix taken off, as its routes
+ *  are /preview, /submissions, /admin/... Point SUBMIT_API elsewhere if it runs on another port. */
+const base = process.env.SITE_BASE ?? "/";
+const apiPrefix = `${base}api`;
+const apiProxy = {
+  [apiPrefix]: {
+    target: process.env.SUBMIT_API ?? "http://127.0.0.1:8000",
+    changeOrigin: true,
+    rewrite: (path: string) => path.slice(apiPrefix.length) || "/",
+  },
 };
 
 export default defineConfig({
   // where the site is served: "/" by default, or a folder such as SITE_BASE=/sarfeh/ for pendarsolutions.ir/sarfeh/
-  base: process.env.SITE_BASE ?? "/",
+  base,
   plugins: [react(), pricesSlash],
-  // two pages: the home page, and the price comparison at /prices/
-  build: { rollupOptions: { input: { home: page("index.html"), prices: page("prices/index.html") } } },
+  // the home page, the price comparison at /prices/, where providers submit prices at /submit/, and the owner's
+  // review of those at /admin/ (behind a password on the server)
+  build: {
+    rollupOptions: {
+      input: { home: page("index.html"), prices: page("prices/index.html"), submit: page("submit/index.html"), admin: page("admin/index.html") },
+    },
+  },
   resolve: { alias: { "@pendar": pendar } },
-  server: { port: 5174, fs: { allow: [fileURLToPath(new URL("..", import.meta.url))] } },
+  server: { port: 5174, fs: { allow: [fileURLToPath(new URL("..", import.meta.url))] }, proxy: apiProxy },
+  preview: { proxy: apiProxy },
 });

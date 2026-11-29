@@ -10,7 +10,7 @@ import { Lockup, PoweredBy } from "./Brand";
 import { Icon } from "./Icon";
 import { formatWhole, localizeDigits } from "./format";
 import type { Lang } from "./lang";
-import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, WRONG_PRICE } from "./links";
+import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, SUBMIT, WRONG_PRICE } from "./links";
 import { useT, type Key } from "./strings";
 
 interface Offer {
@@ -89,7 +89,7 @@ interface ChangeEvent {
   at: string;
   provider_id: string;
   since: string | null;
-  /** read | file | added (a provider that joined the page) */
+  /** read | file | provider (submitted by the provider itself) | added (a provider that joined the page) */
   source: string;
   /** the date the provider itself puts on its prices, if it states one */
   price_date?: string | null;
@@ -139,6 +139,7 @@ function conditionText(c: Condition, t: (k: Key) => string, lang: Lang): string 
   if (c.id === "traffic_not_stated") return t("prCondTrafficNotStated");
   if (c.id === "traffic_abuse_rate" && c.toman) return fill(t("prCondTrafficAbuse"), { amount: formatWhole(c.toman, lang) });
   if (c.id === "terms_by_provider" && c.date) return fill(t("prCondTermsByProvider"), { date: day(c.date, lang) });
+  if (c.id === "submitted_by_provider" && c.date) return fill(t("prCondSubmitted"), { date: day(c.date, lang) });
   if (c.id === "ipv4_priced" && c.toman) return fill(t("prCondIpv4Priced"), { amount: formatWhole(c.toman, lang) });
   if (c.id === "thirty_day_plan") return t("prCondThirtyDay");
   if (c.id === "setup_fee" && c.days) return fill(t("prCondSetupFee"), { n: localizeDigits(String(c.days), lang) });
@@ -370,6 +371,9 @@ function Comparison({ table }: { table: Table }) {
             </ul>
           </div>
         )}
+        <p className="note pr-submit-link">
+          <a href={SUBMIT}>{t("prSubmitLink")}</a>
+        </p>
       </section>
     </>
   );
@@ -417,6 +421,7 @@ function EventCard({ e, changes }: { e: ChangeEvent; changes: Changes }) {
     e.counts.changed > e.changed.length && fill(t("prChCut"), { n: n(e.counts.changed - e.changed.length) }),
     e.price_date && fill(t("prChPriceDate"), { date: day(e.price_date, lang) }),
     e.source === "file" && t("prChByHand"),
+    e.source === "provider" && t("prChByProvider"),
   ].filter((x): x is string => Boolean(x));
   const headline =
     e.counts.changed > 0 &&
@@ -646,6 +651,7 @@ export function Prices() {
       <footer className="lp-footer">
         <span>{t("lpFooter")}</span>
         <a href={REPO}>GitHub</a>
+        <a href={SUBMIT}>{t("lpSubmitLink")}</a>
         <a href={LICENSE}>{t("lpLicense")}</a>
         <span>© {localizeDigits("2026", lang)}</span>
         <PoweredBy />

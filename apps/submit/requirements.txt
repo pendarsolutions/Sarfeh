@@ -1,0 +1,12 @@
+# What the submission service's container installs (apps/submit/Dockerfile): itself, and the reader code it runs on
+# approval (packages/pricing_engine, packages/provider_adapters, scripts/refresh_prices.py). Versions come from
+# constraints.txt, like every other image.
+beautifulsoup4
+cryptography
+fastapi
+httpx
+lxml
+openpyxl
+pydantic
+python-multipart
+uvicorn

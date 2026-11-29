@@ -30,14 +30,22 @@ too) also signs the whole catalog and sends it there, which is where installatio
 
 It is sent every run, even when no price moved: the service keeps a catalog only if it is newer, the read dates in it
 show installations that the prices were checked again, and a mirror that was down catches up on the next run.
+
+Plans a provider submitted itself (apps/submit, docs/provider-submissions.md) are put in the same state by
+apply_submission, when the owner approves them; a provider that isn't in the seed comes with its name, policy and VAT
+rule (`submitted_providers`), merged into the catalog here. No adapter reads them, so a run leaves them as they are.
+Both writers take state_lock() first.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
+import copy
 import json
 import sys
+from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -50,7 +58,7 @@ import price_feed  # noqa: E402
 
 from pricing_engine import load_seed_snapshot  # noqa: E402
 from pricing_engine.catalog import CatalogSnapshot  # noqa: E402
-from pricing_engine.models import CatalogItem  # noqa: E402
+from pricing_engine.models import BillingRule, CatalogItem, Provider  # noqa: E402
 from pricing_engine.size_table import size_table  # noqa: E402
 from provider_adapters import (  # noqa: E402
     ADAPTERS,
@@ -71,6 +79,32 @@ OLD_AFTER_DAYS = 14
 def _dump(item: CatalogItem) -> dict[str, Any]:
     """A row as stored: its own fields only (computed ones such as price_rial are worked out again on load)."""
     return item.model_dump(mode="json", include=set(CatalogItem.model_fields))
+
+
+@contextlib.contextmanager
+def state_lock(state_path: Path) -> Iterator[None]:
+    """Hold the state's lock (prices.lock beside it): the timer's run and an approved submission both read, change and
+    write the state, and neither may write over the other's change. Where there's no fcntl (Windows) it's a no-op:
+    the server is Linux, and a laptop runs one at a time."""
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(state_path.with_name("prices.lock"), "a", encoding="utf-8") as f:
+        try:
+            import fcntl
+        except ImportError:
+            yield
+            return
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def save_state(state: dict[str, Any], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(path)
 
 
 def _load_state(path: Path) -> dict[str, Any]:
@@ -132,6 +166,8 @@ def refresh(state: dict[str, Any], *, only: set[str], approve: set[str], timeout
                 "source_url": raw.source_url,
                 "items": [_dump(i) for i in outside + fresh],
             }
+            # the provider's own source again: terms it once submitted no longer describe these rows
+            state.get("submitted_providers", {}).pop(pid, None)
             entry["applied"] = True
         reports.append(entry)
     state["updated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
@@ -178,13 +214,79 @@ def import_file(state: dict[str, Any], path: Path, *, approve: set[str]) -> dict
 
 
 def snapshot_from(state: dict[str, Any], at: datetime) -> CatalogSnapshot:
-    """The catalog with every provider read live replaced by its last good rows."""
+    """The catalog with every provider read live replaced by its last good rows, and the providers that submitted
+    their prices merged in: a new one with its name, policy and VAT rule; one already in the seed with its policy
+    updated by the terms it submitted."""
     seed = load_seed_snapshot(snapshot_at=at)
+    providers, policy, rules = dict(seed.providers), copy.deepcopy(seed.policy), dict(seed.billing_rules)
+    for pid, sub in state.get("submitted_providers", {}).items():
+        if pid not in providers and sub.get("provider"):
+            providers[pid] = Provider.model_validate(sub["provider"])
+        policy["providers"][pid] = {**policy["providers"].get(pid, {}), **sub["policy"]}
+        for r in sub.get("billing_rules", []):
+            rules[r["rule_id"]] = BillingRule.model_validate(r)
     live = {pid: [CatalogItem.model_validate(i) for i in p["items"]] for pid, p in state["providers"].items()}
     items = [i for i in seed.items if i.provider_id not in live] + [i for rows in live.values() for i in rows]
-    return CatalogSnapshot(providers=seed.providers, items=items, billing_rules=seed.billing_rules, policy=seed.policy,
+    return CatalogSnapshot(providers=providers, items=items, billing_rules=rules, policy=policy,
                            equivalence_rules=seed.equivalence_rules, recommendation_rules=seed.recommendation_rules,
                            snapshot_at=at)
+
+
+def apply_submission(state: dict[str, Any], provider_id: str, items: list[CatalogItem], *, at: datetime,
+                     read_on: datetime, source_url: str, provider: dict[str, Any] | None, policy: dict[str, Any],
+                     billing_rules: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Put a provider's approved submission in `state`: its plans replace the provider's rows, dated `read_on` (when
+    the provider sent them), and its terms go in `submitted_providers`. Returns the change as an event (at `at`, when
+    it is approved) for a provider already on the page; a new one gets its "joined" event from joined()."""
+    seed = load_seed_snapshot()
+    kept = state["providers"].get(provider_id)
+    previous = ([CatalogItem.model_validate(i) for i in kept["items"]] if kept
+                else [i for i in seed.items if i.provider_id == provider_id])
+    event = None
+    if previous:
+        since = kept["read_on"][:10] if kept else seed.snapshot_at.date().isoformat()
+        event = price_feed.event(provider_id, previous, items, at, since=since, source="provider")
+    state["providers"][provider_id] = {
+        "read_on": read_on.isoformat(timespec="seconds"),
+        "source_url": source_url,
+        "source": "submission",
+        "items": [_dump(i) for i in items],
+    }
+    state.setdefault("submitted_providers", {})[provider_id] = {
+        "provider": None if provider_id in seed.providers else provider,
+        "policy": policy,
+        "billing_rules": billing_rules,
+    }
+    state["updated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    return event
+
+
+def provider_names(snap: CatalogSnapshot) -> dict[str, dict[str, str]]:
+    return {pid: {"name_fa": p.name_fa or p.name_en, "name_en": p.name_en} for pid, p in snap.providers.items()}
+
+
+def write_outputs(state: dict[str, Any], feed: dict[str, Any], out: Path, now: datetime) -> int:
+    """Write the page's price table (out) and its record of changes (changes.json beside it), each whole or not at
+    all. Returns the table's size in bytes."""
+    text = render(state, now)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="\n")
+    tmp.replace(out)  # a reader never sees half a file
+    changes = out.with_name("changes.json")
+    tmp = changes.with_suffix(".tmp")
+    tmp.write_text(price_feed.published(feed, provider_names(snapshot_from(state, now))), encoding="utf-8",
+                   newline="\n")
+    tmp.replace(changes)
+    return len(text.encode())
+
+
+def publish_if_set_up(state: dict[str, Any], state_path: Path, now: datetime) -> list[str]:
+    """Send the catalog to the price service when publish.json beside the state file says where."""
+    publish = state_path.with_name("publish.json")
+    if not publish.exists():
+        return []
+    return publish_catalog(state, now, json.loads(publish.read_text(encoding="utf-8")), state_path.parent)
 
 
 def joined(feed: dict[str, Any], state: dict[str, Any], at: datetime) -> list[dict[str, Any]]:
@@ -270,10 +372,14 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=60.0)
     args = ap.parse_args()
 
+    with state_lock(args.state):
+        return _run(args)
+
+
+def _run(args: argparse.Namespace) -> int:
     state = _load_state(args.state)
     feed_path = args.state.with_name("price-changes.json")
     feed = price_feed.load(feed_path)
-    seed = load_seed_snapshot()
     known = feed.get("providers_seen")
     new_providers = joined(feed, state, datetime.now(UTC))
     price_feed.add(feed, new_providers)
@@ -294,34 +400,20 @@ def main() -> int:
             reports = refresh(state, only=set(args.only), approve=set(args.approve), timeout_s=args.timeout,
                               saved=saved)
         _print_report(reports)
-        args.state.parent.mkdir(parents=True, exist_ok=True)
-        tmp = args.state.with_suffix(".tmp")
-        tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-        tmp.replace(args.state)
+        save_state(state, args.state)
         price_feed.add(feed, [r["event"] for r in reports if r.get("event")])
         notify = args.state.with_name("notify.json")
         if notify.exists():
-            names = {pid: p.name_fa or p.name_en for pid, p in seed.providers.items()}
+            names = {pid: n["name_fa"] for pid, n in provider_names(snapshot_from(state, datetime.now(UTC))).items()}
             posted = price_feed.post_pending(feed, json.loads(notify.read_text(encoding="utf-8")), names)
             if posted:
                 print(f"posted {posted} price change(s)")
         price_feed.save(feed_path, feed)
     now = datetime.now(UTC)
-    text = render(state, now)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = args.out.with_suffix(".tmp")
-    tmp.write_text(text, encoding="utf-8", newline="\n")
-    tmp.replace(args.out)  # a reader never sees half a file
-    providers = {pid: {"name_fa": p.name_fa or p.name_en, "name_en": p.name_en} for pid, p in seed.providers.items()}
-    changes = args.out.with_name("changes.json")
-    tmp = changes.with_suffix(".tmp")
-    tmp.write_text(price_feed.published(feed, providers), encoding="utf-8", newline="\n")
-    tmp.replace(changes)
-    print(f"wrote {args.out} ({len(text.encode()) // 1024} KB)")
-    publish = args.state.with_name("publish.json")
-    if publish.exists():
-        for line in publish_catalog(state, now, json.loads(publish.read_text(encoding="utf-8")), args.state.parent):
-            print(f"published to {line}")
+    size = write_outputs(state, feed, args.out, now)
+    print(f"wrote {args.out} ({size // 1024} KB)")
+    for line in publish_if_set_up(state, args.state, now):
+        print(f"published to {line}")
     return 0
 
 

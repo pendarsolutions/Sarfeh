@@ -1638,3 +1638,339 @@ ul.plain {
     text-align: start;
   }
 }
+
+/* ---- Where providers submit prices (src/Submit.tsx), and the owner's review of them (src/Admin.tsx) ---- */
+.pr-submit-link {
+  margin: 0;
+}
+.sb-main {
+  gap: var(--spacing-6);
+}
+.sb-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+.sb-section,
+.ad-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  min-inline-size: 0;
+  padding: var(--spacing-5);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+}
+.sb-section h2,
+.ad-detail-head h2 {
+  margin: 0;
+  font: var(--type-heading-small);
+}
+.sb-section > p,
+.ad-block > p {
+  margin: 0;
+}
+.sb-subhead,
+.ad-block h3 {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--color-ink-muted);
+}
+/* fields side by side where there's room, one under another on a phone */
+.sb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing-20) * 3)), 1fr));
+  gap: var(--spacing-4);
+}
+.sb-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-inline-size: 0;
+}
+.sb-field label {
+  font: var(--type-label);
+}
+.sb-field p {
+  margin: 0;
+}
+.sb-field input:not([type="file"]),
+.sb-field textarea {
+  inline-size: 100%;
+}
+.sb-field input[type="file"] {
+  padding-block: var(--spacing-2);
+  inline-size: 100%;
+}
+.sb-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sb-options legend {
+  padding: 0;
+  margin-block-end: var(--spacing-2);
+  font: var(--type-label);
+}
+.sb-radios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+/* a choice with a line of explanation: the whole box can be pressed */
+.sb-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  border: 1px solid var(--color-line-control);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.sb-radio:has(input:checked) {
+  border-color: var(--color-action-default);
+  background: var(--color-surface-sunken);
+}
+.sb-radio input {
+  flex: none;
+  margin-block-start: 2px;
+}
+.sb-radio > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-inline-size: 0;
+}
+.sb-radio strong {
+  font: var(--type-body);
+  font-weight: var(--font-weight-bold);
+}
+.sb-error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font: var(--type-body-small);
+}
+.sb-ok {
+  margin: 0;
+  color: var(--color-success-text);
+  font: var(--type-body-small);
+}
+.sb-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+}
+.sb-check p {
+  margin: 0;
+}
+.sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.sb-actions p {
+  margin: 0;
+}
+.sb-notice {
+  margin: 0;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-plaster);
+  overflow-wrap: anywhere;
+}
+.sb-notice p {
+  margin: 0;
+}
+.sb-notice p + p,
+.sb-notice ul {
+  margin-block-start: var(--spacing-2);
+}
+.sb-notice-good {
+  background: var(--color-success-surface);
+  color: var(--color-success-text);
+}
+.sb-notice-warn {
+  background: var(--color-warning-surface);
+  color: var(--color-warning-text);
+}
+.sb-notice-bad {
+  background: var(--color-danger-surface);
+  color: var(--color-danger-text);
+}
+.sb-sent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+.sb-issues {
+  margin: 0;
+  padding-inline-start: var(--spacing-5);
+  font: var(--type-body-small);
+}
+.sb-issues-bad {
+  color: var(--color-danger-text);
+}
+/* a table of plans scrolls inside its own box, never the page */
+.sb-table-wrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-control);
+}
+.sb-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: var(--type-body-small);
+}
+.sb-table th,
+.sb-table td {
+  padding: var(--spacing-2) var(--spacing-3);
+  text-align: start;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--color-line-default);
+}
+.sb-table th {
+  font: var(--type-label);
+  color: var(--color-ink-muted);
+  background: var(--color-surface-sunken);
+}
+/* names and datacenters wrap, so the numbers stay on one line and a wide screen needs no scrolling */
+.sb-table td.sb-wrap {
+  white-space: normal;
+  min-inline-size: 12ch;
+  overflow-wrap: anywhere;
+}
+.sb-table tr:last-child td {
+  border-block-end: 0;
+}
+.sb-table .sb-row-bad td {
+  background: var(--color-danger-surface);
+}
+.sb-table .sb-row-issues td {
+  white-space: normal;
+  color: var(--color-danger-text);
+  background: var(--color-danger-surface);
+}
+/* a row's problems stay in the part of the box on screen, wrapped to it, however far the table scrolls */
+.sb-row-issues .sb-issues {
+  position: sticky;
+  inset-inline-start: var(--spacing-3);
+  max-inline-size: min(100%, calc(100vw - var(--spacing-20) - var(--spacing-8)));
+}
+.ad-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+.ad-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+.ad-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1);
+  inline-size: 100%;
+  padding: var(--spacing-4);
+  text-align: start;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ad-item:hover {
+  border-color: var(--color-line-control);
+  background: var(--color-surface-sunken);
+}
+.ad-item-head,
+.ad-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+.ad-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  min-inline-size: 0;
+}
+.ad-detail > p {
+  margin: 0;
+}
+.ad-meta {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  margin: 0;
+  padding: 0;
+}
+.ad-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing-20) * 3)), 1fr));
+  gap: var(--spacing-4);
+}
+/* each label above its value: an address gets the box's whole width instead of breaking mid-word beside its label */
+.ad-dl {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ad-dl dt {
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+}
+.ad-dl dd {
+  margin: 0 0 var(--spacing-2);
+}
+.ad-dl dd:last-child {
+  margin-block-end: 0;
+}
+.ad-terms,
+.ad-diff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding-inline-start: var(--spacing-5);
+}
+.ad-diff > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  overflow-wrap: anywhere;
+}
+.ad-removed {
+  color: var(--color-danger-text);
+}
+.ad-published {
+  margin: 0;
+  padding-inline-start: var(--spacing-5);
+  overflow-wrap: anywhere;
+}
+.ad-decide .sb-field textarea,
+.ad-decide .sb-field input {
+  max-inline-size: calc(var(--spacing-20) * 6);
+}
+@media (max-width: 720px) {
+  .sb-section,
+  .ad-block {
+    padding: var(--spacing-4);
+  }
+}

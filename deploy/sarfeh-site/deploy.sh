@@ -6,6 +6,17 @@ HOST="${1:-ubuntu@159.195.110.103}"
 cd "$(dirname "$0")/../.."
 (cd site && MSYS2_ENV_CONV_EXCL=SITE_BASE SITE_BASE=/sarfeh/ npm run build)
 tar -C site/dist --exclude=./prices.json -czf - . | ssh "$HOST" 'mkdir -p ~/sarfeh/www && tar -C ~/sarfeh/www -xzf -'
-ssh "$HOST" 'cd ~/sarfeh/src && git pull -q --ff-only && cp deploy/sarfeh-site/compose.yml deploy/sarfeh-site/site.conf deploy/sarfeh-site/stats.py ~/sarfeh/ \
-  && cd ~/sarfeh && mkdir -p logs stats stats-auth && docker compose up -d --quiet-pull && docker exec sarfeh-site nginx -s reload'
+ssh "$HOST" 'bash -s' <<'REMOTE'
+set -euo pipefail
+cd ~/sarfeh/src && git pull -q --ff-only
+cp deploy/sarfeh-site/compose.yml deploy/sarfeh-site/site.conf deploy/sarfeh-site/stats.py ~/sarfeh/
+cd ~/sarfeh && mkdir -p logs stats stats-auth state
+# the secret nginx adds to the owner's requests to the submission service, made once (docs/provider-submissions.md);
+# nginx's include of it must exist before the container starts, or Docker mounts an empty folder in its place
+if [ ! -s state/admin-secret ]; then (umask 077; head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' > state/admin-secret); fi
+(umask 077; printf 'proxy_set_header X-Sarfeh-Admin "%s";\n' "$(cat state/admin-secret)" > state/admin-nginx.conf)
+docker compose up -d --build --quiet-pull
+docker compose restart submit >/dev/null  # it runs the code in ./src, pulled above
+docker exec sarfeh-site nginx -t -q && docker exec sarfeh-site nginx -s reload
+REMOTE
 echo "deployed: https://pendarsolutions.ir/sarfeh/prices/"

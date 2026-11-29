@@ -39,7 +39,7 @@ WIDTHS = (320, 360)
 SETTLE_S = 2.0
 PAGES = ("/", "/?lang=en", "/prices/?cpu=2&ram=4&disk=50", "/prices/?cpu=2&ram=4&disk=50&lang=en",
          "/prices/?cpu=16&ram=64&disk=400", "/prices/?cpu=16&ram=64&disk=400&lang=en", "/prices/?view=changes",
-         "/prices/?view=changes&lang=en")
+         "/prices/?view=changes&lang=en", "/submit/", "/submit/?lang=en", "/submit/?verified=0")
 BROWSERS = ("google-chrome", "chromium", "chromium-browser", "microsoft-edge",
             r"C:\Program Files\Google\Chrome\Application\chrome.exe",
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -133,6 +133,7 @@ async def _check(site: int, debug: int) -> tuple[list[str], list[str]]:
                 await cdp("Page.navigate", url=f"http://127.0.0.1:{site}{path}")
                 ready = ("!!document.querySelector('.pr-event')" if "view=changes" in path
                          else "!!document.querySelector('.pr-offer')" if path.startswith("/prices")
+                         else "!!document.querySelector('.sb-form')" if path.startswith("/submit")
                          else "!!document.querySelector('.lp')")
                 for _ in range(60):
                     await asyncio.sleep(0.25)

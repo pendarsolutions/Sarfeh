@@ -386,17 +386,24 @@ def _price_fixed_sku(b: _Builder, ctx: BillingContext, pol: dict[str, Any]) -> N
 
 def _fixed_ipv4(b: _Builder, row: CatalogItem) -> None:
     """A plan's public IPv4: included at no cost where the provider's catalog says how many come with it (the
-    ipv4_included attribute), otherwise one assumed included, since most plan pages don't say."""
+    ipv4_included attribute, which may be 0), otherwise one assumed included, since most plan pages don't say. An
+    address beyond the included ones is priced at ipv4_extra_toman (a month) where the catalog states it."""
     q, ips = b.r.quantity, b.r.effective_ipv4_count
     stated = row.attributes.get("ipv4_included")
     if ips == 0:
         return
-    if isinstance(stated, int) and not isinstance(stated, bool) and stated > 0:
+    if isinstance(stated, int) and not isinstance(stated, bool) and stated >= 0:
         included = Decimal(stated)
-        b.priced("ipv4", "Public IPv4 (included with the plan)", row, min(ips, included) * q, ZERO, "ip_month",
-                 note=f"{row.provider_id} states {stated} public IPv4 included with each plan")
+        if stated:
+            b.priced("ipv4", "Public IPv4 (included with the plan)", row, min(ips, included) * q, ZERO, "ip_month",
+                     note=f"{row.provider_id} states {stated} public IPv4 included with each plan")
         if ips > included:
-            b.missing("ipv4.extra", "price_toman", f"additional IPv4 price for {row.provider_id} is not in the seed")
+            extra = row.attributes.get("ipv4_extra_toman")
+            if extra is not None:
+                b.priced("ipv4.extra", "Public IPv4 (beyond the plan's)", row, (ips - included) * q,
+                         Decimal(str(extra)), "ip_month", note=f"{row.provider_id}'s stated price for one more address")
+            else:
+                b.missing("ipv4.extra", "price_toman", f"additional IPv4 price for {row.provider_id} is not in the seed")
         return
     if ips > 1:
         b.missing("ipv4.extra", "price_toman", f"additional IPv4 price for {row.provider_id} is not in the seed")
@@ -461,8 +468,9 @@ def _fixed_traffic(b: _Builder, row: CatalogItem, pol: dict[str, Any], ctx: Bill
         else:
             upload = b.require("traffic.upload", "expected_monthly_upload_gb")
             used = None if download is None or upload is None else download + upload
-            b.assume(f"{row.provider_id}: catalog does not state which direction the included traffic covers; "
-                     "download + upload is compared against the quota (conservative).")
+            if direction != "both":  # "both": the provider says both directions count against the quota
+                b.assume(f"{row.provider_id}: catalog does not state which direction the included traffic covers; "
+                         "download + upload is compared against the quota (conservative).")
         _within_quota(b, row, used)
         return
     b.missing("traffic", "traffic_policy", f"{row.provider_id} {row.sku}: traffic terms are not in the seed catalog")

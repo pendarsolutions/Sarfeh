@@ -54,3 +54,47 @@ def test_a_second_ipv4_is_not_guessed(snapshot):
 def test_vat_is_a_separate_line(snapshot):
     p = price_resource(jaraghe(download="0", upload="0"), snapshot, BillingContext(include_tax=True))
     assert [(t.code, t.subtotal_toman) for t in p.tax_lines] == [("tax.vat", D(49536))]
+
+
+def test_a_stated_zero_ipv4_is_not_assumed_and_a_stated_extra_price_is_used(snapshot):
+    # a provider that says no address comes with the plan: the address is not free; with its price for one, priced
+    row = next(i for i in snapshot.items if i.provider_id == "trusthost" and i.sku == "جرقه")
+    for attrs, expect in (({"ipv4_included": 0}, "unavailable"), ({"ipv4_included": 0, "ipv4_extra_toman": "150000"}, "priced"),
+                          ({"ipv4_included": 1, "ipv4_extra_toman": "150000"}, "second")):
+        snap = _with(snapshot, row, attrs)
+        r = jaraghe(download="0", upload="0", ipv4=True)
+        if expect == "second":
+            r.ipv4_count = D(2)
+        p = price_resource(r, snap)
+        if expect == "unavailable":
+            assert any(u.component == "ipv4.extra" for u in p.unavailable)
+            assert not any(c.status == LineStatus.ASSUMED_INCLUDED for c in p.components)
+        else:
+            extra = next(c for c in p.components if c.code == "ipv4.extra")
+            assert (extra.quantity, extra.subtotal_toman) == (1, D(150000))
+
+
+def _with(snapshot, row, attrs):
+    from pricing_engine.catalog import CatalogSnapshot
+
+    changed = row.model_copy(update={"attributes": {**row.attributes, **attrs}})
+    return CatalogSnapshot(providers=snapshot.providers, policy=snapshot.policy, billing_rules=snapshot.billing_rules,
+                           equivalence_rules=snapshot.equivalence_rules, recommendation_rules=snapshot.recommendation_rules,
+                           snapshot_at=snapshot.snapshot_at,
+                           items=[changed if i.id == row.id else i for i in snapshot.items])
+
+
+def test_a_quota_that_counts_both_directions_says_so_without_an_assumption(snapshot):
+    import copy
+
+    from pricing_engine.catalog import CatalogSnapshot
+
+    policy = copy.deepcopy(snapshot.policy)
+    policy["providers"]["trusthost"]["included_traffic_direction"] = "both"
+    snap = CatalogSnapshot(providers=snapshot.providers, policy=policy, billing_rules=snapshot.billing_rules,
+                           equivalence_rules=snapshot.equivalence_rules, recommendation_rules=snapshot.recommendation_rules,
+                           snapshot_at=snapshot.snapshot_at, items=snapshot.items)
+    # جرقه's 100 GB: 60 down + 30 up fits; the engine doesn't hedge about the direction
+    p = price_resource(jaraghe(download="60", upload="30"), snap)
+    assert p.status == PriceStatus.EXACT
+    assert not any("direction" in a for a in p.assumptions)
