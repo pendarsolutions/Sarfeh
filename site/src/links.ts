@@ -10,6 +10,9 @@ export const INSTALL_COMMAND = `curl -fsSL ${INSTALL_URL} | sudo bash`;
 const BASE = import.meta.env.BASE_URL;
 export const HOME = BASE;
 export const PRICES = `${BASE}prices/`;
+/** the owner's pages, behind the password: price submissions, and the visit counts deploy/sarfeh-site/stats.py writes */
+export const ADMIN = `${BASE}admin/`;
+export const ADMIN_VISITS = `${BASE}admin/visits/`;
 export const PRICES_JSON = `${BASE}prices.json`;
 /** where providers put their prices (src/Submit.tsx), and the submit service behind it (docs/provider-submissions.md) */
 export const SUBMIT = `${BASE}submit/`;

@@ -21,9 +21,9 @@ visitor ─ Cloudflare ─ mn2-nginx (edge.conf: /sarfeh/) ─ sarfeh-site:80 (n
 | `compose.yml`, `site.conf`, `stats.py` | Copied from here by `deploy.sh` |
 | `logs/access.log` | The site's requests since the last count; `stats.py` empties it every ten minutes |
 | `state/stats.json` | Visit counts per day, and GitHub's numbers per day |
-| `stats/` | The owner's panel, served at `/sarfeh/stats/` behind a password |
+| `stats/` | The visit counts, served at `/sarfeh/admin/visits/` behind the admin password (beside the price submissions at `/sarfeh/admin/`) |
 | `stats-auth/htpasswd`, `state/stats-password.txt` | The panel's password: as nginx checks it, and as the owner types it |
-| `state/submissions.db`, `state/submissions/` | Providers' price submissions and their files (container `sarfeh-submit`, [docs/provider-submissions.md](../../docs/provider-submissions.md)); reviewed at `/sarfeh/admin/` with the panel's password |
+| `state/submissions.db`, `state/submissions/` | Providers' price submissions and their files (container `sarfeh-submit`, [docs/provider-submissions.md](../../docs/provider-submissions.md)); reviewed at `/sarfeh/admin/` (the "Price submissions" tab), with the same password |
 | `state/admin-secret`, `state/admin-nginx.conf` | The header nginx adds to the owner's requests to that service; made once by `deploy.sh` |
 | `state/smtp.json`, `state/admin-notify.json` | Optional: email to providers, and a Telegram message to the owner on a new request (not set up as of 2026-11-29) |
 
@@ -35,7 +35,7 @@ deploy/sarfeh-site/deploy.sh        # build for /sarfeh/, copy it over, pull the
 
 ## Visits: the owner's panel
 
-https://pendarsolutions.ir/sarfeh/stats/ shows how many people opened the site, where they came from, which shared
+https://pendarsolutions.ir/sarfeh/admin/visits/ (the "Visits" tab of the admin pages; the old /sarfeh/stats/ redirects there) shows how many people opened the site, where they came from, which shared
 comparisons were opened, and GitHub's stars and installer downloads. The user name is `sarfeh`, and the password is
 on the server:
 

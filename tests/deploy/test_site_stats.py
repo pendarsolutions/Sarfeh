@@ -108,9 +108,16 @@ def test_reading_the_price_data_directly_is_counted_apart_from_the_page():
 
 
 def test_whoever_opens_the_panel_is_left_out_of_that_days_counts():
-    c = counted(line(), line(HOME), line("/sarfeh/stats/"), line(ua=PHONE),
-                line("/sarfeh/stats/", ip="9.9.9.0", status=401))  # a wrong password marks nobody
+    c = counted(line(), line(HOME), line("/sarfeh/admin/visits/"), line(ua=PHONE),
+                line("/sarfeh/admin/visits/", ip="9.9.9.0", status=401))  # a wrong password marks nobody
     assert (c["visitors"], c["own"], c["views"]) == (1, 2, {"prices": 1})
+
+
+def test_any_admin_page_marks_the_owner_as_the_panel_did():
+    # the price submissions page and its API sit beside the panel under /sarfeh/admin/, behind the same password
+    for path in ("/sarfeh/admin/", "/sarfeh/api/admin/submissions"):
+        c = counted(line(), line(path))
+        assert (c["visitors"], c["own"]) == (0, 1), path
 
 
 def test_days_are_tehran_days_and_a_finished_day_keeps_counts_only():
@@ -144,6 +151,8 @@ def test_the_panel_shows_the_counts_and_carries_no_inline_script(tmp_path):
     # the site's content policy allows scripts only from its own files, and a referrer can't put markup on the page
     assert re.findall(r"<script(?![^>]*\bsrc=)", page) == [] and "<script>alert" not in page
     assert 'href="index.html" aria-current="page"' in page
+    # served at /sarfeh/admin/visits/, with the admin bar back to the price submissions at /sarfeh/admin/
+    assert '<a href="../">Price submissions</a><a href="./" aria-current="page">Visits</a>' in page
 
 
 def test_github_is_read_at_most_once_an_hour_and_a_failure_keeps_the_last_figures():

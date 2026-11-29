@@ -37,7 +37,7 @@ email link ----------------> GET  /api/verify      (pending)
 | `smtp.json` | `{"host", "port", "username", "password", "from", "security": "ssl" or "starttls"}` | no emails: a request goes to the admin page unconfirmed, marked so; a rejection note isn't sent |
 | `admin-notify.json` | `{"telegram": {"token", "chat_id"}}`: a message to the owner when a request is confirmed | no message |
 
-The admin page uses the stats panel's password (`stats-auth/htpasswd`).
+The admin page uses the same password as the visit counts beside it at `/sarfeh/admin/visits/` (`stats-auth/htpasswd`); one sign-in covers both.
 
 ## The spreadsheet
 

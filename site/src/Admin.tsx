@@ -1,9 +1,11 @@
 /**
- * The owner's page (behind the stats panel's password): providers' price submissions, each with its plans and what it
- * would change on the price page, and one button that puts it there (docs/provider-submissions.md).
+ * The owner's page (behind the admin password, beside the visit counts at admin/visits/): providers' price
+ * submissions, each with its plans and what it would change on the price page, and one button that puts it there
+ * (docs/provider-submissions.md).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatWhole, localizeDigits } from "./format";
+import { ADMIN, ADMIN_VISITS } from "./links";
 import { PlanTable, Shell } from "./Shell";
 import { useT, type Key } from "./strings";
 import {
@@ -427,6 +429,12 @@ export function Admin() {
 
   return (
     <Shell>
+      <nav className="ad-nav" aria-label={t("adNavLabel")}>
+        <a href={ADMIN} aria-current="page">
+          {t("adNavSubmissions")}
+        </a>
+        <a href={ADMIN_VISITS}>{t("adNavVisits")}</a>
+      </nav>
       <div className="pr-head">
         <h1>{t("adTitle")}</h1>
       </div>

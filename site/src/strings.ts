@@ -341,6 +341,9 @@ const S = {
   sbColOrder: ["لینک سفارش", "Order link"],
   // ---- the owner's page (src/Admin.tsx)
   adTitle: ["درخواست‌های ثبت قیمت", "Price submissions"],
+  adNavLabel: ["بخش مدیریت", "Admin"],
+  adNavSubmissions: ["درخواست‌های ثبت قیمت", "Price submissions"],
+  adNavVisits: ["بازدیدها", "Visits"],
   adEmailOff: [
     "ارسال ایمیل راه‌اندازی نشده: درخواست‌ها تأییدنشده می‌رسند و دلیل رد به ارائه‌دهنده ایمیل نمی‌شود.",
     "Email isn't set up: requests arrive unconfirmed, and rejection notes aren't emailed.",

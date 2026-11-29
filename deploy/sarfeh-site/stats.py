@@ -2,13 +2,14 @@
 """Visit counts for pendarsolutions.ir/sarfeh/, read from the web server's own log: the owner's private panel.
 
 sarfeh-stats.timer runs this every ten minutes (see README.md). A run takes the access log away from nginx, adds
-what is in it to the counts in state/stats.json, deletes it, and writes the panel's pages into stats/. Nothing runs
-in a visitor's browser and no cookie is set.
+what is in it to the counts in state/stats.json, deletes it, and writes the panel's pages into stats/, which nginx
+serves at /sarfeh/admin/visits/ beside the price submissions page (/sarfeh/admin/). Nothing runs in a visitor's
+browser and no cookie is set.
 
 What is kept is counts per day. To count a person once a day, a visitor is the pair (address without its last part,
 browser), hashed with a random key that is thrown away when the day ends: the counts can't be traced back to anyone,
 or joined from one day to the next. Automated requests are counted apart. So are the owner's own visits: whoever
-opens the panel is left out of that day's counts.
+opens an admin page (behind the password) is left out of that day's counts.
 
 Standard library only, so it runs with the server's own python3.
 """
@@ -38,6 +39,9 @@ REPO = "pendarsolutions/Sarfeh"
 CONTAINER = "sarfeh-site"
 PAGES = {BASE: "home", BASE + "prices/": "prices"}
 PAGE_NAMES = {"prices": "Price comparison", "home": "Home page"}
+#: the owner's pages, behind the password: opening one marks that visitor as the owner for the day (stats/ is where
+#: the panel was until 2026-11-29; it now redirects)
+OWNER_PATHS = (BASE + "admin/", BASE + "api/admin/", BASE + "stats/")
 
 #: apps that fetch a page once to draw a link preview, when someone pastes the link. Checked in this order.
 PREVIEWS = (("linkedinbot", "LinkedIn"), ("telegrambot", "Telegram"), ("whatsapp", "WhatsApp"), ("slackbot", "Slack"),
@@ -151,7 +155,7 @@ def record(state: dict[str, Any], hit: dict[str, Any]) -> None:
                                     "automated": 0})
     who = hashlib.sha256(f"{day['key']}|{short_address(hit['ip'])}|{ua}".encode()).hexdigest()[:16]
 
-    if path.startswith(BASE + "stats/"):
+    if path.startswith(OWNER_PATHS):
         day["visitors"].setdefault(who, {})["owner"] = True
         return
     if path == BASE + "prices.json":
@@ -315,6 +319,11 @@ h1 { font-size:20px; margin:0; } h2 { font-size:15px; margin:0 0 12px; }
 p { margin:0; } a { color:inherit; }
 .top { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; justify-content:space-between; }
 .muted { color:var(--ink2); font-size:13px; }
+.admin-nav { display:flex; gap:4px; border-bottom:1px solid var(--grid); margin:0 0 16px; }
+.admin-nav a { padding:10px 14px; margin-bottom:-1px; border-bottom:2px solid transparent; text-decoration:none;
+  color:var(--ink2); font-weight:600; }
+.admin-nav a:hover { color:var(--ink); }
+.admin-nav a[aria-current] { color:var(--ink); border-bottom-color:var(--series); }
 .ranges { display:flex; gap:4px; margin:16px 0 20px; }
 .ranges a { padding:6px 12px; border-radius:6px; text-decoration:none; color:var(--ink2); }
 .ranges a:hover { background:var(--ring); }
@@ -537,7 +546,7 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
         "A visitor is counted once a day. Someone who comes back another day is counted again, because nothing is "
         "kept that could recognise them.",
         f"Left out: {plural(total['automated'], 'automated request')} (crawlers and scripts), and "
-        f"{plural(total['own'], 'page view')} of your own. Opening this panel marks that device and network as you "
+        f"{plural(total['own'], 'page view')} of your own. Opening an admin page marks that device and network as you "
         "for the rest of the day.",
         "No cookie is set and no script runs on the public pages. Addresses are logged without their last part, and "
         "the log is emptied every ten minutes.",
@@ -549,6 +558,7 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
 <meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark">
 <title>Sarfeh visits</title><style>{STYLE}</style></head>
 <body><main>
+<nav class="admin-nav" aria-label="Admin"><a href="../">Price submissions</a><a href="./" aria-current="page">Visits</a></nav>
 <div class="top"><h1>Sarfeh visits</h1>
 <p class="muted">Updated {day_name(updated.date())}, {updated:%H:%M} Tehran time</p></div>
 <nav class="ranges" aria-label="Period">{links}</nav>
