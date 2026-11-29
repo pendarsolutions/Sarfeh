@@ -97,6 +97,11 @@ def _annotate(level: str, title: str, message: str) -> None:
         print(f"::{level} title={title}::{text}")
 
 
+class _BrowserError(Exception):
+    """The browser answered a command with an error. For an evaluation that usually means the page was between two
+    documents (a navigation still committing), which passes: see settled()."""
+
+
 async def _check(site: int, debug: int) -> tuple[list[str], list[str]]:
     for _ in range(100):
         try:
@@ -119,12 +124,26 @@ async def _check(site: int, debug: int) -> tuple[list[str], list[str]]:
                 msg = json.loads(await ws.recv())
                 if msg.get("id") == sent:
                     if "error" in msg:
-                        raise SystemExit(f"{method}: {msg['error']}")
+                        raise _BrowserError(f"{method}: {msg['error']}")
                     return msg.get("result", {})
 
         async def value(expression: str):
-            return (await cdp("Runtime.evaluate", returnByValue=True, awaitPromise=True,
-                              expression=expression))["result"].get("value")
+            answer = await cdp("Runtime.evaluate", returnByValue=True, awaitPromise=True, expression=expression)
+            if "exceptionDetails" in answer:
+                raise _BrowserError(f"evaluating on the page: {json.dumps(answer['exceptionDetails'])[:300]}")
+            return answer["result"].get("value")
+
+        async def settled(expression: str):
+            """value(), asked again while the page is between documents. On a slow machine a question can arrive
+            just as a navigation commits ("Cannot find context", "Execution context was destroyed"); that used to
+            end the whole check, now and then, with nothing measured."""
+            for attempt in range(8):
+                try:
+                    return await value(expression)
+                except _BrowserError:
+                    if attempt == 7:
+                        raise
+                    await asyncio.sleep(0.5)
 
         await cdp("Page.enable")
         for width in WIDTHS:
@@ -137,21 +156,24 @@ async def _check(site: int, debug: int) -> tuple[list[str], list[str]]:
                          else "!!document.querySelector('.lp')")
                 for _ in range(60):
                     await asyncio.sleep(0.25)
-                    if await value(ready):
-                        break
+                    try:
+                        if await value(ready):
+                            break
+                    except _BrowserError:
+                        continue  # still between the last page and this one: not ready yet
                 else:
                     failures.append(f"{path} at {width}px: the page never rendered")
                     continue
                 await asyncio.sleep(0.5)
                 # the text is drawn in a fallback font until the web font arrives (font-display: swap), and a slow
                 # runner can still be in that moment: measure the page as people see it once it has loaded
-                await value("document.fonts.ready.then(() => true)")
-                seen = await value(MEASURE)
+                await settled("document.fonts.ready.then(() => true)")
+                seen = await settled(MEASURE)
                 if seen["page"] > seen["screen"]:
                     # a moment of loading can stick out where the loaded page doesn't; a real overflow stays
                     first = seen
                     await asyncio.sleep(SETTLE_S)
-                    seen = await value(MEASURE)
+                    seen = await settled(MEASURE)
                     if seen["page"] <= seen["screen"]:
                         passing.append(f"{path} at {width}px was {first['page']}px wide while loading, then fit: "
                                        + " | ".join(first["culprits"]))
@@ -201,6 +223,10 @@ def main() -> int:
                                    stderr=subprocess.DEVNULL)
         try:
             failures, passing = asyncio.run(_check(_serve(site_dir), debug))
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 - whatever stopped it, say so where it can be read
+            # the log needs a login; an annotation doesn't. A crash is the check failing, not a page being too wide.
+            _annotate("error", "The width check itself failed", f"{type(exc).__name__}: {exc}")
+            raise
         finally:
             browser.terminate()
             try:
