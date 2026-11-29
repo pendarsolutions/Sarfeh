@@ -64,9 +64,10 @@ def test_the_iranian_clusters_sold_at_their_listed_price(items):
                                                   "cost_optimized"}
     assert {i.product_family for i in items} <= {f for _, f in HostIranAdapter.scope}
     assert {(i.source_price_date, i.billing_period) for i in items} == {("2026-11-11", "month")}
-    # what the API doesn't state stays unset, so the engine says it can't price a plan exactly instead of guessing
-    assert {(i.cpu_shared, i.included_traffic_gb) for i in items} == {(None, None)}
-    assert {i.attributes["traffic_policy"] for i in items} == {"unknown"}
+    # what the API doesn't state, HostIran stated in writing (2026-11-28): every row carries it, and the date
+    assert {(i.cpu_shared, i.included_traffic_gb) for i in items} == {(False, None)}
+    assert {(i.attributes["traffic_policy"], i.attributes["abuse_download_toman_per_gb"], i.attributes["ipv4_included"],
+             i.attributes["terms_stated_on"]) for i in items} == {("unlimited", 1000, 1, "2026-11-28")}
 
 
 def test_the_plans_hostiran_first_asked_to_be_listed_with_stay_the_same_rows(items):

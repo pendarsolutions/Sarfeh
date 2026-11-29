@@ -89,7 +89,8 @@
       "exact_eligible": true,
       "included_traffic_direction": "unspecified",
       "overage_price_known": false,
-      "ipv4_included": "unverified",
+      "ipv4_included": "stated_in_catalog",
+      "terms_evidence": "Not in HostIran's price API. HostIran stated them in writing to Pendar on 2026-11-28, for its cloud servers: download traffic is free and billed at 1,000 Toman/GB only under its abuse policy; upload traffic is free in every case; the first IP address is free; CPU resources are dedicated. The adapter puts them on every row (traffic_policy unlimited, abuse_download_toman_per_gb, ipv4_included, cpu_shared false, terms_stated_on).",
       "tax_rule": null
     },
     "trusthost": {

@@ -51,6 +51,8 @@ interface Condition {
   id: string;
   toman?: string;
   days?: number;
+  /** an ISO date, e.g. the day a provider stated its terms in writing */
+  date?: string;
 }
 interface Missing {
   provider_id: string;
@@ -135,6 +137,8 @@ function conditionText(c: Condition, t: (k: Key) => string, lang: Lang): string 
   if (c.id === "ipv4_assumed") return t("prCondIpv4Assumed");
   if (c.id === "ipv4_included") return t("prCondIpv4Included");
   if (c.id === "traffic_not_stated") return t("prCondTrafficNotStated");
+  if (c.id === "traffic_abuse_rate" && c.toman) return fill(t("prCondTrafficAbuse"), { amount: formatWhole(c.toman, lang) });
+  if (c.id === "terms_by_provider" && c.date) return fill(t("prCondTermsByProvider"), { date: day(c.date, lang) });
   if (c.id === "ipv4_priced" && c.toman) return fill(t("prCondIpv4Priced"), { amount: formatWhole(c.toman, lang) });
   if (c.id === "thirty_day_plan") return t("prCondThirtyDay");
   if (c.id === "setup_fee" && c.days) return fill(t("prCondSetupFee"), { n: localizeDigits(String(c.days), lang) });

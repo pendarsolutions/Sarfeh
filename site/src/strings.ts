@@ -119,6 +119,14 @@ const S = {
   prCondTrafficNotStated: ["بدون ترافیک حساب شده؛ ارائه‌دهنده شرایط ترافیک را منتشر نکرده", "Priced without traffic: the provider hasn't published its traffic terms"],
   prCondIpv4Assumed: ["یک IPv4 جزو پلن فرض شده؛ ارائه‌دهنده صریح ننوشته", "One IPv4 is assumed to come with the plan; the provider doesn't say"],
   prCondIpv4Included: ["یک IPv4 رایگان همراه پلن", "One IPv4 included with the plan at no cost"],
+  prCondTrafficAbuse: [
+    "دانلود و آپلود رایگان؛ فقط در صورت سوءاستفاده، دانلود گیگابایتی {amount} تومان",
+    "Download and upload are free; only if the provider finds abuse is download billed, at {amount} Toman per GB",
+  ],
+  prCondTermsByProvider: [
+    "شرایط ترافیک، IP و پردازنده را خود ارائه‌دهنده کتبی اعلام کرده ({date})",
+    "Traffic, IP and CPU terms as the provider stated them in writing ({date})",
+  ],
   prCondIpv4Priced: ["شامل {amount} تومان برای یک IPv4", "Includes {amount} Toman for one IPv4"],
   prCondThirtyDay: ["قیمت برای ۳۰ روز است، نه ماه تقویمی", "The price is for 30 days, not a calendar month"],
   prCondSetupFee: [

@@ -60,13 +60,14 @@ def test_two_cores_four_gb_and_fifty_gb_of_disk(snapshot):
     # Liara sells no 50 GB disk below its 4 vCPU plan, so its entry is bigger than the size asked for
     assert (by["liara"]["cpu"], by["liara"]["ram_gb"], by["liara"]["disk_gb"]) == ("4", "8", "80")
     assert by["liara"]["times_cheapest"] == "6.5"  # 4,800,000 against TrustHost's 737,280
-    # HostIran doesn't publish its traffic terms: the size has no traffic, so its plan is its price, and the page
-    # says what was left out. Its cheapest plan this size is in its economy cluster, and the offer says so.
+    # HostIran's traffic is free (as it stated in writing), so its plan is its price, and the page says whose word
+    # the terms are. Its cheapest plan this size is in its economy cluster, and the offer says so.
     assert (by["hostiran"]["plan"], by["hostiran"]["monthly_toman"], by["hostiran"]["traffic"]) == (
-        "Cost-Optimized 4 (Economy)", "1770000", "unknown")
+        "Cost-Optimized 4 (Economy)", "1770000", "unlimited")
     assert (by["hostiran"]["cluster"], by["hostiran"]["generation"], by["hostiran"]["disk_type"]) == (
         "کلاستر اقتصادی", "G8", "ssd")
-    assert {"id": "traffic_not_stated"} in by["hostiran"]["conditions"]
+    assert {"id": "terms_by_provider", "date": "2026-11-28"} in by["hostiran"]["conditions"]
+    assert not any(c["id"] == "traffic_not_stated" for o in by.values() for c in o["conditions"])
     # a provider that doesn't name its clusters, or an offer built from component prices or by size, names none
     assert all((by[p]["cluster"], by[p]["generation"]) == (None, None) for p in ("mobinhost", "arvancloud", "parspack"))
     assert missing == [{"provider_id": "abrha", "reason": "starting_price_only"}]

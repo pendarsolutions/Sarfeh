@@ -7,6 +7,10 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **HostIran's traffic, IPv4 and CPU terms**, as HostIran stated them in writing on 2026-11-28 (its price API
+  has none): download traffic is free and billed at 1,000 Toman a GB only under its abuse policy, upload is
+  free, the first IPv4 is free, and CPUs are dedicated. Its plans are now priced exactly, and the price page says
+  these terms are HostIran's written statement instead of "priced without traffic".
 - **TrustHost: both datacenters, shared vCPUs and an included IPv4**, as its price feed now states: each plan can be
   ordered in Fanap and Respina (Tehran), its vCPUs are shared, and one public IPv4 comes with it at no cost. A plan
   row with `ipv4_included` prices that address as an included line instead of assuming it, and the price page says

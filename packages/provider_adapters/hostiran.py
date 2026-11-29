@@ -29,8 +29,10 @@ and their plain plan names as SKUs, so they stay the same rows on the change rec
 cluster ("General Purpose 4 (Enterprise)"): the engine finds a plan by its SKU and the page prints it as the name.
 
 Prices in the API are in Rial (the table HostIran sent shows the same numbers in Toman, a tenth). The API states no
-traffic terms, IPv4 or CPU class, so none is set: the engine then says it can't price a plan exactly, rather than
-guess.
+traffic terms, IPv4 or CPU class; HostIran stated them in writing to Pendar on 2026-11-28 (TERMS), for its cloud
+servers as a whole: download traffic is free and billed at 1,000 Toman a GB only where its abuse policy applies, upload
+traffic is free in every case, the first IP address is free, and CPU resources are dedicated. Every row carries them,
+with `terms_stated_on`, so the page can say where they come from: they aren't in the source the prices are read from.
 
 The endpoint sits behind ArvanCloud's browser check: a client that doesn't run its JavaScript gets the check page,
 which fails the read visibly (SourceBlockedError) until HostIran exempts the path. A copy saved from a browser can be
@@ -51,6 +53,15 @@ from .base import HttpAdapterMixin, ParseError, RawCatalog, SourceBlockedError, 
 #: what ArvanCloud's browser check page contains instead of the JSON
 CHALLENGE_MARKERS = ("Transferring to the website", "isTehranTimezone", "error-section--waiting")
 RIAL_PER_TOMAN = Decimal(10)
+#: HostIran's terms for its cloud servers, which its price API doesn't carry: stated by HostIran in writing on this date
+TERMS_STATED_ON = "2026-11-28"
+TERMS = {
+    "traffic_policy": "unlimited",  # download free, upload free in every case
+    "abuse_download_toman_per_gb": 1000,  # download, only where HostIran's abuse policy applies
+    "ipv4_included": 1,  # the first IP address is free
+    "terms_stated_on": TERMS_STATED_ON,
+}
+CPU_SHARED = False  # "CPU resources are dedicated"
 
 #: (package, node, label, datacenter): the clusters read, by HostIran's own names. The label goes into the SKU of each
 #: plan: the cluster's English name or, for the professional cluster (sold in three datacenters), the datacenter's;
@@ -117,7 +128,7 @@ class HostIranAdapter(HttpAdapterMixin):
             storage_type, disk_class = DISKS[disk]
             generation = generations(data, package).get(cluster)
             attributes = {"cluster": cluster, **({"generation": generation} if generation else {}),
-                          "disk_class": disk_class}
+                          "disk_class": disk_class, **TERMS}
             plans = node["packages"]
             if not isinstance(plans, list) or not all(isinstance(p, dict) and isinstance(p.get("calculator"), dict)
                                                       for p in plans):
@@ -136,11 +147,12 @@ class HostIranAdapter(HttpAdapterMixin):
                 items.append(base_item(
                     self.provider_id, raw, service_type="compute_vm", pricing_model="fixed_sku",
                     product_family=_family(p["name"]), sku=sku, name=p["name"],
-                    cpu_cores=Decimal(p["cores"]), cpu_unit="core", ram_gb=Decimal(p["memory"]),
+                    cpu_cores=Decimal(p["cores"]), cpu_unit="core", cpu_shared=CPU_SHARED, ram_gb=Decimal(p["memory"]),
                     storage_gb=Decimal(p["disk"]), storage_type=None if label is None else storage_type,
                     datacenter=datacenter, billing_period="month",
                     price_toman=Decimal(monthly) / RIAL_PER_TOMAN, unit="plan_month", source_price_date=price_date,
-                    notes=f"{node_name} ({package}). Not stated by the API: traffic terms, IPv4, CPU class.",
+                    notes=f"{node_name} ({package}). Traffic, IPv4 and CPU terms: stated by HostIran in writing on "
+                          f"{TERMS_STATED_ON}, not in the API.",
                     attributes=dict(attributes),
                 ))
         return items

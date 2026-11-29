@@ -9,7 +9,7 @@
     "important": "Public websites change. Never treat this snapshot as live pricing. Production must run provider-specific sync jobs and keep price history.",
     "coverage": {
       "providers": 10,
-      "catalog_items": 318,
+      "catalog_items": 322,
       "service_types": [
         "compute_component",
         "compute_vm",
@@ -5152,7 +5152,7 @@
       "resource_class": null,
       "cpu_cores": 1,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 1,
       "storage_gb": 20,
       "storage_type": null,
@@ -5176,10 +5176,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5196,7 +5200,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 2,
       "storage_gb": 20,
       "storage_type": null,
@@ -5220,10 +5224,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5240,7 +5248,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 40,
       "storage_type": null,
@@ -5264,10 +5272,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5284,7 +5296,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 60,
       "storage_type": null,
@@ -5308,10 +5320,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5328,7 +5344,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 80,
       "storage_type": null,
@@ -5352,10 +5368,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5372,7 +5392,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 16,
       "storage_gb": 100,
       "storage_type": null,
@@ -5396,10 +5416,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5416,7 +5440,7 @@
       "resource_class": null,
       "cpu_cores": 12,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 20,
       "storage_gb": 160,
       "storage_type": null,
@@ -5440,10 +5464,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5460,7 +5488,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 32,
       "storage_gb": 160,
       "storage_type": null,
@@ -5484,10 +5512,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5504,7 +5536,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 200,
       "storage_type": null,
@@ -5528,10 +5560,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5548,7 +5584,7 @@
       "resource_class": null,
       "cpu_cores": 20,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 240,
       "storage_type": null,
@@ -5572,10 +5608,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5592,7 +5632,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": null,
@@ -5616,10 +5656,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5636,7 +5680,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 12,
       "storage_gb": 100,
       "storage_type": null,
@@ -5660,10 +5704,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5680,7 +5728,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 24,
       "storage_gb": 160,
       "storage_type": null,
@@ -5704,10 +5752,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5724,7 +5776,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 160,
       "storage_type": null,
@@ -5748,10 +5800,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5768,7 +5824,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 200,
       "storage_type": null,
@@ -5792,10 +5848,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5812,7 +5872,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 96,
       "storage_gb": 240,
       "storage_type": null,
@@ -5836,10 +5896,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5856,7 +5920,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": null,
@@ -5880,10 +5944,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک پرسرعت (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5900,7 +5968,7 @@
       "resource_class": null,
       "cpu_cores": 1,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 1,
       "storage_gb": 20,
       "storage_type": "NVMe",
@@ -5924,10 +5992,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5944,7 +6016,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 2,
       "storage_gb": 20,
       "storage_type": "NVMe",
@@ -5968,10 +6040,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -5988,7 +6064,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 40,
       "storage_type": "NVMe",
@@ -6012,10 +6088,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6032,7 +6112,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 60,
       "storage_type": "NVMe",
@@ -6056,10 +6136,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6076,7 +6160,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 80,
       "storage_type": "NVMe",
@@ -6100,10 +6184,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6120,7 +6208,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 16,
       "storage_gb": 100,
       "storage_type": "NVMe",
@@ -6144,10 +6232,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6164,7 +6256,7 @@
       "resource_class": null,
       "cpu_cores": 12,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 20,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -6188,10 +6280,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6208,7 +6304,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 32,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -6232,10 +6328,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6252,7 +6352,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 200,
       "storage_type": "NVMe",
@@ -6276,10 +6376,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6296,7 +6400,7 @@
       "resource_class": null,
       "cpu_cores": 20,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -6320,10 +6424,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6340,7 +6448,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -6364,10 +6472,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6384,7 +6496,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 12,
       "storage_gb": 100,
       "storage_type": "NVMe",
@@ -6408,10 +6520,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6428,7 +6544,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 24,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -6452,10 +6568,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6472,7 +6592,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -6496,10 +6616,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6516,7 +6640,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 200,
       "storage_type": "NVMe",
@@ -6540,10 +6664,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6560,7 +6688,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 96,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -6584,10 +6712,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6604,7 +6736,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -6628,10 +6760,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (beheshti). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6648,7 +6784,7 @@
       "resource_class": null,
       "cpu_cores": 1,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 1,
       "storage_gb": 20,
       "storage_type": "SSD",
@@ -6672,11 +6808,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6693,7 +6833,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 2,
       "storage_gb": 20,
       "storage_type": "SSD",
@@ -6717,11 +6857,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6738,7 +6882,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 40,
       "storage_type": "SSD",
@@ -6762,11 +6906,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6783,7 +6931,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 60,
       "storage_type": "SSD",
@@ -6807,11 +6955,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6828,7 +6980,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 80,
       "storage_type": "SSD",
@@ -6852,11 +7004,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6873,7 +7029,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 16,
       "storage_gb": 100,
       "storage_type": "SSD",
@@ -6897,11 +7053,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6918,7 +7078,7 @@
       "resource_class": null,
       "cpu_cores": 12,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 20,
       "storage_gb": 160,
       "storage_type": "SSD",
@@ -6942,11 +7102,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -6963,7 +7127,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 32,
       "storage_gb": 160,
       "storage_type": "SSD",
@@ -6987,11 +7151,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7008,7 +7176,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 200,
       "storage_type": "SSD",
@@ -7032,11 +7200,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7053,7 +7225,7 @@
       "resource_class": null,
       "cpu_cores": 20,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 240,
       "storage_type": "SSD",
@@ -7077,11 +7249,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7098,7 +7274,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "SSD",
@@ -7122,11 +7298,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7143,7 +7323,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 12,
       "storage_gb": 100,
       "storage_type": "SSD",
@@ -7167,11 +7347,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7188,7 +7372,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 24,
       "storage_gb": 160,
       "storage_type": "SSD",
@@ -7212,11 +7396,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7233,7 +7421,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 160,
       "storage_type": "SSD",
@@ -7257,11 +7445,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7278,7 +7470,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 200,
       "storage_type": "SSD",
@@ -7302,11 +7494,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7323,7 +7519,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 96,
       "storage_gb": 240,
       "storage_type": "SSD",
@@ -7347,11 +7543,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7368,7 +7568,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "SSD",
@@ -7392,11 +7592,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7413,7 +7617,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 2,
       "storage_gb": 20,
       "storage_type": "hybrid",
@@ -7437,11 +7641,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7458,7 +7666,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 40,
       "storage_type": "hybrid",
@@ -7482,11 +7690,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7503,7 +7715,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 60,
       "storage_type": "hybrid",
@@ -7527,11 +7739,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7548,7 +7764,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 80,
       "storage_type": "hybrid",
@@ -7572,11 +7788,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7593,7 +7813,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 16,
       "storage_gb": 100,
       "storage_type": "hybrid",
@@ -7617,11 +7837,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7638,7 +7862,7 @@
       "resource_class": null,
       "cpu_cores": 12,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 20,
       "storage_gb": 160,
       "storage_type": "hybrid",
@@ -7662,11 +7886,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7683,7 +7911,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 32,
       "storage_gb": 160,
       "storage_type": "hybrid",
@@ -7707,11 +7935,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7728,7 +7960,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 200,
       "storage_type": "hybrid",
@@ -7752,11 +7984,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7773,7 +8009,7 @@
       "resource_class": null,
       "cpu_cores": 20,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 240,
       "storage_type": "hybrid",
@@ -7797,11 +8033,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7818,7 +8058,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "hybrid",
@@ -7842,11 +8082,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7863,7 +8107,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 12,
       "storage_gb": 100,
       "storage_type": "hybrid",
@@ -7887,11 +8131,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7908,7 +8156,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 24,
       "storage_gb": 160,
       "storage_type": "hybrid",
@@ -7932,11 +8180,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7953,7 +8205,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 160,
       "storage_type": "hybrid",
@@ -7977,11 +8229,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -7998,7 +8254,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 200,
       "storage_type": "hybrid",
@@ -8022,11 +8278,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8043,7 +8303,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 96,
       "storage_gb": 240,
       "storage_type": "hybrid",
@@ -8067,11 +8327,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8088,7 +8352,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "hybrid",
@@ -8112,11 +8376,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی - دیسک اقتصادی (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی",
         "generation": "G9",
-        "disk_class": "hybrid"
+        "disk_class": "hybrid",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8133,7 +8401,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 2,
       "storage_gb": 40,
       "storage_type": "SSD",
@@ -8157,11 +8425,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر اقتصادی",
         "generation": "G8",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8178,7 +8450,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 60,
       "storage_type": "SSD",
@@ -8202,11 +8474,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر اقتصادی",
         "generation": "G8",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8223,7 +8499,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 60,
       "storage_type": "SSD",
@@ -8247,11 +8523,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر اقتصادی",
         "generation": "G8",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8268,7 +8548,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 80,
       "storage_type": "SSD",
@@ -8292,11 +8572,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر اقتصادی",
         "generation": "G8",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8313,7 +8597,7 @@
       "resource_class": null,
       "cpu_cores": 6,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 100,
       "storage_type": "SSD",
@@ -8337,11 +8621,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر اقتصادی",
         "generation": "G8",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8358,7 +8646,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 12,
       "storage_gb": 100,
       "storage_type": "SSD",
@@ -8382,11 +8670,15 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر اقتصادی - دیسک پرسرعت (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر اقتصادی",
         "generation": "G8",
-        "disk_class": "ssd"
+        "disk_class": "ssd",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8403,7 +8695,7 @@
       "resource_class": null,
       "cpu_cores": 1,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 1,
       "storage_gb": 20,
       "storage_type": "NVMe",
@@ -8427,10 +8719,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8447,7 +8743,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 2,
       "storage_gb": 20,
       "storage_type": "NVMe",
@@ -8471,10 +8767,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8491,7 +8791,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 40,
       "storage_type": "NVMe",
@@ -8515,10 +8815,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8535,7 +8839,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 60,
       "storage_type": "NVMe",
@@ -8559,10 +8863,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8579,7 +8887,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 80,
       "storage_type": "NVMe",
@@ -8603,10 +8911,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8623,7 +8935,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 16,
       "storage_gb": 100,
       "storage_type": "NVMe",
@@ -8647,10 +8959,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8667,7 +8983,7 @@
       "resource_class": null,
       "cpu_cores": 12,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 20,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -8691,10 +9007,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8711,7 +9031,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 32,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -8735,10 +9055,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8755,7 +9079,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 200,
       "storage_type": "NVMe",
@@ -8779,10 +9103,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8799,7 +9127,7 @@
       "resource_class": null,
       "cpu_cores": 20,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -8823,10 +9151,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8843,7 +9175,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -8867,10 +9199,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8887,7 +9223,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 12,
       "storage_gb": 100,
       "storage_type": "NVMe",
@@ -8911,10 +9247,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8931,7 +9271,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 24,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -8955,10 +9295,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -8975,7 +9319,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -8999,10 +9343,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9019,7 +9367,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 200,
       "storage_type": "NVMe",
@@ -9043,10 +9391,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9063,7 +9415,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 96,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -9087,10 +9439,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9107,7 +9463,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -9131,10 +9487,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر سازمانی پلاس - دیسک NVME (iran). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر سازمانی پلاس",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9151,7 +9511,7 @@
       "resource_class": null,
       "cpu_cores": 1,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 1,
       "storage_gb": 20,
       "storage_type": "NVMe",
@@ -9175,10 +9535,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9195,7 +9559,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 2,
       "storage_gb": 20,
       "storage_type": "NVMe",
@@ -9219,10 +9583,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9239,7 +9607,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 40,
       "storage_type": "NVMe",
@@ -9263,10 +9631,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9283,7 +9655,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 60,
       "storage_type": "NVMe",
@@ -9307,10 +9679,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9327,7 +9703,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 80,
       "storage_type": "NVMe",
@@ -9351,10 +9727,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9371,7 +9751,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 16,
       "storage_gb": 100,
       "storage_type": "NVMe",
@@ -9395,10 +9775,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9415,7 +9799,7 @@
       "resource_class": null,
       "cpu_cores": 12,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 20,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -9439,10 +9823,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9459,7 +9847,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 32,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -9483,10 +9871,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9503,7 +9895,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 200,
       "storage_type": "NVMe",
@@ -9527,10 +9919,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9547,7 +9943,7 @@
       "resource_class": null,
       "cpu_cores": 20,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -9571,10 +9967,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9591,7 +9991,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -9615,10 +10015,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9635,7 +10039,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 12,
       "storage_gb": 100,
       "storage_type": "NVMe",
@@ -9659,10 +10063,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9679,7 +10087,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 24,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -9703,10 +10111,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9723,7 +10135,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -9747,10 +10159,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9767,7 +10183,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 200,
       "storage_type": "NVMe",
@@ -9791,10 +10207,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9811,7 +10231,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 96,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -9835,10 +10255,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9855,7 +10279,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -9879,10 +10303,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (mashhad). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9899,7 +10327,7 @@
       "resource_class": null,
       "cpu_cores": 1,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 1,
       "storage_gb": 20,
       "storage_type": "NVMe",
@@ -9923,10 +10351,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9943,7 +10375,7 @@
       "resource_class": null,
       "cpu_cores": 2,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 2,
       "storage_gb": 20,
       "storage_type": "NVMe",
@@ -9967,10 +10399,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -9987,7 +10423,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 4,
       "storage_gb": 40,
       "storage_type": "NVMe",
@@ -10011,10 +10447,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10031,7 +10471,7 @@
       "resource_class": null,
       "cpu_cores": 4,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 60,
       "storage_type": "NVMe",
@@ -10055,10 +10495,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10075,7 +10519,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 8,
       "storage_gb": 80,
       "storage_type": "NVMe",
@@ -10099,10 +10543,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10119,7 +10567,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 16,
       "storage_gb": 100,
       "storage_type": "NVMe",
@@ -10143,10 +10591,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10163,7 +10615,7 @@
       "resource_class": null,
       "cpu_cores": 12,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 20,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -10187,10 +10639,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10207,7 +10663,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 32,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -10231,10 +10687,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10251,7 +10711,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 200,
       "storage_type": "NVMe",
@@ -10275,10 +10735,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10295,7 +10759,7 @@
       "resource_class": null,
       "cpu_cores": 20,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -10319,10 +10783,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10339,7 +10807,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -10363,10 +10831,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10383,7 +10855,7 @@
       "resource_class": null,
       "cpu_cores": 8,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 12,
       "storage_gb": 100,
       "storage_type": "NVMe",
@@ -10407,10 +10879,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10427,7 +10903,7 @@
       "resource_class": null,
       "cpu_cores": 16,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 24,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -10451,10 +10927,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10471,7 +10951,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 48,
       "storage_gb": 160,
       "storage_type": "NVMe",
@@ -10495,10 +10975,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10515,7 +10999,7 @@
       "resource_class": null,
       "cpu_cores": 32,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 64,
       "storage_gb": 200,
       "storage_type": "NVMe",
@@ -10539,10 +11023,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10559,7 +11047,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 96,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -10583,10 +11071,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {
@@ -10603,7 +11095,7 @@
       "resource_class": null,
       "cpu_cores": 64,
       "cpu_unit": "core",
-      "cpu_shared": null,
+      "cpu_shared": false,
       "ram_gb": 128,
       "storage_gb": 240,
       "storage_type": "NVMe",
@@ -10627,10 +11119,14 @@
       "source_price_date": "2026-11-11",
       "confidence": "high",
       "tax_included": null,
-      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Not stated by the API: traffic terms, IPv4, CPU class.",
+      "notes": "کلاستر حرفه ای - دیسک NVME (ahwaz). Traffic, IPv4 and CPU terms: stated by HostIran in writing on 2026-11-28, not in the API.",
       "attributes": {
         "cluster": "کلاستر حرفه ای",
-        "disk_class": "nvme"
+        "disk_class": "nvme",
+        "traffic_policy": "unlimited",
+        "abuse_download_toman_per_gb": 1000,
+        "ipv4_included": 1,
+        "terms_stated_on": "2026-11-28"
       }
     },
     {

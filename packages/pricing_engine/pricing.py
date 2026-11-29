@@ -413,9 +413,13 @@ def _fixed_traffic(b: _Builder, row: CatalogItem, pol: dict[str, Any], ctx: Bill
                            f"{row.provider_id} {row.sku}: traffic terms aren't published; priced with no traffic.")
         return
     if policy == "unlimited":
+        # a provider may still bill traffic it judges abuse (HostIran: download per GB); that's not a workload's cost
+        abuse = row.attributes.get("abuse_download_toman_per_gb")
         b.lines.append(ComponentLine(code="traffic", description="Traffic: unlimited per catalog", status=LineStatus.INCLUDED,
                                      subtotal_toman=ZERO, catalog_item_id=row.id, source_url=row.source_url,
-                                     price_date=row.source_price_date, retrieved_at=row.source_retrieved_at))
+                                     price_date=row.source_price_date, retrieved_at=row.source_retrieved_at,
+                                     note=f"download is billed at {abuse} Toman/GB only under {row.provider_id}'s "
+                                          "abuse policy" if abuse is not None else None))
         return
     if policy == "unlimited_rate_limited":
         b.lines.append(ComponentLine(code="traffic", description="Traffic: unlimited at rate limit", status=LineStatus.INCLUDED,

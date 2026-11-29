@@ -88,6 +88,13 @@ def _conditions(priced: PriceBreakdown, row: CatalogItem | None, pol: dict[str, 
             out.append({"id": "ipv4_included"})  # the provider states an address comes with the plan at no cost
     if any(c.code == "traffic.unstated" for c in priced.components):
         out.append({"id": "traffic_not_stated"})  # priced with no traffic: the provider doesn't say what it costs
+    attrs = row.attributes if row is not None else {}
+    if attrs.get("abuse_download_toman_per_gb") is not None and attrs.get("traffic_policy") == "unlimited":
+        # traffic is free, but traffic the provider judges abuse is billed per GB
+        out.append({"id": "traffic_abuse_rate", "toman": _serialize(Decimal(str(attrs["abuse_download_toman_per_gb"])))})
+    if attrs.get("terms_stated_on"):
+        # terms the provider stated in writing, not in the source its prices are read from: the page says so
+        out.append({"id": "terms_by_provider", "date": attrs["terms_stated_on"]})
     if row is not None and row.billing_period == "30_days":
         out.append({"id": "thirty_day_plan"})
     if pol.get("setup_fee_days"):
