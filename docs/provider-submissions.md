@@ -37,6 +37,9 @@ email link ----------------> GET  /api/verify      (pending)
 | `smtp.json` | `{"host", "port", "username", "password", "from", "security": "ssl" or "starttls"}` | no emails: a request goes to the admin page unconfirmed, marked so; a rejection note isn't sent |
 | `admin-notify.json` | `{"telegram": {"token", "chat_id"}}`: a message to the owner when a request is confirmed | no message |
 
+Telegram is set up with `deploy/sarfeh-site/admin-telegram.sh`, run on the server: it asks for the token and chat id,
+sends a test message and writes the file.
+
 The admin page uses the same password as the visit counts beside it at `/sarfeh/admin/visits/` (`stats-auth/htpasswd`); one sign-in covers both.
 
 ## The spreadsheet

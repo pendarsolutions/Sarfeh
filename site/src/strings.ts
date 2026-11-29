@@ -270,7 +270,8 @@ const S = {
   sbContactTitle: ["تماس", "Contact"],
   sbContactName: ["نام شما", "Your name"],
   sbEmail: ["ایمیل کاری", "Work email"],
-  sbEmailHint: ["ایمیلی روی دامنه شرکت؛ لینک تأیید به آن فرستاده می‌شود.", "An address on your company's domain; the confirmation link goes there."],
+  // true with or without email set up on the server (a confirmation link is only sent when it is)
+  sbEmailHint: ["ایمیلی روی دامنه شرکت؛ درباره همین درخواست با آن تماس می‌گیریم.", "An address on your company's domain; we use it to contact you about this request."],
   sbPhone: ["تلفن (اختیاری)", "Phone (optional)"],
   sbTermsTitle: ["شرایط", "Terms"],
   sbTermsLead: ["این‌ها برای همه پلن‌های فایل است.", "These apply to every plan in the file."],
