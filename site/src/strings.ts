@@ -75,6 +75,7 @@ const S = {
     "Docker Hub blocked? Use --registry-mirror, or the offline bundle attached to every release.",
   ],
   lpLinkGuide: ["راهنمای نصب", "Installation guide"],
+  navDocs: ["راهنما", "Docs"],
   lpLinkReleases: ["نسخه‌ها و بسته آفلاین", "Releases and offline bundles"],
   lpLinkSource: ["کد منبع", "Source code"],
   lpLicense: ["مجوز Apache 2.0", "Apache 2.0 license"],

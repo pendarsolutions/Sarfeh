@@ -10,7 +10,7 @@ import { Lockup, PoweredBy } from "./Brand";
 import { Icon } from "./Icon";
 import { formatWhole, localizeDigits } from "./format";
 import type { Lang } from "./lang";
-import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, SUBMIT, WRONG_PRICE } from "./links";
+import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, SUBMIT, WRONG_PRICE, docs } from "./links";
 import { useT, type Key } from "./strings";
 
 interface Offer {
@@ -565,6 +565,7 @@ export function Prices() {
             {t("prNav")}
           </a>
           <a href={HOME}>{t("prNavTool")}</a>
+          <a href={docs(lang)}>{t("navDocs")}</a>
         </nav>
         <div className="lp-actions">
           <button type="button" className="btn btn-ghost" onClick={() => setLang(lang === "fa" ? "en" : "fa")} lang={lang === "fa" ? "en" : "fa"}>
@@ -652,6 +653,7 @@ export function Prices() {
         <span>{t("lpFooter")}</span>
         <a href={REPO}>GitHub</a>
         <a href={SUBMIT}>{t("lpSubmitLink")}</a>
+        <a href={docs(lang)}>{t("navDocs")}</a>
         <a href={LICENSE}>{t("lpLicense")}</a>
         <span>© {localizeDigits("2026", lang)}</span>
         <PoweredBy />

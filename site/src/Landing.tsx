@@ -2,7 +2,7 @@ import { Fragment, useRef, useState, type CSSProperties } from "react";
 import { Lockup, PoweredBy } from "./Brand";
 import { Icon, type IconName } from "./Icon";
 import { formatWhole, localizeDigits } from "./format";
-import { GUIDE, INSTALL_COMMAND, LICENSE, PRICES, RELEASES, REPO, SUBMIT } from "./links";
+import { INSTALL_COMMAND, LICENSE, PRICES, RELEASES, REPO, SUBMIT, docs, guide } from "./links";
 import { useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
@@ -188,6 +188,7 @@ export function Landing() {
           <a href="#features">{t("lpNavFeatures")}</a>
           <a href="#install">{t("lpNavInstall")}</a>
           <a href="#trust">{t("lpNavTrust")}</a>
+          <a href={docs(lang)}>{t("navDocs")}</a>
         </nav>
         <div className="lp-actions">
           <button type="button" className="btn btn-ghost" onClick={() => setLang(lang === "fa" ? "en" : "fa")} lang={lang === "fa" ? "en" : "fa"}>
@@ -299,7 +300,7 @@ export function Landing() {
         </dl>
         <ul className="lp-install-links reveal" style={at(6)}>
           <li>
-            <a href={GUIDE}>
+            <a href={guide(lang)}>
               {t("lpLinkGuide")} <Icon name="external" />
             </a>
           </li>
@@ -356,7 +357,8 @@ export function Landing() {
       <footer className="lp-footer">
         <span>{t("lpFooter")}</span>
         <a href={REPO}>GitHub</a>
-        <a href={GUIDE}>{t("lpLinkGuide")}</a>
+        <a href={guide(lang)}>{t("lpLinkGuide")}</a>
+        <a href={docs(lang)}>{t("navDocs")}</a>
         <a href={SUBMIT}>{t("lpSubmitLink")}</a>
         <a href={LICENSE}>{t("lpLicense")}</a>
         <span>© {localizeDigits("2026", lang)}</span>

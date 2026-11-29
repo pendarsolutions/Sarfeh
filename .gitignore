@@ -9,6 +9,7 @@ var/
 node_modules/
 apps/web/dist/
 site/dist/
+site/docs-site/.vitepress/cache/
 *.db
 finops-agent-*.tar.gz
 /video

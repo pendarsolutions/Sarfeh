@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { Lockup, PoweredBy } from "./Brand";
 import { formatWhole, localizeDigits } from "./format";
-import { HOME, LICENSE, PRICES, REPO, SUBMIT } from "./links";
+import { HOME, LICENSE, PRICES, REPO, SUBMIT, docs } from "./links";
 import { useT, type Key } from "./strings";
 import { decimal, say, type Plan, type SheetIssue } from "./submissions";
 
@@ -20,6 +20,7 @@ export function Shell({ current, children }: { current?: "submit"; children: Rea
             {t("sbNav")}
           </a>
           <a href={HOME}>{t("prNavTool")}</a>
+          <a href={docs(lang)}>{t("navDocs")}</a>
         </nav>
         <div className="lp-actions">
           <button type="button" className="btn btn-ghost" onClick={() => setLang(lang === "fa" ? "en" : "fa")} lang={lang === "fa" ? "en" : "fa"}>
@@ -34,6 +35,7 @@ export function Shell({ current, children }: { current?: "submit"; children: Rea
       <footer className="lp-footer">
         <span>{t("lpFooter")}</span>
         <a href={REPO}>GitHub</a>
+        <a href={docs(lang)}>{t("navDocs")}</a>
         <a href={LICENSE}>{t("lpLicense")}</a>
         <span>© {localizeDigits("2026", lang)}</span>
         <PoweredBy />

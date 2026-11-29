@@ -1,0 +1,120 @@
+/* The docs in the site's look: Pendar's brick as the accent and its typeface (apps/web/src/pendar, as the site). */
+@font-face {
+  font-family: "Estedad";
+  src: url("../../../../apps/web/src/pendar/fonts/Estedad-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --vp-font-family-base: "Estedad", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vp-c-brand-1: #a5472a;
+  --vp-c-brand-2: #86371f;
+  --vp-c-brand-3: #a5472a;
+  --vp-c-brand-soft: rgba(165, 71, 42, 0.12);
+  --vp-home-hero-name-color: #a5472a;
+  --vp-button-brand-bg: #a5472a;
+  --vp-button-brand-hover-bg: #86371f;
+  --vp-button-brand-active-bg: #6c2a15;
+}
+
+.dark {
+  --vp-c-brand-1: #e6ae9d;
+  --vp-c-brand-2: #d18c76;
+  --vp-c-brand-3: #a5472a;
+  --vp-c-brand-soft: rgba(230, 174, 157, 0.16);
+  --vp-home-hero-name-color: #e6ae9d;
+}
+
+/* Persian reads better a little larger and looser than the Latin defaults */
+:lang(fa) .vp-doc {
+  font-size: 16.5px;
+  line-height: 1.9;
+}
+:lang(fa) .vp-doc h1,
+:lang(fa) .vp-doc h2,
+:lang(fa) .vp-doc h3 {
+  line-height: 1.5;
+}
+/* commands, addresses and file names stay left to right inside Persian text */
+:lang(fa) .vp-doc code,
+:lang(fa) .vp-doc div[class*="language-"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:lang(fa) .vp-doc div[class*="language-"] {
+  text-align: left;
+}
+
+/* wide tables scroll inside themselves on a phone, never the page */
+.vp-doc table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/*
+ * Right to left (the Persian pages): VitePress's theme lays the sidebar out on the left in every language. Mirror it,
+ * the space the content keeps for it, the title above it and the bar under the nav, at the same breakpoints as the
+ * theme (components VPSidebar, VPContent, VPNavBar, VPLocalNav in vitepress 1.6), so the menu is where a Persian
+ * reader starts: on the right. On a phone the menu slides in from the right.
+ */
+html[dir="rtl"] .VPSidebar {
+  left: auto;
+  right: 0;
+  transform: translateX(100%);
+}
+html[dir="rtl"] .VPSidebar.open {
+  transform: translateX(0);
+}
+@media (min-width: 960px) {
+  html[dir="rtl"] .VPSidebar {
+    transform: translateX(0);
+  }
+  html[dir="rtl"] .VPContent.has-sidebar {
+    padding-left: 0;
+    padding-right: var(--vp-sidebar-width);
+  }
+  html[dir="rtl"] .VPNavBar.has-sidebar .title {
+    left: auto;
+    right: 0;
+  }
+  html[dir="rtl"] .VPNavBar.has-sidebar .content {
+    padding-left: 32px;
+    padding-right: var(--vp-sidebar-width);
+  }
+  html[dir="rtl"] .VPLocalNav.has-sidebar {
+    padding-left: 0;
+    padding-right: var(--vp-sidebar-width);
+  }
+  html[dir="rtl"] .VPNavBar.has-sidebar .divider {
+    padding-left: 0;
+    padding-right: var(--vp-sidebar-width);
+  }
+}
+@media (min-width: 1440px) {
+  html[dir="rtl"] .VPSidebar {
+    padding-left: 32px;
+    padding-right: max(32px, calc((100% - (var(--vp-layout-max-width) - 64px)) / 2));
+  }
+  html[dir="rtl"] .VPContent.has-sidebar {
+    padding-left: calc((100vw - var(--vp-layout-max-width)) / 2);
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+  }
+  html[dir="rtl"] .VPNavBar.has-sidebar .title {
+    padding-left: 32px;
+    padding-right: max(32px, calc((100% - (var(--vp-layout-max-width) - 64px)) / 2));
+  }
+  html[dir="rtl"] .VPNavBar.has-sidebar .content {
+    padding-left: calc((100vw - var(--vp-layout-max-width)) / 2 + 32px);
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+  }
+  html[dir="rtl"] .VPLocalNav.has-sidebar {
+    padding-left: 0;
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+  }
+  html[dir="rtl"] .VPNavBar.has-sidebar .divider {
+    padding-left: 0;
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+  }
+}

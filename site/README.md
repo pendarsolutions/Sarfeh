@@ -12,7 +12,8 @@ an install section added. Treat it as a starting point.
 cd site
 npm install
 npm run dev        # http://localhost:5174, reloads as you edit
-npm run build      # static files in site/dist
+npm run build      # static files in site/dist, the documentation in site/dist/docs
+npm run docs       # the documentation alone, http://localhost:5173, reloads as you edit a guide
 ```
 
 Add `?lang=en` to the address for English. The language toggle remembers the choice.
@@ -30,6 +31,7 @@ Add `?lang=en` to the address for English. The language toggle remembers the cho
 | `src/Brand.tsx`, `src/Icon.tsx` | Pendar's wordmark (laid brick by brick) and icons |
 | `src/motion.ts` | Sections rise once as they scroll into view |
 | `public/` | Favicons |
+| `docs-site/` | The documentation at `/docs/`: VitePress, reading the guides in the repository's `docs/` (English) and `docs/fa/` (Persian, for the key pages). The sidebar, what stays internal, and the theme are in `docs-site/.vitepress/`; a guide's link to code opens on GitHub |
 
 **Pendar's design system** (tokens, the Estedad font, icons, the wordmark) comes from `apps/web/src/pendar` through
 the `@pendar` alias in `vite.config.ts`, so the site and the dashboard always match. `scripts/pull-pendar.sh`

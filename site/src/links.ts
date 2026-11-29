@@ -1,7 +1,6 @@
 /** Where the site sends people. Change INSTALL_URL to this site's own /install.sh once it serves one. */
 export const REPO = "https://github.com/pendarsolutions/Sarfeh";
 export const RELEASES = `${REPO}/releases`;
-export const GUIDE = `${REPO}/blob/main/docs/installation.md`;
 export const LICENSE = `${REPO}/blob/main/LICENSE`;
 export const INSTALL_URL = `${REPO}/releases/latest/download/install.sh`;
 export const INSTALL_COMMAND = `curl -fsSL ${INSTALL_URL} | sudo bash`;
@@ -20,5 +19,9 @@ export const API = `${BASE}api/`;
 export const CHANGES_JSON = `${BASE}changes.json`;
 export const WRONG_PRICE = `${REPO}/issues/new?template=wrong-price.md`;
 export const CPU_MODEL = `${REPO}/issues/new?template=cpu-model.md`;
-export const PRICING_MODEL = `${REPO}/blob/main/docs/pricing-model.md`;
+/** the documentation (site/docs-site, built from the repository's docs/): Persian pages for the key guides */
+export const DOCS = `${BASE}docs/`;
+export const docs = (lang: "fa" | "en") => (lang === "fa" ? `${DOCS}fa/` : DOCS);
+export const guide = (lang: "fa" | "en") => `${docs(lang)}installation.html`;
+export const PRICING_MODEL = `${DOCS}pricing-model.html`;
 export const CATALOG = `${REPO}/tree/main/data/seeds`;
