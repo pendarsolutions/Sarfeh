@@ -408,7 +408,7 @@ const S = {
   adAdminNote: ["یادداشت رد: {note}", "Rejection note: {note}"],
   adDecided: ["درباره این درخواست تصمیم گرفته شده است.", "This request has been decided."],
   // ---- the performance page (src/Performance.tsx)
-  pfNav: ["کارایی", "Performance"],
+  pfNav: ["عملکرد", "Performance"],
   pfTitle: ["سرورهای ابری ایران چقدر سریع‌اند", "How fast Iranian cloud servers really are"],
   pfLead: [
     "صفحه قیمت می‌گوید هر سرور چقدر می‌ارزد؛ این صفحه می‌گوید چه چیزی تحویل می‌دهد: پردازنده، دیسک و شبکه، با یک روش ثابت روی همه سرورها، در طول یک هفته.",
@@ -454,7 +454,7 @@ const S = {
   pfHow2: ["هر عدد مقدار معمول (میانه) همه اجراهاست. زیرش بدترین حالت هفته آمده، تا سروری که سریع است ولی ثابت نیست معلوم شود.", "Each figure is the typical value (the median) of every run. Under it is the bad end of the week, so a server that is fast but unsteady shows it."],
   pfHow3: ["هر نتیجه درباره همان سروری است که تست شده؛ سرور دیگری از همان پلن ممکن است روی میزبان خلوت‌تر یا شلوغ‌تر باشد.", "A result describes the server tested; another server of the same plan may sit on a quieter or a busier host."],
   pfHow4: ["نتیجه‌ها فروخته، ویرایش یا به درخواست حذف نمی‌شوند. همه قواعد در سیاست تست آمده است.", "Results are never sold, edited or removed on request. Every rule is in the test policy."],
-  pfPolicy: ["سیاست تست کارایی", "Performance test policy"],
+  pfPolicy: ["سیاست تست عملکرد", "Performance test policy"],
   pfData: ["دریافت همین داده‌ها (JSON)", "Download this data (JSON)"],
   pfToPrices: ["مقایسه قیمت‌ها", "Compare prices"],
   pfLoading: ["در حال بارگیری…", "Loading…"],

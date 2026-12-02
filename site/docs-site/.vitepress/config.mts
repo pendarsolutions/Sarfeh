@@ -89,7 +89,7 @@ const faSidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: "خواندن صفحه قیمت", link: "/fa/price-page" },
       { text: "ثبت قیمت برای ارائه‌دهنده‌ها", link: "/fa/submitting-prices" },
-      { text: "سیاست تست کارایی سرورها", link: "/fa/performance-policy" },
+      { text: "سیاست تست عملکرد سرورها", link: "/fa/performance-policy" },
     ],
   },
   {

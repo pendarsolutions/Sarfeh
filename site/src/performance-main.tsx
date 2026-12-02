@@ -5,7 +5,7 @@ import { Performance } from "./Performance";
 import "@pendar/tokens.css";
 import "./site.css";
 
-const TITLES = ["کارایی سرورهای ابری ایران، تست‌شده", "Iranian cloud servers, tested"] as const;
+const TITLES = ["عملکرد سرورهای ابری ایران، تست‌شده", "Iranian cloud servers, tested"] as const;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
