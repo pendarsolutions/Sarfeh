@@ -1,0 +1,56 @@
+# Performance test policy
+
+Sarfeh will test how fast servers really are, not only what they cost: CPU, disk, network inside and outside Iran,
+and how steady each stays over a week. This page sets out the rules for those tests **before the first result is
+published**, so providers and visitors can hold us to them.
+
+> No provider has been tested yet. When results are published, they will appear beside each provider's prices on
+> the [price page](https://pendarsolutions.ir/sarfeh/prices/), with a link back to this page.
+
+## The rules
+
+1. **Results are never sold, edited or removed on request.** Paying Pendar for a listing, or for anything else, has
+   no effect on whether, when or how a provider is tested, or on what is shown.
+2. **We test as an ordinary customer.** Pendar rents the server at list price, with no notice to the provider and no
+   specially prepared server, and says so beside the results.
+3. **Everything is published.** The test script and its version, every raw result, the dates, and the exact plan
+   tested, so anyone can check the work or run the same test themselves.
+4. **One server, one week, said plainly.** A result describes the server we rented in the week we tested it. Another
+   server of the same plan may sit on a quieter or a busier host, so each round is repeated and the history kept.
+5. **A provider may answer.** If a provider sends a reply to its results, it is linked beside them, unedited.
+6. **A provider may ask for a retest,** once per round, with a reason. Pendar decides, and if a retest is done, both
+   results stay up.
+7. **Old results are dated, never quietly dropped.** A result older than six months is marked as old, and is
+   replaced by a new round.
+8. **Results people send in are kept apart.** Anyone will be able to run the same test on their own server and send
+   the result. Those results are shown separately from Pendar's, never mixed into the same figure, and one far from
+   Pendar's for the same plan is checked before it is shown.
+9. **Test servers are used for nothing else,** and are deleted when the week ends.
+
+## How a server is tested
+
+The same script runs every test the same way on every server, **every three hours for seven days**, so busy evenings
+and quiet nights are both in, with a light network check every ten minutes in between.
+
+| What is measured | Why it matters |
+|---|---|
+| **CPU speed**, on one core and on all cores | How fast a single request is served, and how much work the server does at once |
+| **CPU taken by the host** (steal) | The clearest sign of an oversold host: time your server waited while another customer used the CPU |
+| **Disk speed**, small random reads and writes, and large sequential ones | Small random ones are what a database does all day; sequential ones are backups and large files |
+| **Confirmed writes, slowest 1%** | What a database waits for on every save. A good average can hide very slow moments |
+| **Latency inside Iran**, to TCI, Shatel, Shecan, Electro, Aparat, Digikala and Snapp | How quickly users on the main Iranian networks reach the server |
+| **Latency outside Iran**, to Cloudflare and Google | How far the server is from the rest of the internet |
+| **Download speed**, from two Iranian sources and one outside Iran | Each source is shown on its own: a provider's own mirror is naturally fast from its own servers |
+
+Each figure is shown as the typical value of the week **and its bad end**, so a server that is fast but
+unreliable shows both. A failed download counts as no speed, and an unanswered ping as lost.
+
+## What the results don't measure
+
+Support, uptime over months, the control panel, backups and billing matter too, and aren't measured here. The
+results are not a ranking of providers: they show what one plan delivered, so you can weigh it against its price.
+
+## Questions and replies
+
+Providers and readers can write to Pendar about a result through
+[GitHub issues](https://github.com/pendarsolutions/Sarfeh/issues). Changes to this policy will be dated on this page.

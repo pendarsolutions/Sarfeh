@@ -20,8 +20,8 @@ const BASE = `${SITE}docs/`;
 const HEAD_SCRIPTS = new Map<string, string>();
 const REPO = "https://github.com/pendarsolutions/Sarfeh";
 /** in docs/ but not published: internal notes */
-const INTERNAL = ["month-plan.md", "pendar-redesign.md", "pendar-redesign/**", "demo.md", "releasing.md"];
-const INTERNAL_PAGES = new Set(["month-plan.md", "pendar-redesign.md", "demo.md", "releasing.md"]);
+const INTERNAL = ["month-plan.md", "pendar-redesign.md", "pendar-redesign/**", "demo.md", "releasing.md", "performance-tests.md"];
+const INTERNAL_PAGES = new Set(["month-plan.md", "pendar-redesign.md", "demo.md", "releasing.md", "performance-tests.md"]);
 const RELEASES = ["v0.6.1", "v0.6.0", "v0.5.0", "v0.4.0", "v0.3.1", "v0.3.0", "v0.2.0"];
 
 /** A guide's relative link to something that isn't a published page, as its address on GitHub. */
@@ -56,6 +56,7 @@ const enSidebar: DefaultTheme.SidebarItem[] = [
       { text: "Prices from the price service", link: "/price-service" },
       { text: "Price service API", link: "/price-service-api" },
       { text: "Submitting your prices", link: "/submitting-prices" },
+      { text: "Performance test policy", link: "/performance-policy" },
     ],
   },
   {
@@ -88,6 +89,7 @@ const faSidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: "خواندن صفحه قیمت", link: "/fa/price-page" },
       { text: "ثبت قیمت برای ارائه‌دهنده‌ها", link: "/fa/submitting-prices" },
+      { text: "سیاست تست کارایی سرورها", link: "/fa/performance-policy" },
     ],
   },
   {
