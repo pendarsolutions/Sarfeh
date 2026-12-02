@@ -28,6 +28,8 @@ NAMES = {
     "CPU taken by the host, at rest": ("steal", "پردازنده‌ای که میزبان می‌گیرد", "CPU taken by the host"),
     "CPU, one core": ("cpu", "پردازنده، یک هسته", "CPU, one core"),
     "CPU, all cores": ("cpu", "پردازنده، همه هسته‌ها", "CPU, all cores"),
+    "Memory read": ("memory", "خواندن از حافظه", "Memory read"),
+    "Memory write": ("memory", "نوشتن در حافظه", "Memory write"),
     "Disk random read (4k)": ("disk", "خواندن پراکنده دیسک (4k)", "Disk random read (4k)"),
     "Disk random write (4k)": ("disk", "نوشتن پراکنده دیسک (4k)", "Disk random write (4k)"),
     "Disk sequential read": ("disk", "خواندن پشت‌سرهم دیسک", "Disk sequential read"),
@@ -47,8 +49,8 @@ NAMES = {
     "Download Cloudflare (outside Iran)": ("download", "از Cloudflare (خارج از ایران)", "From Cloudflare (outside Iran)"),
 }
 UNITS = {"%": ("٪", "%"), "ms": ("میلی‌ثانیه", "ms"), "Mbit/s": ("مگابیت بر ثانیه", "Mbit/s"),
-         "events/s": ("رویداد بر ثانیه", "events/s"), "IOPS": ("IOPS", "IOPS"), "MB/s": ("مگابایت بر ثانیه", "MB/s")}
-MORE_IS_BETTER = {"cpu": True, "download": True}
+         "events/s": ("رویداد بر ثانیه", "events/s"), "MiB/s": ("مبی‌بایت بر ثانیه", "MiB/s"), "IOPS": ("IOPS", "IOPS"), "MB/s": ("مگابایت بر ثانیه", "MB/s")}
+MORE_IS_BETTER = {"cpu": True, "memory": True, "download": True}
 
 
 def build(paths: list[Path], servers_file: Path = SERVERS, now: datetime | None = None) -> dict:

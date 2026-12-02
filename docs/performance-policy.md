@@ -5,7 +5,7 @@ and how steady each stays over a week. This page sets out the rules for those te
 published**, so providers and visitors can hold us to them.
 
 > Results are on the [performance page](https://pendarsolutions.ir/sarfeh/performance/). Testing started on
-> 2 December 2026 with two of Pendar's own ParsPack servers, with only the tests that put no load on a server.
+> 2 December 2026 with one of Pendar's own ParsPack servers.
 
 ## The rules
 

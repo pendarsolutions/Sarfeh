@@ -44,6 +44,7 @@ interface Data {
 const GROUPS: [string, Key][] = [
   ["steal", "pfGroupSteal"],
   ["cpu", "pfGroupCpu"],
+  ["memory", "pfGroupMemory"],
   ["disk", "pfGroupDisk"],
   ["latency_iran", "pfGroupLatencyIran"],
   ["latency_outside", "pfGroupLatencyOutside"],

@@ -25,6 +25,7 @@ FIGURES = [
     ("cpu.single_core_events_per_s", "CPU, one core", "events/s", True),
     ("cpu.all_cores_events_per_s", "CPU, all cores", "events/s", True),
     ("memory.write_mib_per_s", "Memory write", "MiB/s", True),
+    ("memory.read_mib_per_s", "Memory read", "MiB/s", True),
     ("disk.random_read_4k.iops", "Disk random read (4k)", "IOPS", True),
     ("disk.random_write_4k.iops", "Disk random write (4k)", "IOPS", True),
     ("disk.sequential_read_1m.mb_per_s", "Disk sequential read", "MB/s", True),

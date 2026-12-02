@@ -156,6 +156,7 @@ async def _check(site: int, debug: int) -> tuple[list[str], list[str]]:
                 ready = ("!!document.querySelector('.pr-event')" if "view=changes" in path
                          else "!!document.querySelector('.pr-offer')" if path.startswith("/prices")
                          else "!!document.querySelector('.sb-form')" if path.startswith("/submit")
+                         else "!!document.querySelector('.pf-group, [role=status]')" if path.startswith("/performance")
                          else "!!document.querySelector('.VPContent')" if path.startswith("/docs/")
                          else "!!document.querySelector('.lp')")
                 for _ in range(60):

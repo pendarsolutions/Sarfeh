@@ -4,24 +4,13 @@
     {
       "label": "parspack-iran-db",
       "provider_id": "parspack",
-      "name_fa": "پارس‌پک، سرور ۱",
-      "name_en": "ParsPack, server 1",
+      "name_fa": "پارس‌پک",
+      "name_en": "ParsPack",
       "cpus": 16,
       "memory_gb": 32,
-      "how_fa": "یکی از سرورهای خود پندار که با قیمت عادی خریده شده و سرویس‌های پندار روی آن کار می‌کند. چون سرور در حال کار است، فقط تست‌هایی رویش اجرا می‌شود که باری روی سرور نمی‌گذارد.",
-      "how_en": "One of Pendar's own servers, bought at list price, running Pendar's services. Because it is in use, only the tests that put no load on a server run on it.",
+      "how_fa": "یکی از سرورهای خود پندار که با قیمت عادی خریده شده و سرویس‌های پندار روی آن کار می‌کند. همه تست‌ها رویش اجرا می‌شود؛ چون سرور در حال کار است، بار خود این سرویس‌ها ممکن است عددها را کمی پایین‌تر نشان دهد.",
+      "how_en": "One of Pendar's own servers, bought at list price, running Pendar's services. Every test runs on it; because the server is in use, the load of those services may make its figures slightly lower.",
       "fetch_from": "iran-db"
-    },
-    {
-      "label": "parspack-iran-code",
-      "provider_id": "parspack",
-      "name_fa": "پارس‌پک، سرور ۲",
-      "name_en": "ParsPack, server 2",
-      "cpus": 16,
-      "memory_gb": 32,
-      "how_fa": "یکی از سرورهای خود پندار که با قیمت عادی خریده شده و سرویس‌های پندار روی آن کار می‌کند. چون سرور در حال کار است، فقط تست‌هایی رویش اجرا می‌شود که باری روی سرور نمی‌گذارد.",
-      "how_en": "One of Pendar's own servers, bought at list price, running Pendar's services. Because it is in use, only the tests that put no load on a server run on it.",
-      "fetch_from": "iran-code"
     }
   ]
 }
