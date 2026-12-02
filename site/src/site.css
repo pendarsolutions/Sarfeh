@@ -1995,3 +1995,66 @@ ul.plain {
     padding: var(--spacing-4);
   }
 }
+
+/* ---- The performance page (src/Performance.tsx) ---- */
+.pf-early {
+  padding: var(--spacing-4) var(--spacing-5);
+  border-radius: var(--radius-card);
+  background: var(--color-info-surface);
+  color: var(--color-info-text);
+}
+.pf-servers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--spacing-3);
+}
+.pf-server {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4) var(--spacing-5);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+}
+.pf-server h2,
+.pf-group h2 {
+  margin: 0;
+  font: var(--type-heading-small);
+}
+.pf-server p {
+  margin: 0;
+}
+.pf-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+.pf-group > p {
+  margin: 0;
+}
+.pf-table th[scope="row"] {
+  text-align: start;
+  font-weight: var(--font-weight-regular, 400);
+}
+.pf-table td strong {
+  display: block;
+}
+.pf-bad {
+  display: block;
+  white-space: nowrap;
+}
+/* flex children keep a wide table inside its own scrolling box instead of widening the page */
+.pf-group,
+.pf-servers,
+.pf-server {
+  min-inline-size: 0;
+}
+.pf-group .sb-table-wrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+/* proportional figures: this face spaces the Persian separators wide with tabular ones */
+.pf-table td {
+  font-variant-numeric: normal;
+}

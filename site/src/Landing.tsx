@@ -2,7 +2,7 @@ import { Fragment, useRef, useState, type CSSProperties } from "react";
 import { Lockup, PoweredBy } from "./Brand";
 import { Icon, type IconName } from "./Icon";
 import { formatWhole, localizeDigits } from "./format";
-import { INSTALL_COMMAND, LICENSE, PRICES, RELEASES, REPO, SUBMIT, docs, guide } from "./links";
+import { INSTALL_COMMAND, LICENSE, PERFORMANCE, PRICES, RELEASES, REPO, SUBMIT, docs, guide } from "./links";
 import { useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
@@ -184,6 +184,7 @@ export function Landing() {
         </a>
         <nav className="lp-links" aria-label={lang === "fa" ? "بخش‌ها" : "Sections"}>
           <a href={PRICES}>{t("prNav")}</a>
+          <a href={PERFORMANCE}>{t("pfNav")}</a>
           <a href="#how">{t("lpNavHow")}</a>
           <a href="#features">{t("lpNavFeatures")}</a>
           <a href="#install">{t("lpNavInstall")}</a>

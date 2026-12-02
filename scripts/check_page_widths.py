@@ -39,7 +39,7 @@ WIDTHS = (320, 360)
 SETTLE_S = 2.0
 PAGES = ("/", "/?lang=en", "/prices/?cpu=2&ram=4&disk=50", "/prices/?cpu=2&ram=4&disk=50&lang=en",
          "/prices/?cpu=16&ram=64&disk=400", "/prices/?cpu=16&ram=64&disk=400&lang=en", "/prices/?view=changes",
-         "/prices/?view=changes&lang=en", "/submit/", "/submit/?lang=en", "/submit/?verified=0",
+         "/prices/?view=changes&lang=en", "/submit/", "/submit/?lang=en", "/submit/?verified=0", "/performance/", "/performance/?lang=en",
          # the documentation (site/docs-site): its home in both languages, a long guide with tables and code, and the
          # Persian price-page guide
          "/docs/", "/docs/fa/", "/docs/price-service-api.html", "/docs/fa/price-page.html")

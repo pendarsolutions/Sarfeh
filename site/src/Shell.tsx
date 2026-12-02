@@ -2,11 +2,11 @@
 import type { ReactNode } from "react";
 import { Lockup, PoweredBy } from "./Brand";
 import { formatWhole, localizeDigits } from "./format";
-import { HOME, LICENSE, PRICES, REPO, SUBMIT, docs } from "./links";
+import { HOME, LICENSE, PERFORMANCE, PRICES, REPO, SUBMIT, docs } from "./links";
 import { useT, type Key } from "./strings";
 import { decimal, say, type Plan, type SheetIssue } from "./submissions";
 
-export function Shell({ current, children }: { current?: "submit"; children: ReactNode }) {
+export function Shell({ current, children }: { current?: "submit" | "performance"; children: ReactNode }) {
   const { t, lang, setLang } = useT();
   return (
     <div className="lp" id="top">
@@ -16,6 +16,9 @@ export function Shell({ current, children }: { current?: "submit"; children: Rea
         </a>
         <nav className="lp-links" aria-label={lang === "fa" ? "صفحه‌ها" : "Pages"}>
           <a href={PRICES}>{t("prNav")}</a>
+          <a href={PERFORMANCE} aria-current={current === "performance" ? "page" : undefined}>
+            {t("pfNav")}
+          </a>
           <a href={SUBMIT} aria-current={current === "submit" ? "page" : undefined}>
             {t("sbNav")}
           </a>

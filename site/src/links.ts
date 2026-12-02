@@ -9,6 +9,9 @@ export const INSTALL_COMMAND = `curl -fsSL ${INSTALL_URL} | sudo bash`;
 const BASE = import.meta.env.BASE_URL;
 export const HOME = BASE;
 export const PRICES = `${BASE}prices/`;
+/** what Pendar's server tests measured (src/Performance.tsx), its data, and the rules for it */
+export const PERFORMANCE = `${BASE}performance/`;
+export const PERFORMANCE_JSON = `${BASE}performance.json`;
 /** the owner's pages, behind the password: price submissions, and the visit counts deploy/sarfeh-site/stats.py writes */
 export const ADMIN = `${BASE}admin/`;
 export const ADMIN_VISITS = `${BASE}admin/visits/`;
@@ -24,4 +27,5 @@ export const DOCS = `${BASE}docs/`;
 export const docs = (lang: "fa" | "en") => (lang === "fa" ? `${DOCS}fa/` : DOCS);
 export const guide = (lang: "fa" | "en") => `${docs(lang)}installation.html`;
 export const PRICING_MODEL = `${DOCS}pricing-model.html`;
+export const PERFORMANCE_POLICY = (lang: "fa" | "en") => `${docs(lang)}performance-policy.html`;
 export const CATALOG = `${REPO}/tree/main/data/seeds`;

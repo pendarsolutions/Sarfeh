@@ -13,3 +13,6 @@ site/docs-site/.vitepress/cache/
 *.db
 finops-agent-*.tar.gz
 /video
+
+# written by scripts/update_performance.sh, and on the site server
+site/public/performance.json

@@ -10,7 +10,7 @@ import { Lockup, PoweredBy } from "./Brand";
 import { Icon } from "./Icon";
 import { formatWhole, localizeDigits } from "./format";
 import type { Lang } from "./lang";
-import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, SUBMIT, WRONG_PRICE, docs } from "./links";
+import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PERFORMANCE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, SUBMIT, WRONG_PRICE, docs } from "./links";
 import { useT, type Key } from "./strings";
 
 interface Offer {
@@ -564,6 +564,7 @@ export function Prices() {
           <a href={PRICES} aria-current="page">
             {t("prNav")}
           </a>
+          <a href={PERFORMANCE}>{t("pfNav")}</a>
           <a href={HOME}>{t("prNavTool")}</a>
           <a href={docs(lang)}>{t("navDocs")}</a>
         </nav>

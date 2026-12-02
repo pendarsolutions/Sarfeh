@@ -4,15 +4,16 @@ Sarfeh will test how fast servers really are, not only what they cost: CPU, disk
 and how steady each stays over a week. This page sets out the rules for those tests **before the first result is
 published**, so providers and visitors can hold us to them.
 
-> No provider has been tested yet. When results are published, they will appear beside each provider's prices on
-> the [price page](https://pendarsolutions.ir/sarfeh/prices/), with a link back to this page.
+> Results are on the [performance page](https://pendarsolutions.ir/sarfeh/performance/). Testing started on
+> 2 December 2026 with two of Pendar's own ParsPack servers, with only the tests that put no load on a server.
 
 ## The rules
 
 1. **Results are never sold, edited or removed on request.** Paying Pendar for a listing, or for anything else, has
    no effect on whether, when or how a provider is tested, or on what is shown.
-2. **We test as an ordinary customer.** Pendar rents the server at list price, with no notice to the provider and no
-   specially prepared server, and says so beside the results.
+2. **We test as an ordinary customer.** Pendar orders the server itself through the provider's normal panel, at list
+   price, and never tests a server a provider set up for it. A provider may give credit to pay for a test server;
+   Pendar still orders the server itself, and the results say the credit came from the provider.
 3. **Everything is published.** The test script and its version, every raw result, the dates, and the exact plan
    tested, so anyone can check the work or run the same test themselves.
 4. **One server, one week, said plainly.** A result describes the server we rented in the week we tested it. Another
@@ -53,4 +54,6 @@ results are not a ranking of providers: they show what one plan delivered, so yo
 ## Questions and replies
 
 Providers and readers can write to Pendar about a result through
-[GitHub issues](https://github.com/pendarsolutions/Sarfeh/issues). Changes to this policy will be dated on this page.
+[GitHub issues](https://github.com/pendarsolutions/Sarfeh/issues). Changes to this policy are dated here.
+
+- **2 December 2026:** rule 2 now covers credit a provider gives to pay for a test server.

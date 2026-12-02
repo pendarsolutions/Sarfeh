@@ -10,7 +10,7 @@ const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 /** A page's folder without its last slash (/prices, /submit, /admin) goes to the page, as static hosts do for a
  *  folder. Left alone, Vite's own servers (npm run dev, npm run preview) answer it with the home page. */
-const FOLDERS = new Set(["/prices", "/submit", "/admin"]);
+const FOLDERS = new Set(["/prices", "/performance", "/submit", "/admin"]);
 const toFolder: Connect.NextHandleFunction = (req, res, next) => {
   const [path, query] = (req.url ?? "").split("?");
   if (!FOLDERS.has(path)) return next();
@@ -43,7 +43,7 @@ export default defineConfig({
   // review of those at /admin/ (behind a password on the server)
   build: {
     rollupOptions: {
-      input: { home: page("index.html"), prices: page("prices/index.html"), submit: page("submit/index.html"), admin: page("admin/index.html") },
+      input: { home: page("index.html"), prices: page("prices/index.html"), performance: page("performance/index.html"), submit: page("submit/index.html"), admin: page("admin/index.html") },
     },
   },
   resolve: { alias: { "@pendar": pendar } },

@@ -1,0 +1,27 @@
+{
+  "note": "The servers shown on pendarsolutions.ir/sarfeh/performance/: each result label (sarfeh-bench.sh --label) and what the page says about it. scripts/build_performance_page.py reads this. fetch_from is the SSH host scripts/update_performance.sh reads the results from.",
+  "servers": [
+    {
+      "label": "parspack-iran-db",
+      "provider_id": "parspack",
+      "name_fa": "پارس‌پک، سرور ۱",
+      "name_en": "ParsPack, server 1",
+      "cpus": 16,
+      "memory_gb": 32,
+      "how_fa": "یکی از سرورهای خود پندار که با قیمت عادی خریده شده و سرویس‌های پندار روی آن کار می‌کند. چون سرور در حال کار است، فقط تست‌هایی رویش اجرا می‌شود که باری روی سرور نمی‌گذارد.",
+      "how_en": "One of Pendar's own servers, bought at list price, running Pendar's services. Because it is in use, only the tests that put no load on a server run on it.",
+      "fetch_from": "iran-db"
+    },
+    {
+      "label": "parspack-iran-code",
+      "provider_id": "parspack",
+      "name_fa": "پارس‌پک، سرور ۲",
+      "name_en": "ParsPack, server 2",
+      "cpus": 16,
+      "memory_gb": 32,
+      "how_fa": "یکی از سرورهای خود پندار که با قیمت عادی خریده شده و سرویس‌های پندار روی آن کار می‌کند. چون سرور در حال کار است، فقط تست‌هایی رویش اجرا می‌شود که باری روی سرور نمی‌گذارد.",
+      "how_en": "One of Pendar's own servers, bought at list price, running Pendar's services. Because it is in use, only the tests that put no load on a server run on it.",
+      "fetch_from": "iran-code"
+    }
+  ]
+}
