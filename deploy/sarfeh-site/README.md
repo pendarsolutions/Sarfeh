@@ -6,7 +6,8 @@ pendarsolutions.ir and served from Pendar's company server.
 ```text
 visitor ─ Cloudflare ─ mn2-nginx (edge.conf: /sarfeh/) ─ sarfeh-site:80 (nginx, ~/sarfeh/www)
                                                           ▲
-                        sarfeh-prices.timer, twice a day ─┘ rewrites ~/sarfeh/www/prices.json
+                        sarfeh-prices.timer, twice a day ─┘ rewrites ~/sarfeh/www/prices.json, and the plain pages
+                                                            made from it (prices/<size>/, prices/<provider>/, sitemap.xml)
                  sarfeh-stats.timer, every ten minutes ─── counts visits from ~/sarfeh/logs, writes ~/sarfeh/stats
          sarfeh-performance.timer, every hour ─── reads the test servers' results, rewrites ~/sarfeh/www/performance.json
 ```
@@ -19,6 +20,7 @@ visitor ─ Cloudflare ─ mn2-nginx (edge.conf: /sarfeh/) ─ sarfeh-site:80 (n
 | `venv/` | Python for the refresh (`pip install -r src/requirements.txt -c src/constraints.txt`) |
 | `state/prices-state.json` | Each provider's last good rows, so a failed read never brings back older prices |
 | `www/` | The built site, and `prices.json` |
+| `www/prices/<cpu>cpu-<ram>gb/`, `www/prices/<provider>/`, `www/sitemap.xml` | Plain HTML pages made from `prices.json` for search engines (`scripts/static_pages.py`), one per size and per provider, plus the price page's first comparison inside its root element; rewritten by every refresh and by `deploy.sh`. The domain's `robots.txt`, which names the sitemap, is Pendar's homepage's file: `~/pendar-site/html/robots.txt` |
 | `compose.yml`, `site.conf`, `stats.py` | Copied from here by `deploy.sh` |
 | `logs/access.log` | The site's requests since the last count; `stats.py` empties it every ten minutes |
 | `state/stats.json` | Visit counts per day, and GitHub's numbers per day |

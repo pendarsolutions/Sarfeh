@@ -10,6 +10,9 @@ tar -C site/dist --exclude=./prices.json --exclude=./performance.json -czf - . |
 ssh "$HOST" 'bash -s' <<'REMOTE'
 set -euo pipefail
 cd ~/sarfeh/src && git pull -q --ff-only
+# the price page was just put back as built: write the plain pages made from prices.json into it and beside it again
+# (scripts/static_pages.py; the reader also writes them after every refresh)
+python3 scripts/static_pages.py --www ~/sarfeh/www >/dev/null
 cp deploy/sarfeh-site/compose.yml deploy/sarfeh-site/site.conf deploy/sarfeh-site/stats.py ~/sarfeh/
 cd ~/sarfeh && mkdir -p logs stats stats-auth state
 # the secret nginx adds to the owner's requests to the submission service, made once (docs/provider-submissions.md);

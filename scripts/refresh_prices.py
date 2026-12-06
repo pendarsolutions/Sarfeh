@@ -55,6 +55,7 @@ sys.path.insert(0, str(ROOT / "packages"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import price_feed  # noqa: E402
+import static_pages  # noqa: E402
 
 from pricing_engine import load_seed_snapshot  # noqa: E402
 from pricing_engine.catalog import CatalogSnapshot  # noqa: E402
@@ -267,7 +268,8 @@ def provider_names(snap: CatalogSnapshot) -> dict[str, dict[str, str]]:
 
 def write_outputs(state: dict[str, Any], feed: dict[str, Any], out: Path, now: datetime) -> int:
     """Write the page's price table (out) and its record of changes (changes.json beside it), each whole or not at
-    all. Returns the table's size in bytes."""
+    all, then the plain pages made from the table (scripts/static_pages.py) when the built site is beside it.
+    Returns the table's size in bytes."""
     text = render(state, now)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")
@@ -278,6 +280,10 @@ def write_outputs(state: dict[str, Any], feed: dict[str, Any], out: Path, now: d
     tmp.write_text(price_feed.published(feed, provider_names(snapshot_from(state, now))), encoding="utf-8",
                    newline="\n")
     tmp.replace(changes)
+    try:
+        static_pages.write(out.parent)
+    except Exception as exc:  # a copy of the table for search engines: never a reason for a refresh to fail
+        print(f"static pages not written: {exc!r}", file=sys.stderr)
     return len(text.encode())
 
 
