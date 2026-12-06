@@ -41,17 +41,16 @@ hours for seven days**, so busy evenings and quiet nights are both in, with a li
 ten minutes in between:
 
 ```bash
-# on the rented server, as root
-mkdir -p /srv/sarfeh-bench && cd /srv/sarfeh-bench
-curl -fsSLO https://raw.githubusercontent.com/pendarsolutions/Sarfeh/main/scripts/sarfeh-bench.sh && chmod +x sarfeh-bench.sh
-./sarfeh-bench.sh --install --quick          # once: installs fio and sysbench, and checks everything works
-cat > /etc/cron.d/sarfeh-bench <<'EOF'
-0 */3 * * *  root  cd /srv/sarfeh-bench && ./sarfeh-bench.sh --quiet --label PROVIDER-2-4-50 --out results
-*/10 * * * * root  cd /srv/sarfeh-bench && ./sarfeh-bench.sh --quiet --only network,steal --label PROVIDER-2-4-50 --out results
-EOF
+# from a laptop that can log in to the rented server with sudo, at the repository root
+scripts/setup_bench_server.sh SSH_HOST PROVIDER-2-4-50
 ```
 
-After the week, copy `results/` back and combine it:
+That installs the script in `/opt/sarfeh-bench` with fio and sysbench, schedules both runs in
+`/etc/cron.d/sarfeh-bench` (results in `/var/lib/sarfeh-bench/results`), and lets the site server read the results:
+its key may only send that folder. Add the server to `deploy/sarfeh-site/performance-servers.json`, and the
+performance page picks it up within the hour (`sarfeh-performance.timer`, [deploy/sarfeh-site/README.md](../deploy/sarfeh-site/README.md#performance)).
+
+To read a week's results on your own machine:
 
 ```bash
 python scripts/bench_summary.py results/ --json summary.json

@@ -1,17 +1,56 @@
 #!/usr/bin/env bash
 # Refresh pendarsolutions.ir/sarfeh/performance/: fetch every test server's results (deploy/sarfeh-site/
-# performance-servers.json, fetch_from), summarize them into performance.json, and put it on the site server.
-#   scripts/update_performance.sh [site-ssh-host]          from the repository root
+# performance-servers.json, fetch_from), summarize them into performance.json, and publish it.
+#
+#   scripts/update_performance.sh [site-ssh-host]   from a laptop, at the repository root: builds here and copies
+#                                                    the file to the site server (default ubuntu@159.195.110.103)
+#   scripts/update_performance.sh --on-server        on the site server, as sarfeh-performance.timer runs it every
+#                                                    hour: rewrites ~/sarfeh/www/performance.json
+#
+# On the site server each fetch_from is an SSH host in ~/.ssh/config whose key may only hand over the results
+# (scripts/setup_bench_server.sh sets that up), and each server's last good results are kept in
+# ~/sarfeh/state/bench/<host>, so a test server that can't be reached keeps its figures on the page.
 set -euo pipefail
-SITE="${1:-ubuntu@159.195.110.103}"
 cd "$(dirname "$0")/.."
-PY="${PYTHON:-python3}"; [ -x .venv/Scripts/python.exe ] && PY=.venv/Scripts/python.exe; [ -x .venv/bin/python ] && PY=.venv/bin/python
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-for host in $("$PY" -c 'import json; print(" ".join(s["fetch_from"] for s in json.load(open("deploy/sarfeh-site/performance-servers.json", encoding="utf-8"))["servers"]))'); do
-  mkdir -p "$work/$host"
-  ssh -o BatchMode=yes "$host" 'tar -C /var/lib/sarfeh-bench/results -cf - .' | tar -C "$work/$host" -xf -
+
+if [ "${1:-}" = "--on-server" ]; then
+  MODE=server; PY="$HOME/sarfeh/venv/bin/python"; CACHE="$HOME/sarfeh/state/bench"; OUT="$HOME/sarfeh/www/performance.json"
+else
+  MODE=laptop; SITE="${1:-ubuntu@159.195.110.103}"; CACHE="$work/cache"; OUT="$work/performance.json"
+  PY="${PYTHON:-python3}"; [ -x .venv/Scripts/python.exe ] && PY=.venv/Scripts/python.exe; [ -x .venv/bin/python ] && PY=.venv/bin/python
+fi
+mkdir -p "$CACHE"
+
+hosts=$("$PY" -c 'import json; print(" ".join(s["fetch_from"] for s in json.load(open("deploy/sarfeh-site/performance-servers.json", encoding="utf-8"))["servers"]))')
+failed=0
+for host in $hosts; do
+  new="$work/new-$host"; mkdir -p "$new"
+  # a key that may only hand over the results ignores the command sent; a full login runs it. Both give the same.
+  if ssh -o BatchMode=yes -o ConnectTimeout=20 "$host" 'tar -C /var/lib/sarfeh-bench/results -czf - .' \
+       | tar -C "$new" --no-same-owner --no-same-permissions -xzf - 2>"$work/tar-$host.log" \
+     && find "$new" -maxdepth 1 -type f -name '*.json' | grep -q .; then
+    find "$new" -mindepth 1 ! -type f ! -type d -delete  # the files are read, nothing else: no links out of here
+    rm -rf "$CACHE/$host.old"; [ -d "$CACHE/$host" ] && mv "$CACHE/$host" "$CACHE/$host.old"
+    mv "$new" "$CACHE/$host"; rm -rf "$CACHE/$host.old"
+    echo "$host: $(find "$CACHE/$host" -maxdepth 1 -type f -name '*.json' | wc -l) results"
+  else
+    failed=1
+    echo "$host: could not fetch the results; $( [ -d "$CACHE/$host" ] && echo 'kept the last ones' || echo 'none yet' )" >&2
+    sed 's/^/  /' "$work/tar-$host.log" >&2 || true
+  fi
 done
-"$PY" scripts/build_performance_page.py "$work"/* --out "$work/performance.json"
-cp "$work/performance.json" site/public/performance.json  # for npm run dev
-scp -q "$work/performance.json" "$SITE:sarfeh/www/performance.json"
+
+dirs=(); for host in $hosts; do [ -d "$CACHE/$host" ] && dirs+=("$CACHE/$host"); done
+[ ${#dirs[@]} -gt 0 ] || { echo "no results from any test server" >&2; exit 1; }
+"$PY" scripts/build_performance_page.py "${dirs[@]}" --out "$work/performance.json.new"
+
+if [ "$MODE" = server ]; then
+  install -m 644 "$work/performance.json.new" "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
+else
+  cp "$work/performance.json.new" site/public/performance.json  # for npm run dev
+  scp -q "$work/performance.json.new" "$SITE:sarfeh/www/performance.json.tmp"
+  ssh "$SITE" 'chmod 644 ~/sarfeh/www/performance.json.tmp && mv ~/sarfeh/www/performance.json.tmp ~/sarfeh/www/performance.json'
+fi
 echo "updated: https://pendarsolutions.ir/sarfeh/performance/"
+exit $failed

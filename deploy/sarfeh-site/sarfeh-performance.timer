@@ -1,0 +1,10 @@
+[Unit]
+Description=Sarfeh performance page refresh, every hour (the full tests run every three hours, at :05)
+
+[Timer]
+OnCalendar=*-*-* *:20:00
+RandomizedDelaySec=2min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

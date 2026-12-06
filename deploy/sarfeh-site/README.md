@@ -8,6 +8,7 @@ visitor ─ Cloudflare ─ mn2-nginx (edge.conf: /sarfeh/) ─ sarfeh-site:80 (n
                                                           ▲
                         sarfeh-prices.timer, twice a day ─┘ rewrites ~/sarfeh/www/prices.json
                  sarfeh-stats.timer, every ten minutes ─── counts visits from ~/sarfeh/logs, writes ~/sarfeh/stats
+         sarfeh-performance.timer, every hour ─── reads the test servers' results, rewrites ~/sarfeh/www/performance.json
 ```
 
 ## On the server (`~/sarfeh`)
@@ -25,6 +26,8 @@ visitor ─ Cloudflare ─ mn2-nginx (edge.conf: /sarfeh/) ─ sarfeh-site:80 (n
 | `stats-auth/htpasswd`, `state/stats-password.txt` | The panel's password: as nginx checks it, and as the owner types it |
 | `state/submissions.db`, `state/submissions/` | Providers' price submissions and their files (container `sarfeh-submit`, [docs/provider-submissions.md](../../docs/provider-submissions.md)); reviewed at `/sarfeh/admin/` (the "Price submissions" tab), with the same password |
 | `state/admin-secret`, `state/admin-nginx.conf` | The header nginx adds to the owner's requests to that service; made once by `deploy.sh` |
+| `state/bench/<host>/` | Each test server's results as last read (`sarfeh-performance.timer`), so one that can't be reached keeps its figures |
+| `~/.ssh/sarfeh-bench-pull`, the `# sarfeh-bench` blocks in `~/.ssh/config` | The key that reads the test servers' results, and how each is reached (`scripts/setup_bench_server.sh`) |
 | `state/smtp.json`, `state/admin-notify.json` | Optional: email to providers, and a Telegram message to the owner on a new request (not set up as of 2026-11-29) |
 
 ## Deploying a change to the site
@@ -115,3 +118,27 @@ and after `git pull` in `~/sarfeh/src` applies it:
 
 The page marks a price as old 14 days after it was read, so this needs doing about twice a month. If any other
 provider's page can't be read, its last good rows stay, with the date they were read.
+
+## Performance
+
+`sarfeh-performance.timer` runs `scripts/update_performance.sh --on-server` every hour at about :20. It reads every
+server in [performance-servers.json](performance-servers.json) over SSH (`fetch_from`, a host in `~/.ssh/config`),
+keeps the results in `~/sarfeh/state/bench/`, and rewrites `~/sarfeh/www/performance.json`. On each test server the
+site server's key belongs to the user `sarfeh-results`, and it may only send the results folder: no shell, no other
+command, no forwarding. The test servers hold no key to anything.
+
+```bash
+journalctl -u sarfeh-performance -n 40
+sudo systemctl start sarfeh-performance
+```
+
+A new test server, from a laptop that can log in to it with sudo (it installs the test and its schedule, and lets
+the site server read the results):
+
+```bash
+scripts/setup_bench_server.sh SSH_HOST LABEL      # e.g. hostiran-2-4-50
+```
+
+Then add it to `performance-servers.json` with `fetch_from: SSH_HOST`, push, and `git pull` in `~/sarfeh/src`. The
+units, once: `sudo cp ~/sarfeh/src/deploy/sarfeh-site/sarfeh-performance.* /etc/systemd/system/ && sudo systemctl
+daemon-reload && sudo systemctl enable --now sarfeh-performance.timer`.
