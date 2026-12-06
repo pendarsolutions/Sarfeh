@@ -29,7 +29,7 @@ for host in $hosts; do
   # a key that may only hand over the results ignores the command sent; a full login runs it. Both give the same.
   if ssh -o BatchMode=yes -o ConnectTimeout=20 "$host" 'tar -C /var/lib/sarfeh-bench/results -czf - .' \
        | tar -C "$new" --no-same-owner --no-same-permissions -xzf - 2>"$work/tar-$host.log" \
-     && find "$new" -maxdepth 1 -type f -name '*.json' | grep -q .; then
+     && [ -n "$(find "$new" -maxdepth 1 -type f -name '*.json' -print -quit)" ]; then
     find "$new" -mindepth 1 ! -type f ! -type d -delete  # the files are read, nothing else: no links out of here
     rm -rf "$CACHE/$host.old"; [ -d "$CACHE/$host" ] && mv "$CACHE/$host" "$CACHE/$host.old"
     mv "$new" "$CACHE/$host"; rm -rf "$CACHE/$host.old"
