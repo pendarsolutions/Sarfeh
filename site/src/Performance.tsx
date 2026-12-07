@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { Shell } from "./Shell";
 import { localizeDigits } from "./format";
+import { ProviderLogo } from "./Logo";
 import type { Lang } from "./lang";
 import { PERFORMANCE_JSON, PERFORMANCE_POLICY, PRICES } from "./links";
 import { useT, type Key } from "./strings";
@@ -89,7 +90,10 @@ function Results({ data }: { data: Data }) {
       <section className="pf-servers">
         {servers.map((s) => (
           <article key={s.label} className="pf-server">
-            <h2>{fa ? s.name_fa : s.name_en}</h2>
+            <h2 className="pf-server-name">
+              <ProviderLogo id={s.provider_id} size={28} />
+              {fa ? s.name_fa : s.name_en}
+            </h2>
             <p className="note">
               {/* not a middle dot in Persian: beside Persian digits it reads as a zero (۰), "· ۲ اجرا" as "۲۰ اجرا" */}
               {fill(t("pfSize"), { cpus: localizeDigits(String(s.cpus), lang), memory: localizeDigits(String(s.memory_gb), lang) })}

@@ -9,6 +9,8 @@ export const INSTALL_COMMAND = `curl -fsSL ${INSTALL_URL} | sudo bash`;
 const BASE = import.meta.env.BASE_URL;
 export const HOME = BASE;
 export const PRICES = `${BASE}prices/`;
+/** a provider's logo tile, from public/logos/ (see Logo.tsx) */
+export const providerLogo = (id: string) => `${BASE}logos/${id}.png`;
 /** what Pendar's server tests measured (src/Performance.tsx), its data, and the rules for it */
 export const PERFORMANCE = `${BASE}performance/`;
 export const PERFORMANCE_JSON = `${BASE}performance.json`;

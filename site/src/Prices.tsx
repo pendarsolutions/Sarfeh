@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Lockup, PoweredBy } from "./Brand";
 import { Icon } from "./Icon";
+import { ProviderLogo } from "./Logo";
 import { formatWhole, localizeDigits } from "./format";
 import type { Lang } from "./lang";
 import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PERFORMANCE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, SUBMIT, WRONG_PRICE, docs } from "./links";
@@ -238,7 +239,10 @@ function OfferRow({ offer, rank, size, table }: { offer: Offer; rank: number; si
         {n(String(rank))}
       </span>
       <div className="pr-what">
-        <h3 className="pr-name">{lang === "fa" ? provider.name_fa : provider.name_en}</h3>
+        <h3 className="pr-name">
+          <ProviderLogo id={offer.provider_id} size={26} />
+          {lang === "fa" ? provider.name_fa : provider.name_en}
+        </h3>
         <p className="pr-plan">
           <bdi>{plan}</bdi>
         </p>

@@ -6,44 +6,38 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Icon } from "./Icon";
+import { ProviderLogo } from "./Logo";
 import { formatWhole, localizeDigits } from "./format";
 import { CHANGES_JSON, PERFORMANCE, PERFORMANCE_JSON, PRICES, PRICES_JSON, TELEGRAM } from "./links";
 import { useT, type Key } from "./strings";
 
-// ---- «صرفه» on Pendar's 10-unit grid, as «پندار», «کاوش» and «لیلا» are drawn: ص ر ف ه, with ف's dot a glaze tile
+// ---- «صرفه» on Pendar's 10-unit grid, as «پندار», «کاوش» and «لیلا» are drawn: ص ر ف ه, with ف's dot a glaze tile.
+// Drawn as a picture: '#' a brick, 'o' a glaze tile, '.' empty; rows top to bottom, the word reading right to left.
+const MARK_PICTURE = `
+.....o..........
+................
+.#..###.....####
+#.#.#.#....##..#
+#######..#######
+.........#......
+........##......
+`;
 
-function loop(x0: number, y0: number, w: number, h: number): [number, number][] {
-  const out: [number, number][] = [];
-  for (let x = x0; x < x0 + w; x += 10)
-    for (let y = y0; y < y0 + h; y += 10) if (x === x0 || x === x0 + w - 10 || y === y0 || y === y0 + h - 10) out.push([x, y]);
-  return out;
+function readMark(picture: string) {
+  const rows = picture.split(/\r?\n/).filter((r) => r.length > 0);
+  const bricks: [number, number][] = [];
+  const glaze: [number, number][] = [];
+  rows.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c === "#") bricks.push([x * 10, y * 10]);
+      else if (c === "o") glaze.push([x * 10, y * 10]);
+    }),
+  );
+  // laid in reading order: right to left, then top to bottom
+  bricks.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  return { bricks, glaze, cols: Math.max(...rows.map((r) => r.length)), rows: rows.length };
 }
-const MARK_BRICKS: [number, number][] = (
-  [
-    // ص: its bowl and tooth, then the joint to ر
-    ...loop(120, 40, 40, 30),
-    [110, 50],
-    [110, 60],
-    [100, 60],
-    // ر
-    [90, 60],
-    [90, 70],
-    [90, 80],
-    [80, 80],
-    // ف's head, the joint to ه, and ه
-    ...loop(40, 40, 30, 30),
-    [30, 60],
-    [10, 40],
-    [0, 50],
-    [20, 50],
-    [0, 60],
-    [10, 60],
-    [20, 60],
-  ] satisfies [number, number][]
-)
-  // laid in reading order, right to left, then top to bottom
-  .sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-const MARK_GLAZE: [number, number] = [50, 20];
+const MARK = readMark(MARK_PICTURE);
 
 /** A repeatable scatter for brick i: where it flies in from. */
 const rnd = (i: number, k: number) => {
@@ -79,7 +73,7 @@ interface PriceData {
 }
 interface PerfData {
   generated_at: string;
-  servers: { label: string; name_fa: string; name_en: string; first: string }[];
+  servers: { label: string; provider_id: string; name_fa: string; name_en: string; first: string }[];
 }
 interface ChangeEvent {
   at: string;
@@ -264,8 +258,15 @@ export function Story() {
             />
           ))}
         </div>
-        <svg className="st-mark" viewBox="-5 15 170 80" shapeRendering="crispEdges" role="img" aria-label={t("appName")}>
-          {MARK_BRICKS.map(([x, y], i) => (
+        <svg
+          className="st-mark"
+          viewBox={`-5 -5 ${MARK.cols * 10 + 10} ${MARK.rows * 10 + 10}`}
+          style={{ "--cols": MARK.cols } as CSSProperties}
+          shapeRendering="crispEdges"
+          role="img"
+          aria-label={t("appName")}
+        >
+          {MARK.bricks.map(([x, y], i) => (
             <rect
               key={`${x}-${y}`}
               x={x}
@@ -282,14 +283,17 @@ export function Story() {
               }
             />
           ))}
-          <rect
-            className="st-mark-glaze"
-            x={MARK_GLAZE[0]}
-            y={MARK_GLAZE[1]}
-            width={10}
-            height={10}
-            style={{ "--n": MARK_BRICKS.length } as CSSProperties}
-          />
+          {MARK.glaze.map(([x, y], k) => (
+            <rect
+              key={`g${x}-${y}`}
+              className="st-mark-glaze"
+              x={x}
+              y={y}
+              width={10}
+              height={10}
+              style={{ "--n": MARK.bricks.length + k * 3 } as CSSProperties}
+            />
+          ))}
         </svg>
         <h1 className="st-title">
           {t("stTitleA")} <span>{t("stTitleB")}</span>
@@ -338,6 +342,7 @@ export function Story() {
                 <span className="st-tick">
                   <Icon name={behind(o.provider_id) ? "clock" : "check"} />
                 </span>
+                <ProviderLogo id={o.provider_id} />
                 <strong>{name(o.provider_id)}</strong>
                 <span className="st-when">{prices?.live_read?.[o.provider_id] ? day(prices.live_read[o.provider_id], true) : ""}</span>
               </li>
@@ -370,7 +375,10 @@ export function Story() {
                       } as CSSProperties
                     }
                   >
-                    <span className="st-row-name">{name(o.provider_id)}</span>
+                    <span className="st-row-name">
+                      <ProviderLogo id={o.provider_id} size={18} />
+                      <span>{name(o.provider_id)}</span>
+                    </span>
                     <span className="st-track">
                       <span className="st-fill" />
                     </span>
@@ -393,7 +401,10 @@ export function Story() {
             {(offers?.sorted.slice(0, 3) ?? []).map((o, i) => (
               <li key={o.provider_id} className="st-item" style={at(0.04 + i * 0.26)}>
                 <div className="st-terms-head">
-                  <strong>{name(o.provider_id)}</strong>
+                  <strong className="st-who">
+                    <ProviderLogo id={o.provider_id} />
+                    {name(o.provider_id)}
+                  </strong>
                   <span>
                     {toman(o)} {t("stToman")}
                   </span>
@@ -425,7 +436,10 @@ export function Story() {
           <ul className="st-servers">
             {tested.map((s, i) => (
               <li key={s.label} className="st-item" style={{ ...at(0.52 + i * 0.12), "--days": s.day } as CSSProperties}>
-                <span className="st-server-name">{fa ? s.name_fa : s.name_en}</span>
+                <span className="st-server-name st-who">
+                  <ProviderLogo id={s.provider_id} />
+                  {fa ? s.name_fa : s.name_en}
+                </span>
                 <span className="st-days">
                   {Array.from({ length: 7 }, (_, d) => (
                     <i key={d} data-done={d < s.day || undefined} style={{ "--d": d } as CSSProperties} />
@@ -445,7 +459,10 @@ export function Story() {
                 <span className="st-arrow">
                   <Icon name={e.direction === "down" ? "arrow-down" : e.direction === "up" ? "arrow-up" : "refresh"} />
                 </span>
-                <strong>{name(e.provider_id)}</strong>
+                <strong className="st-who">
+                  <ProviderLogo id={e.provider_id} />
+                  {name(e.provider_id)}
+                </strong>
                 <span>
                   {fill(t(e.direction === "up" ? "stUp" : e.direction === "down" ? "stDown" : "stMixed"), {
                     n: n(e.counts?.changed ?? 0),

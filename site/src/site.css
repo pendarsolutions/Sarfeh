@@ -709,11 +709,6 @@ ul.plain {
   align-items: center;
   gap: var(--spacing-2);
 }
-.lp-ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-3);
-}
 .lp-kicker {
   margin: 0 0 calc(-1 * var(--spacing-6));
   text-align: center;
@@ -732,108 +727,6 @@ ul.plain {
 .lp-section > h2 {
   font: var(--type-heading-large);
   text-align: center;
-}
-.lp-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--spacing-20) * 2.5), 100%), 1fr));
-  gap: var(--spacing-6);
-}
-.lp-steps li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-}
-.lp-step-n {
-  display: grid;
-  place-items: center;
-  inline-size: var(--spacing-10);
-  block-size: var(--spacing-10);
-  background: var(--color-action-default);
-  color: var(--color-ink-on-action);
-  border-radius: var(--radius-control);
-  font: var(--type-heading-small);
-}
-.lp-steps h3,
-.lp-feature h3 {
-  margin: 0;
-}
-.lp-steps p,
-.lp-feature p {
-  margin: 0;
-  color: var(--color-ink-muted);
-}
-.lp-features {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-4);
-}
-.lp-feature {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-3);
-  padding: var(--spacing-6);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-line-default);
-  border-radius: var(--radius-card);
-}
-/* the icon tile of Pendar's empty state */
-.lp-icon {
-  display: grid;
-  place-items: center;
-  inline-size: var(--spacing-12);
-  block-size: var(--spacing-12);
-  background: var(--color-surface-plaster);
-  border-radius: var(--radius-card);
-}
-.lp-trust {
-  background: var(--color-surface-sunken);
-  border-radius: var(--radius-card);
-  margin-block-end: var(--spacing-16);
-}
-.lp-trust ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-4) var(--spacing-8);
-}
-.lp-trust li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-3);
-}
-.lp-x {
-  color: var(--color-ink-action);
-}
-.lp-final {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-4);
-  padding: var(--spacing-16) var(--spacing-6);
-  background: var(--color-surface-inverse);
-  color: var(--color-ink-inverse);
-  text-align: center;
-}
-.lp-final h2 {
-  font: var(--type-heading-large);
-  color: var(--color-ink-inverse);
-}
-.lp-final p {
-  margin: 0;
-  max-inline-size: 60ch;
-}
-.btn-on-inverse {
-  border-color: var(--color-ink-inverse);
-  color: var(--color-ink-inverse);
-}
-.btn-on-inverse:hover:not(:disabled) {
-  background: transparent;
-  color: var(--color-ink-inverse);
 }
 .lp-footer {
   display: flex;
@@ -868,12 +761,6 @@ ul.plain {
     transform: translateY(var(--spacing-5));
   }
 }
-@keyframes word-rise {
-  from {
-    opacity: 0;
-    transform: translateY(55%);
-  }
-}
 @keyframes nav-in {
   from {
     opacity: 0;
@@ -898,112 +785,22 @@ ul.plain {
 [data-reveal][data-in="load"] .reveal {
   animation-delay: calc(var(--duration-slow) * 3 + var(--duration-stagger) * 3 * min(var(--i, 0), 7));
 }
-/*
- * The closing band: a course of bricks rises along its top edge and its statement lights up word by word, both
- * following the scroll; its lockup is laid when it comes into view. Without scroll-driven animation the edge simply
- * stands and the words rise once.
- */
-.lp-final {
-  position: relative;
-  view-timeline: --final block;
-  /* the logo on umber is the reverse one; on plaster (dark theme) the usual one */
-  --color-logo-brick: var(--color-neutral-100);
-  --color-logo-glaze: var(--color-product-400);
-}
-[data-theme="dark"] .lp-final {
-  --color-logo-brick: var(--color-brick-600);
-  --color-logo-glaze: var(--color-product-600);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .lp-final {
-    --color-logo-brick: var(--color-brick-600);
-    --color-logo-glaze: var(--color-product-600);
-  }
-}
-.lp-edge {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 100%;
-  display: grid;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
-  gap: var(--spacing-1);
-  block-size: clamp(var(--spacing-4), 2.6vw, var(--spacing-10));
-}
-.lp-edge span {
-  background: var(--color-surface-inverse);
-  transform-origin: bottom;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .lp-edge span {
-      animation: edge-rise linear both;
-      animation-timeline: --final;
-      animation-range: entry calc(var(--i) * 3%) entry calc(40% + var(--i) * 3%);
-    }
-    .lp-statement .w {
-      animation: word-light linear both;
-      animation-timeline: --final;
-      animation-range: entry calc(30% + var(--i) * 7%) entry calc(50% + var(--i) * 7%);
-    }
-  }
-}
-@supports not (animation-timeline: view()) {
-  .lp-statement .w {
-    display: inline-block;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    [data-reveal-on] [data-reveal]:not([data-in]) .lp-statement .w {
-      opacity: 0;
-    }
-  }
-  [data-reveal][data-in] .lp-statement .w {
-    animation: word-rise var(--duration-brand) var(--ease-enter) both;
-    animation-delay: calc(var(--duration-stagger) * 2 * min(var(--i), 7));
-  }
-}
-@keyframes edge-rise {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes word-light {
-  from {
-    opacity: 0.14;
-  }
-}
-@media print {
-  .reveal,
-  .lp-statement .w,
-  .lp-edge span {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
-  }
-}
 .brand-link {
   color: inherit;
   text-decoration: none;
 }
 @media (max-width: 960px) {
-  .lp-features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .lp-links {
     display: none;
   }
 }
 @media (max-width: 600px) {
   .lp-nav,
-  .lp-section,
-  .lp-final {
+  .lp-section {
     padding-inline: var(--spacing-4);
   }
   .lp-section {
     padding-block: var(--spacing-10);
-  }
-  .lp-features,
-  .lp-trust ul {
-    grid-template-columns: minmax(0, 1fr);
   }
   .lp-actions .btn-ghost:not(:first-child) {
     display: none;
@@ -1026,61 +823,196 @@ ul.plain {
   max-inline-size: 70ch;
   font: var(--type-body-large);
 }
-.lp-command {
+/* the install command's terminal (src/Terminal.tsx): a dark window that plays the installer's first run */
+.lp-install .lp-kicker {
+  margin: 0;
+  text-align: start;
+}
+.tm {
+  --tm-font: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  overflow: hidden;
+  background: #120c0a;
+  border: 1px solid var(--color-neutral-800);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 30px 60px -24px rgb(0 0 0 / 0.7),
+    0 0 0 1px rgb(255 255 255 / 0.02) inset;
+  direction: ltr;
+}
+.tm-bar {
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
-  padding: var(--spacing-3) var(--spacing-3) var(--spacing-3) var(--spacing-5);
-  background: var(--color-surface-inverse);
-  color: var(--color-ink-inverse);
-  border-radius: var(--radius-card);
-  direction: ltr;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: #1d1411;
+  border-block-end: 1px solid var(--color-neutral-800);
 }
-.lp-command code,
-.lp-manage code {
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  direction: ltr;
-  unicode-bidi: isolate;
+/* three square bricks for the window's buttons: brick, glaze, and a plain one */
+.tm-lights {
+  display: flex;
+  gap: 6px;
 }
-.lp-command code {
+.tm-lights i {
+  inline-size: 11px;
+  block-size: 11px;
+  background: var(--color-neutral-700);
+}
+.tm-lights i:first-child {
+  background: var(--color-brick-500);
+}
+.tm-lights i:nth-child(2) {
+  background: var(--color-glaze-500);
+}
+.tm-title {
   flex: 1;
-  min-inline-size: 0;
-  overflow-x: auto;
-  white-space: nowrap;
-  padding-block: var(--spacing-2);
-  background: none;
-  color: inherit;
-  font-size: var(--type-body-default-font-size);
+  text-align: center;
+  font: 13px/1 var(--tm-font);
+  color: var(--color-neutral-400);
 }
-.lp-command .btn {
-  flex: none;
-  border-color: var(--color-ink-inverse);
-  color: var(--color-ink-inverse);
+.tm-tools {
+  display: flex;
+  gap: var(--spacing-1);
+}
+.tm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-neutral-700);
   background: transparent;
+  color: var(--color-neutral-200);
+  font: var(--type-body-small);
+  cursor: pointer;
+}
+.tm-btn:hover {
+  border-color: var(--color-glaze-500);
+  color: var(--color-glaze-300);
+}
+.tm-btn .icon {
+  inline-size: 14px;
+  block-size: 14px;
+}
+.tm-screen {
+  margin: 0;
+  padding: var(--spacing-5) var(--spacing-5) var(--spacing-6);
+  min-block-size: 0;
+  font: 14px/1.7 var(--tm-font);
+  color: #e9e4dc;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+  /* a faint glow and scan lines, as on an old screen */
+  text-shadow: 0 0 6px rgb(233 228 220 / 0.12);
+  background-image: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
+}
+.tm-line {
+  min-block-size: 1.7em;
+}
+.tm-prompt {
+  color: var(--color-glaze-300);
+  font-weight: 700;
+}
+.tm-cmd {
+  color: #fff;
+}
+.tm-ask {
+  color: var(--color-neutral-300);
+}
+.tm-arrow {
+  color: var(--color-brick-300);
+  font-weight: 700;
+}
+.tm-say {
+  font-weight: 600;
+}
+.tm-ok {
+  color: var(--color-glaze-300);
+  font-weight: 700;
+  text-shadow: 0 0 10px rgb(63 183 170 / 0.35);
+}
+.tm-out {
+  color: var(--color-neutral-300);
+}
+.tm-spin {
+  color: var(--color-glaze-300);
+}
+.tm-rest {
+  visibility: hidden;
+}
+.tm-cursor {
+  display: inline-block;
+  inline-size: 0.6em;
+  block-size: 1.15em;
+  margin-inline-start: 1px;
+  vertical-align: -0.2em;
+  background: var(--color-glaze-300);
+  box-shadow: 0 0 8px rgb(63 183 170 / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tm-cursor:not(.is-typing) {
+    animation: tm-blink 1.06s steps(1) infinite;
+  }
+}
+@keyframes tm-blink {
+  50% {
+    opacity: 0;
+  }
 }
 .lp-install > h3 {
   margin-block-start: var(--spacing-4);
 }
+/* the commands an installation is run with, as prompt lines; the cursor waits after the one under the pointer */
 .lp-manage {
+  list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-4) var(--spacing-8);
+  gap: var(--spacing-3);
   margin: 0;
+  padding: 0;
 }
-.lp-manage div {
+.lp-manage li {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: #120c0a;
+  border: 1px solid var(--color-neutral-800);
+  transition: border-color var(--duration-quick);
 }
-.lp-manage dt {
-  color: var(--color-ink-muted);
-  font: var(--type-body-small);
-}
-.lp-manage dd {
-  margin: 0;
+.lp-manage li:hover {
+  border-color: var(--color-neutral-600);
 }
 .lp-manage code {
+  font: 14px/1.5 ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  color: #e9e4dc;
+  background: none;
+  padding: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
   overflow-wrap: anywhere;
+}
+.lp-manage code::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.55em;
+  block-size: 1.1em;
+  margin-inline-start: 2px;
+  vertical-align: -0.2em;
+  background: var(--color-glaze-300);
+  opacity: 0;
+}
+.lp-manage li:hover code::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-manage li:hover code::after {
+    animation: tm-blink 1.06s steps(1) infinite;
+  }
+}
+.lp-manage li > span {
+  color: var(--color-ink-muted);
+  font: var(--type-body-small);
 }
 .lp-install-links {
   list-style: none;
@@ -1099,10 +1031,22 @@ ul.plain {
   .lp-manage {
     grid-template-columns: minmax(0, 1fr);
   }
-  .lp-command {
-    flex-direction: column;
-    align-items: stretch;
-    padding: var(--spacing-3);
+  .tm-screen {
+    padding: var(--spacing-4) var(--spacing-3);
+    font-size: 12px;
+  }
+  .tm-title {
+    display: none;
+  }
+  .tm-bar {
+    justify-content: space-between;
+  }
+}
+@media print {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
   }
 }
 
@@ -1238,6 +1182,9 @@ ul.plain {
   text-align: center;
 }
 .pr-name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
   margin: 0;
   font: var(--type-heading-small);
 }
@@ -1914,6 +1861,11 @@ ul.plain {
   margin: 0;
   font: var(--type-heading-small);
 }
+.pf-server-name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
 .pf-server p {
   margin: 0;
 }
@@ -2072,7 +2024,7 @@ ul.plain {
   opacity: 0.55;
 }
 .st-mark {
-  inline-size: min(520px, 76vw);
+  inline-size: min(calc(var(--cols, 16) * 32.5px), 80vw);
   block-size: auto;
   overflow: visible;
   position: relative;
@@ -2341,13 +2293,19 @@ ul.plain {
   top: 0;
   block-size: calc(var(--row) - 6px);
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 104px;
+  grid-template-columns: 124px minmax(0, 1fr) 104px;
   align-items: center;
   gap: var(--spacing-3);
   transform: translateY(calc(var(--row) * (var(--from) + (var(--to) - var(--from)) * var(--k))));
 }
 .st-row-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
   font-weight: var(--font-weight-bold);
+}
+.st-row-name > span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2449,7 +2407,7 @@ ul.plain {
 }
 .st-servers li {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
+  grid-template-columns: 124px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--spacing-3);
 }
@@ -2506,6 +2464,21 @@ ul.plain {
   background: var(--color-glaze-600);
 }
 
+/* a provider's logo beside its name (src/Logo.tsx) */
+.logo-tile {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
+  background: #fff;
+}
+.st-who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
 /* ---- the end of the story */
 .st-end {
   display: flex;
@@ -2552,7 +2525,7 @@ ul.plain {
     --row: 30px;
   }
   .st-row {
-    grid-template-columns: 84px minmax(0, 1fr) 70px;
+    grid-template-columns: 104px minmax(0, 1fr) 70px;
     gap: var(--spacing-2);
     font-size: 12.5px;
   }
@@ -2568,7 +2541,7 @@ ul.plain {
     font-size: 13px;
   }
   .st-servers li {
-    grid-template-columns: 70px minmax(0, 1fr) auto;
+    grid-template-columns: 104px minmax(0, 1fr) auto;
   }
   .st-changes li {
     grid-template-columns: 22px auto minmax(0, 1fr);
