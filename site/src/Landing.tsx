@@ -19,6 +19,25 @@ const MANAGE: [Key, string][] = [
 /** An item's place in its group, for the stagger in site.css (one by one, in reading order). */
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
+/** Each word in its own box, so a heading can arrive, or light up, word by word in reading order. */
+function Words({ text, from = 0 }: { text: string; from?: number }) {
+  return (
+    <>
+      {text.split(" ").map((w, i) => (
+        <Fragment key={i}>
+          {i > 0 ? " " : null}
+          <span className="w" style={at(from + i)}>
+            {w}
+          </span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** The closing band's top edge: a course of bricks that rises as the band scrolls in. */
+const EDGE = Array.from({ length: 16 }, (_, i) => i);
+
 /** Command-line flags kept left to right inside Persian text, so `--registry-mirror` doesn't turn into `registry-mirror--`. */
 function Flags({ text }: { text: string }) {
   return (
@@ -120,6 +139,29 @@ export function Landing() {
             </a>
           </li>
         </ul>
+      </section>
+
+      <section className="lp-final" data-reveal>
+        <div className="lp-edge" aria-hidden>
+          {EDGE.map((i) => (
+            <span key={i} style={at(i)} />
+          ))}
+        </div>
+        <Lockup large laid />
+        <h2 className="lp-statement">
+          <Words text={t("lpFinalTitle")} />
+        </h2>
+        <p className="reveal" style={at(1)}>
+          {t("lpFinalBody")}
+        </p>
+        <div className="lp-ctas reveal" style={at(2)}>
+          <a className="btn btn-lg btn-primary" href="#install">
+            {t("lpCtaInstall")}
+          </a>
+          <a className="btn btn-lg btn-on-inverse" href={REPO}>
+            {t("lpCtaGithub")}
+          </a>
+        </div>
       </section>
 
       <footer className="lp-footer">

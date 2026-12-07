@@ -709,6 +709,11 @@ ul.plain {
   align-items: center;
   gap: var(--spacing-2);
 }
+.lp-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+}
 .lp-kicker {
   margin: 0 0 calc(-1 * var(--spacing-6));
   text-align: center;
@@ -727,6 +732,32 @@ ul.plain {
 .lp-section > h2 {
   font: var(--type-heading-large);
   text-align: center;
+}
+.lp-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-16) var(--spacing-6);
+  background: var(--color-surface-inverse);
+  color: var(--color-ink-inverse);
+  text-align: center;
+}
+.lp-final h2 {
+  font: var(--type-heading-large);
+  color: var(--color-ink-inverse);
+}
+.lp-final p {
+  margin: 0;
+  max-inline-size: 60ch;
+}
+.btn-on-inverse {
+  border-color: var(--color-ink-inverse);
+  color: var(--color-ink-inverse);
+}
+.btn-on-inverse:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-ink-inverse);
 }
 .lp-footer {
   display: flex;
@@ -761,6 +792,12 @@ ul.plain {
     transform: translateY(var(--spacing-5));
   }
 }
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(55%);
+  }
+}
 @keyframes nav-in {
   from {
     opacity: 0;
@@ -785,6 +822,88 @@ ul.plain {
 [data-reveal][data-in="load"] .reveal {
   animation-delay: calc(var(--duration-slow) * 3 + var(--duration-stagger) * 3 * min(var(--i, 0), 7));
 }
+/*
+ * The closing band: a course of bricks rises along its top edge and its statement lights up word by word, both
+ * following the scroll; its lockup is laid when it comes into view. Without scroll-driven animation the edge simply
+ * stands and the words rise once.
+ */
+.lp-final {
+  position: relative;
+  view-timeline: --final block;
+  /* the logo on umber is the reverse one; on plaster (dark theme) the usual one */
+  --color-logo-brick: var(--color-neutral-100);
+  --color-logo-glaze: var(--color-product-400);
+}
+[data-theme="dark"] .lp-final {
+  --color-logo-brick: var(--color-brick-600);
+  --color-logo-glaze: var(--color-product-600);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .lp-final {
+    --color-logo-brick: var(--color-brick-600);
+    --color-logo-glaze: var(--color-product-600);
+  }
+}
+.lp-edge {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: var(--spacing-1);
+  block-size: clamp(var(--spacing-4), 2.6vw, var(--spacing-10));
+}
+.lp-edge span {
+  background: var(--color-surface-inverse);
+  transform-origin: bottom;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-edge span {
+      animation: edge-rise linear both;
+      animation-timeline: --final;
+      animation-range: entry calc(var(--i) * 3%) entry calc(40% + var(--i) * 3%);
+    }
+    .lp-statement .w {
+      animation: word-light linear both;
+      animation-timeline: --final;
+      animation-range: entry calc(30% + var(--i) * 7%) entry calc(50% + var(--i) * 7%);
+    }
+  }
+}
+@supports not (animation-timeline: view()) {
+  .lp-statement .w {
+    display: inline-block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal-on] [data-reveal]:not([data-in]) .lp-statement .w {
+      opacity: 0;
+    }
+  }
+  [data-reveal][data-in] .lp-statement .w {
+    animation: word-rise var(--duration-brand) var(--ease-enter) both;
+    animation-delay: calc(var(--duration-stagger) * 2 * min(var(--i), 7));
+  }
+}
+@keyframes edge-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes word-light {
+  from {
+    opacity: 0.14;
+  }
+}
+@media print {
+  .reveal,
+  .lp-statement .w,
+  .lp-edge span {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
 .brand-link {
   color: inherit;
   text-decoration: none;
@@ -796,7 +915,8 @@ ul.plain {
 }
 @media (max-width: 600px) {
   .lp-nav,
-  .lp-section {
+  .lp-section,
+  .lp-final {
     padding-inline: var(--spacing-4);
   }
   .lp-section {
@@ -1040,13 +1160,6 @@ ul.plain {
   }
   .tm-bar {
     justify-content: space-between;
-  }
-}
-@media print {
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
   }
 }
 

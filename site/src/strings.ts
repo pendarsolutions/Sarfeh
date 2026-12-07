@@ -87,9 +87,13 @@ const S = {
   stEndT: ["حالا خودتان مقایسه کنید.", "Now compare for yourself."],
   stEndTg: ["کانال تلگرام صرفه", "Sarfeh's Telegram channel"],
   lpOwnKicker: ["برای تیم‌ها: صرفه روی سرور خودتان", "For teams: Sarfeh on your own server"],
+  lpFinalTitle: ["اولین تحلیل را در چند دقیقه ببینید", "See your first analysis in minutes"],
+  lpFinalBody: ["نصبش کنید، سرورهایتان را اضافه کنید و ببینید هر کدام واقعاً چقدر هزینه دارد.", "Install it, add your servers, and see what each one really costs."],
   lpFooter: ["صرفه — شفافیت هزینه زیرساخت در ایران", "Sarfeh — infrastructure cost transparency for Iran"],
   // ---- the site's own
   lpNavInstall: ["نصب", "Install"],
+  lpCtaInstall: ["روی سرور خودتان نصب کنید", "Install on your server"],
+  lpCtaGithub: ["کد در GitHub", "Code on GitHub"],
   lpInstallTitle: ["با یک دستور، روی سرور خودتان", "One command, on your own server"],
   lpInstallBody: [
     "روی یک سرور لینوکس با دست‌کم ۲ گیگابایت حافظه اجرا کنید. اگر Docker نباشد نصبش می‌کند، چند سؤال می‌پرسد و نشانی داشبورد را نشان می‌دهد. داده‌هایتان روی سرور خودتان می‌ماند.",
