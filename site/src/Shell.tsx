@@ -18,9 +18,11 @@ export function Shell({ current, children }: { current?: "submit" | "performance
           <a href={PRICES}>{t("prNav")}</a>
           <a href={PERFORMANCE} aria-current={current === "performance" ? "page" : undefined}>
             {t("pfNav")}
+            {current === "performance" && <span className="nav-ink" aria-hidden />}
           </a>
           <a href={SUBMIT} aria-current={current === "submit" ? "page" : undefined}>
             {t("sbNav")}
+            {current === "submit" && <span className="nav-ink" aria-hidden />}
           </a>
           <a href={HOME}>{t("prNavTool")}</a>
           <a href={docs(lang)}>{t("navDocs")}</a>

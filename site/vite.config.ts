@@ -23,6 +23,17 @@ const pricesSlash: Plugin = {
   configurePreviewServer: (server) => void server.middlewares.use(toFolder),
 };
 
+/** Each page's own script holds the first paint (blocking="render", which Vite drops from index.html), so a page is
+ *  rendered whole before it is shown; src/mount.tsx says why. A script that fails to load releases it. */
+const renderBlocking: Plugin = {
+  name: "render-blocking-entry",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler: (html) => html.replace(/<script type="module" crossorigin src=/g, '<script type="module" crossorigin blocking="render" src='),
+  },
+};
+
 /** The submit service (apps/submit) in development: <base>api/... goes to it with that prefix taken off, as its routes
  *  are /preview, /submissions, /admin/... Point SUBMIT_API elsewhere if it runs on another port. */
 const base = process.env.SITE_BASE ?? "/";
@@ -38,7 +49,7 @@ const apiProxy = {
 export default defineConfig({
   // where the site is served: "/" by default, or a folder such as SITE_BASE=/sarfeh/ for pendarsolutions.ir/sarfeh/
   base,
-  plugins: [react(), pricesSlash],
+  plugins: [react(), pricesSlash, renderBlocking],
   // the home page, the price comparison at /prices/, where providers submit prices at /submit/, and the owner's
   // review of those at /admin/ (behind a password on the server)
   build: {

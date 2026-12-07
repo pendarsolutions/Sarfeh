@@ -697,12 +697,32 @@ ul.plain {
   flex-wrap: wrap;
   gap: var(--spacing-5);
 }
+/* a line grows under a link from its start as it's pointed at; the current page's link has the mark (.nav-ink) */
 .lp-links a {
+  position: relative;
+  padding-block: var(--spacing-1);
   color: var(--color-ink-default);
   text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px;
+  transition: color var(--duration-base) var(--ease-standard), background-size var(--duration-slow) var(--ease-standard);
+}
+[dir="ltr"] .lp-links a {
+  background-position: 0 100%;
 }
 .lp-links a:hover {
   color: var(--color-ink-action);
+  background-size: 100% 1px;
+}
+.lp-links a[aria-current="page"] {
+  background: none;
+}
+.nav-ink {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--spacing-1));
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--color-action-default);
 }
 .lp-actions {
   display: flex;
@@ -781,8 +801,9 @@ ul.plain {
 .lp {
   --lay-start: var(--duration-quick);
 }
-.lp-links,
-.lp-actions {
+/* on the landing only: the other pages keep their header still, so moving between them doesn't redraw it */
+.lp-story .lp-links,
+.lp-story .lp-actions {
   animation: nav-in var(--duration-brand) var(--ease-enter) both;
   animation-delay: calc(var(--duration-slow) * 3);
 }
@@ -1355,6 +1376,7 @@ ul.plain {
   border-block-end: 1px solid var(--color-line-default);
 }
 .pr-tab {
+  position: relative;
   appearance: none;
   margin-block-end: -1px;
   padding: var(--spacing-3) var(--spacing-4);
@@ -1370,7 +1392,14 @@ ul.plain {
 }
 .pr-tab[aria-selected="true"] {
   color: var(--color-ink-default);
-  border-block-end-color: var(--color-action-default);
+}
+/* the chosen tab's line, its own element so it can slide to the other tab (page and tab motion, at the end) */
+.pr-tab-ink {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  block-size: 2px;
+  background: var(--color-action-default);
 }
 /* The record of price changes: a filter by provider, then one card for each read that changed something. */
 .pr-changes {
@@ -2665,5 +2694,215 @@ ul.plain {
   }
   .st-hero {
     padding-inline: var(--spacing-4);
+  }
+}
+
+/* ---------- Page and tab motion (motion guideline) ----------
+ * Going from page to page is a cross-page view transition: the header stays where it is, the current page's mark
+ * slides to the new page's link, and the new page fades in over the old while its heading rises (the entrances
+ * below). The price page's two tabs work the same way inside the page (motion.ts, transition): the tab's line slides
+ * and the new part comes in from the side of its tab. Without view transitions the entrances still play; with
+ * reduced motion none of it does.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+:root {
+  /* which way is forward on screen (left in Persian), and which way a tab change goes */
+  --flow: 1;
+  --way: 1;
+}
+:root[dir="rtl"] {
+  --flow: -1;
+}
+:root[data-vt-dir="back"] {
+  --way: -1;
+}
+.lp-nav {
+  view-transition-name: site-nav;
+}
+.nav-ink {
+  view-transition-name: nav-ink;
+}
+.pr-tab-ink {
+  view-transition-name: pr-ink;
+}
+::view-transition-group(*) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-standard);
+}
+/* from page to page, a fade through: the old page goes quickly, then the new one comes up (its heading rising) */
+:root:not([data-vt])::view-transition-old(root) {
+  animation: vt-fade-out var(--duration-exit) var(--ease-exit) both;
+  mix-blend-mode: normal;
+}
+:root:not([data-vt])::view-transition-new(root) {
+  animation: vt-fade-in var(--duration-slow) var(--ease-enter) calc(var(--duration-exit) * 0.6) both;
+  mix-blend-mode: normal;
+}
+/* a tab: the page around stays as it is; the part that changed slides, clipped to where it sits */
+:root[data-vt="tab"]::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+:root[data-vt="tab"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-vt="tab"] .pr-panel {
+  view-transition-name: pr-panel;
+}
+::view-transition-group(pr-panel) {
+  animation: none;
+  overflow: clip;
+}
+::view-transition-old(pr-panel) {
+  animation: panel-out var(--duration-exit) var(--ease-exit) both;
+  mix-blend-mode: normal;
+}
+/* the new part waits for the old to be mostly gone, so the two don't sit on top of each other */
+::view-transition-new(pr-panel) {
+  animation: panel-in var(--duration-slow) var(--ease-enter) calc(var(--duration-exit) * 0.6) both;
+  mix-blend-mode: normal;
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--flow) * var(--way) * var(--spacing-10)));
+  }
+}
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--flow) * var(--way) * var(--spacing-10)));
+  }
+}
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-3));
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each page's heading rises line by line as the page opens, then what comes under it. */
+  .pr-head > *,
+  .ad-nav,
+  .pr-tabs,
+  .pf-early,
+  .sb-form > *,
+  .pr-picker,
+  .pr-changes > .note:first-child,
+  .pr-changes > .pr-chips {
+    animation: hero-rise var(--duration-brand) var(--ease-enter) backwards;
+  }
+  .pr-head > :nth-child(2) {
+    animation-delay: calc(var(--duration-stagger) * 3);
+  }
+  .pr-head > :nth-child(3),
+  .pr-changes > .pr-chips {
+    animation-delay: calc(var(--duration-stagger) * 6);
+  }
+  .pr-tabs,
+  .pf-early,
+  .sb-form > :first-child {
+    animation-delay: calc(var(--duration-stagger) * 9);
+  }
+  .sb-form > :nth-child(2) {
+    animation-delay: calc(var(--duration-stagger) * 12);
+  }
+  .sb-form > :nth-child(n + 3) {
+    animation-delay: calc(var(--duration-stagger) * 15);
+  }
+
+  /* Lists arrive row by row: the prices of a size, the changes of a provider, the test servers. */
+  .pr-offer,
+  .pr-event {
+    animation: item-in var(--duration-slow) var(--ease-enter) backwards;
+    animation-delay: calc(var(--duration-stagger) * min(var(--i, 0), 10));
+  }
+  .pf-server {
+    animation: hero-rise var(--duration-brand) var(--ease-enter) backwards;
+    animation-delay: calc(var(--duration-stagger) * 3 * min(var(--i, 0), 7));
+  }
+  /* rows a "show all" adds */
+  .pr-change.is-extra {
+    animation: item-in var(--duration-slow) var(--ease-enter) backwards;
+    animation-delay: calc(var(--duration-stagger) * min(var(--i, 0), 10));
+  }
+  /* a part a tab change brought in moves as a whole; only a list asked for inside it arrives row by row */
+  .pr-panel[data-switched] :is(.pr-picker, .pr-changes > .note:first-child, .pr-changes > .pr-chips),
+  .pr-panel[data-switched] :is(.pr-offers, .pr-events):not([data-picked]) > li {
+    animation: none;
+  }
+  /* without view transitions the new part slides in from the side of its tab */
+  .pr-panel[data-dir] {
+    animation: panel-in var(--duration-slow) var(--ease-enter) backwards;
+  }
+  .pr-panel[data-dir="back"] {
+    --way: -1;
+  }
+  .pr-main {
+    overflow-x: clip;
+  }
+  /* a performance table's rows fill in as it rises */
+  .pf-group[data-in] tbody tr {
+    animation: fade-in var(--duration-brand) var(--ease-enter) backwards;
+    animation-delay: calc(var(--duration-stagger) * (4 + min(var(--i, 0), 12)));
+  }
+  .pf-group[data-in="load"] tbody tr {
+    animation-delay: calc(var(--duration-slow) * 3 + var(--duration-stagger) * (4 + min(var(--i, 0), 12)));
+  }
+  /* what answers the visitor (a message, a field's problem) comes in rather than just appearing */
+  .sb-main .sb-notice,
+  .sb-error {
+    animation: item-in var(--duration-slow) var(--ease-enter) backwards;
+  }
+
+  /* A chip gives under the finger and springs back; a card lifts a little under the pointer. */
+  .pr-chip span {
+    transition:
+      background-color var(--duration-quick) var(--ease-standard),
+      border-color var(--duration-quick) var(--ease-standard),
+      color var(--duration-quick) var(--ease-standard),
+      transform var(--duration-base) var(--ease-settle);
+  }
+  .pr-chip input:active + span {
+    transform: scale(0.94);
+  }
+  .pr-offer,
+  .pr-event,
+  .pf-server {
+    transition:
+      transform var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .pr-offer:hover,
+    .pr-event:hover,
+    .pf-server:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-line-control);
+    }
+    .pr-offer:first-child:hover {
+      border-color: var(--color-action-default);
+    }
   }
 }

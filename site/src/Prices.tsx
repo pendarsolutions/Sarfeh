@@ -12,6 +12,7 @@ import { ProviderLogo } from "./Logo";
 import { formatWhole, localizeDigits } from "./format";
 import type { Lang } from "./lang";
 import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PERFORMANCE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, SUBMIT, WRONG_PRICE, docs } from "./links";
+import { at, transition, useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
 interface Offer {
@@ -234,7 +235,7 @@ function OfferRow({ offer, rank, size, table }: { offer: Offer; rank: number; si
   const times = n(offer.times_cheapest).replace(".", lang === "fa" ? "٫" : ".");
   const conditions = (offer.conditions ?? []).map((c) => conditionText(c, t, lang)).filter((text): text is string => text !== null);
   return (
-    <li className="pr-offer">
+    <li className="pr-offer" style={at(rank - 1)}>
       <span className="pr-rank num" aria-hidden>
         {n(String(rank))}
       </span>
@@ -329,6 +330,8 @@ function OfferRow({ offer, rank, size, table }: { offer: Offer; rank: number; si
 function Comparison({ table }: { table: Table }) {
   const { t, lang } = useT();
   const [want, setWant] = useState<Want>(() => ({ cpu: fromAddress("cpu"), ram: fromAddress("ram"), disk: fromAddress("disk") }));
+  // a list the visitor asked for always arrives row by row, even in a part a tab change brought in (site.css)
+  const [picked, setPicked] = useState(false);
   const size = useMemo(() => settle(table, want), [table, want]);
   const cpus = useMemo(() => uniq(table.sizes.map((s) => s.cpu)), [table]);
   const rams = uniq(table.sizes.filter((s) => s.cpu === size.cpu).map((s) => s.ram_gb));
@@ -344,7 +347,10 @@ function Comparison({ table }: { table: Table }) {
     window.history.replaceState(null, "", `?${params}`);
   }, [size]);
 
-  const pick = (part: Partial<Want>) => setWant({ cpu: size.cpu, ram: size.ram_gb, disk: size.disk_gb, ...part });
+  const pick = (part: Partial<Want>) => {
+    setWant({ cpu: size.cpu, ram: size.ram_gb, disk: size.disk_gb, ...part });
+    setPicked(true);
+  };
   const name = (id: string) => (lang === "fa" ? table.providers[id].name_fa : table.providers[id].name_en);
 
   return (
@@ -357,7 +363,8 @@ function Comparison({ table }: { table: Table }) {
 
       <section className="pr-results" aria-live="polite">
         <h2>{fill(t("prResults"), { n: n(size.offers.length), cpu: n(size.cpu), ram: n(size.ram_gb), disk: n(size.disk_gb) })}</h2>
-        <ol className="pr-offers">
+        {/* keyed by the size: another size is a new list, and its rows arrive one by one (site.css) */}
+        <ol className="pr-offers" key={`${size.cpu}-${size.ram_gb}-${size.disk_gb}`} data-picked={picked || undefined}>
           {size.offers.map((o, i) => (
             <OfferRow key={o.provider_id} offer={o} rank={i + 1} size={size} table={table} />
           ))}
@@ -404,7 +411,7 @@ function Move({ percent }: { percent?: string | null }) {
 }
 
 /** One read of one provider that changed something: a line saying what happened, then the rows as a table. */
-function EventCard({ e, changes }: { e: ChangeEvent; changes: Changes }) {
+function EventCard({ e, changes, order }: { e: ChangeEvent; changes: Changes; order: number }) {
   const { t, lang } = useT();
   const [all, setAll] = useState(false);
   const n = (v: number) => localizeDigits(String(v), lang);
@@ -432,7 +439,7 @@ function EventCard({ e, changes }: { e: ChangeEvent; changes: Changes }) {
     fill(t(e.direction === "up" ? "prChHeadUp" : e.direction === "down" ? "prChHeadDown" : "prChHeadMixed"), { n: n(e.counts.changed) }) +
       (e.typical_percent ? `${lang === "fa" ? "،" : ","} ${fill(t("prChTypical"), { p: localizeDigits(e.typical_percent, lang) })}` : "");
   return (
-    <li className="pr-event">
+    <li className="pr-event" style={at(order)}>
       <header className="pr-event-head">
         <h3>{provider ? (lang === "fa" ? provider.name_fa : provider.name_en) : e.provider_id}</h3>
         {headline && <span className={`badge ${e.direction === "up" ? "badge-bad" : e.direction === "down" ? "badge-good" : ""}`}>{headline}</span>}
@@ -454,7 +461,11 @@ function EventCard({ e, changes }: { e: ChangeEvent; changes: Changes }) {
             const spec = specText(row, t, lang);
             const priced = Boolean(row.was?.toman && row.toman);
             return (
-              <li key={`${row.plan}${i}`} className="pr-change">
+              <li
+                key={`${row.plan}${i}`}
+                className={i < ROWS_SHOWN ? "pr-change" : "pr-change is-extra"}
+                style={i < ROWS_SHOWN ? undefined : at(i - ROWS_SHOWN)}
+              >
                 <span className="pr-change-plan">
                   <bdi>{row.plan}</bdi>
                   {(spec || !priced) && <small>{spec || t("prChOther")}</small>}
@@ -492,6 +503,7 @@ function EventCard({ e, changes }: { e: ChangeEvent; changes: Changes }) {
 function ChangesView({ changes }: { changes: Changes }) {
   const { t, lang } = useT();
   const [who, setWho] = useState<string | null>(null);
+  const [picked, setPicked] = useState(false);
   const providers = [...new Set(changes.events.map((e) => e.provider_id))];
   const name = (id: string) => (changes.providers[id] ? (lang === "fa" ? changes.providers[id].name_fa : changes.providers[id].name_en) : id);
   return (
@@ -500,16 +512,24 @@ function ChangesView({ changes }: { changes: Changes }) {
       <div className="pr-chips" role="radiogroup" aria-label={t("prChFilter")}>
         {[null, ...providers].map((id) => (
           <label key={id ?? "all"} className="pr-chip">
-            <input type="radio" name="provider" checked={who === id} onChange={() => setWho(id)} />
+            <input
+              type="radio"
+              name="provider"
+              checked={who === id}
+              onChange={() => {
+                setWho(id);
+                setPicked(true);
+              }}
+            />
             <span>{id === null ? t("prChAll") : name(id)}</span>
           </label>
         ))}
       </div>
-      <ol className="pr-events">
+      <ol className="pr-events" key={who ?? "all"} data-picked={picked || undefined}>
         {changes.events
           .filter((e) => who === null || e.provider_id === who)
-          .map((e) => (
-            <EventCard key={`${e.at}${e.provider_id}`} e={e} changes={changes} />
+          .map((e, i) => (
+            <EventCard key={`${e.at}${e.provider_id}`} e={e} changes={changes} order={i} />
           ))}
       </ol>
       <p className="pr-links">
@@ -532,10 +552,25 @@ export function Prices() {
   const [failed, setFailed] = useState(false);
   const [changes, setChanges] = useState<Changes | null>(null);
   const [view, setView] = useState<View>(viewFromAddress);
+  // after a tab change the new part moves in as a whole, so the rows inside it don't arrive one by one as well; and
+  // where there are no view transitions, it says from which side, for site.css to bring it in from there
+  const [switched, setSwitched] = useState(false);
+  const [moved, setMoved] = useState<"fwd" | "back" | null>(null);
+  // the sections under the list wait for it, so they rise as they scroll in rather than while it loads
+  useReveal(table !== null || failed);
 
   // the address names the part on screen, so a link to the changes opens the changes
   const show = (next: View) => {
-    setView(next);
+    if (next === view) return;
+    const dir = next === "changes" ? "fwd" : "back";
+    const change = () => {
+      setView(next);
+      setSwitched(true);
+    };
+    if (!transition("tab", dir, change)) {
+      change();
+      setMoved(dir);
+    }
     const params = new URLSearchParams(window.location.search);
     if (next === "changes") params.set("view", "changes");
     else params.delete("view");
@@ -567,8 +602,11 @@ export function Prices() {
         <nav className="lp-links" aria-label={lang === "fa" ? "صفحه‌ها" : "Pages"}>
           <a href={PRICES} aria-current="page">
             {t("prNav")}
+            <span className="nav-ink" aria-hidden />
           </a>
           <a href={PERFORMANCE}>{t("pfNav")}</a>
+          {/* the same links as the other pages' header (Shell.tsx), so only the mark moves from page to page */}
+          <a href={SUBMIT}>{t("sbNav")}</a>
           <a href={HOME}>{t("prNavTool")}</a>
           <a href={docs(lang)}>{t("navDocs")}</a>
         </nav>
@@ -594,27 +632,34 @@ export function Prices() {
             {(["prices", "changes"] as View[]).map((v) => (
               <button key={v} type="button" role="tab" className="pr-tab" aria-selected={view === v} onClick={() => show(v)}>
                 {t(v === "prices" ? "prTabPrices" : "prTabChanges")}
+                {view === v && <span className="pr-tab-ink" aria-hidden />}
               </button>
             ))}
           </div>
         )}
 
         {view === "changes" && changes ? (
-          <ChangesView changes={changes} />
+          <div className="pr-panel" key="changes" data-dir={moved ?? undefined} data-switched={switched || undefined}>
+            <ChangesView changes={changes} />
+          </div>
         ) : table ? (
-          <Comparison table={table} />
+          <div className="pr-panel" key="prices" data-dir={moved ?? undefined} data-switched={switched || undefined}>
+            <Comparison table={table} />
+          </div>
         ) : (
           <p role="status">{t(failed ? "prError" : "prLoading")}</p>
         )}
 
-        <section className="pr-method">
-          <h2>{t("prMethodTitle")}</h2>
-          <ul>
+        <section className="pr-method" data-reveal>
+          <h2 className="reveal" style={at(0)}>
+            {t("prMethodTitle")}
+          </h2>
+          <ul className="reveal" style={at(1)}>
             {(["prMethod1", "prMethod2", "prMethod3", "prMethod4"] as Key[]).map((k) => (
               <li key={k}>{t(k)}</li>
             ))}
           </ul>
-          <ul className="pr-links">
+          <ul className="pr-links reveal" style={at(2)}>
             <li>
               <a href={WRONG_PRICE}>
                 {t("prWrong")} <Icon name="external" />
@@ -643,12 +688,12 @@ export function Prices() {
           </ul>
         </section>
 
-        <section className="pr-cta">
-          <div>
+        <section className="pr-cta" data-reveal>
+          <div className="reveal" style={at(0)}>
             <h2>{t("prCtaTitle")}</h2>
             <p>{t("prCtaBody")}</p>
           </div>
-          <a className="btn btn-primary" href={HOME}>
+          <a className="btn btn-primary reveal" style={at(1)} href={HOME}>
             {t("prCtaButton")}
           </a>
         </section>

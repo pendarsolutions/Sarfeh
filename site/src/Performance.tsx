@@ -9,6 +9,7 @@ import { localizeDigits } from "./format";
 import { ProviderLogo } from "./Logo";
 import type { Lang } from "./lang";
 import { PERFORMANCE_JSON, PERFORMANCE_POLICY, PRICES } from "./links";
+import { at, useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
 interface Figure {
@@ -85,11 +86,13 @@ function Results({ data }: { data: Data }) {
   const { t, lang } = useT();
   const fa = lang === "fa";
   const servers = data.servers;
+  // here, not in the page: the tables are only on the page once the figures have arrived
+  useReveal();
   return (
     <>
       <section className="pf-servers">
-        {servers.map((s) => (
-          <article key={s.label} className="pf-server">
+        {servers.map((s, i) => (
+          <article key={s.label} className="pf-server" style={at(i)}>
             <h2 className="pf-server-name">
               <ProviderLogo id={s.provider_id} size={28} />
               {fa ? s.name_fa : s.name_en}
@@ -124,12 +127,16 @@ function Results({ data }: { data: Data }) {
         );
         const any = servers.some((s) => s.groups.includes(group));
         return (
-          <section key={group} className="pf-group">
-            <h2>{t(title)}</h2>
+          <section key={group} className="pf-group" data-reveal>
+            <h2 className="reveal" style={at(0)}>
+              {t(title)}
+            </h2>
             {!any ? (
-              <p className="muted">{t(group === "cpu" || group === "disk" ? "pfNotYetLoad" : "pfNotYet")}</p>
+              <p className="muted reveal" style={at(1)}>
+                {t(group === "cpu" || group === "disk" ? "pfNotYetLoad" : "pfNotYet")}
+              </p>
             ) : (
-              <div className="sb-table-wrap" tabIndex={0} role="region" aria-label={t(title)}>
+              <div className="sb-table-wrap reveal" style={at(1)} tabIndex={0} role="region" aria-label={t(title)}>
                 <table className="sb-table pf-table">
                   <thead>
                     <tr>
@@ -142,10 +149,10 @@ function Results({ data }: { data: Data }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {[...rows.entries()].map(([key, cells]) => {
+                    {[...rows.entries()].map(([key, cells], r) => {
                       const first = cells.find(Boolean)!;
                       return (
-                        <tr key={key}>
+                        <tr key={key} style={at(r)}>
                           <th scope="row">
                             <bdi>{fa ? first.name_fa : first.name_en}</bdi> <span className="note">({fa ? first.unit_fa : first.unit_en})</span>
                           </th>
@@ -170,7 +177,9 @@ function Results({ data }: { data: Data }) {
                 </table>
               </div>
             )}
-            <p className="note">{t(`${title}Why` as Key)}</p>
+            <p className="note reveal" style={at(2)}>
+              {t(`${title}Why` as Key)}
+            </p>
           </section>
         );
       })}
@@ -204,14 +213,16 @@ export function Performance() {
         <strong>{t("pfEarlyTitle")}</strong> {t("pfEarly")}
       </div>
       {data ? <Results data={data} /> : <p role="status">{t(failed ? "pfError" : "pfLoading")}</p>}
-      <section className="pr-method">
-        <h2>{t("pfHowTitle")}</h2>
-        <ul>
+      <section className="pr-method" data-reveal>
+        <h2 className="reveal" style={at(0)}>
+          {t("pfHowTitle")}
+        </h2>
+        <ul className="reveal" style={at(1)}>
           {(["pfHow1", "pfHow2", "pfHow3", "pfHow4"] as Key[]).map((k) => (
             <li key={k}>{t(k)}</li>
           ))}
         </ul>
-        <ul className="pr-links">
+        <ul className="pr-links reveal" style={at(2)}>
           <li>
             <a href={PERFORMANCE_POLICY(lang)}>{t("pfPolicy")}</a>
           </li>
