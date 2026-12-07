@@ -711,7 +711,7 @@ ul.plain {
 }
 .lp-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: center;
   gap: var(--spacing-10);
   padding: var(--spacing-12) var(--spacing-6) var(--spacing-16);
@@ -726,9 +726,14 @@ ul.plain {
 }
 .lp-hero h1 {
   font: var(--type-display);
+  font-size: clamp(40px, 4.4vw, 60px);
 }
 .lp-accent {
   color: var(--color-ink-action);
+}
+/* the question's two halves, a line each: "one server size," / "how many prices?" */
+.lp-hero h1 .lp-accent {
+  display: block;
 }
 .lp-new {
   background: var(--color-accent-soft);
@@ -744,63 +749,226 @@ ul.plain {
   flex-wrap: wrap;
   gap: var(--spacing-3);
 }
-.lp-preview {
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-line-default);
-  border-radius: var(--radius-card);
-  padding: var(--spacing-5);
+.lp-own {
+  font: var(--type-body-small);
+  color: var(--color-ink-muted);
+}
+.lp-own:hover {
+  color: var(--color-ink-action);
+}
+
+/*
+ * The price wall (src/PriceWall.tsx): one course per server size, one brick per provider's price, each as long as its
+ * share of the course. Mortar is the line colour; the cheapest brick is glazed, the rest darken with the price.
+ */
+.pw {
+  --pw-mortar: var(--color-line-default);
+  --pw-brick-h: 29px;
+  --pw-gap: 3px;
+  --pw-label: 104px;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-4);
   min-inline-size: 0;
 }
-.lp-preview-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-3);
+.pw-wall {
+  display: flex;
+  flex-direction: column;
 }
-.lp-preview-stats > div {
+.pw-course {
+  all: unset;
+  display: grid;
+  grid-template-columns: var(--pw-label) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-3);
+  cursor: pointer;
+}
+div.pw-course {
+  cursor: default;
+}
+.pw-course:focus-visible .pw-bricks {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+/* the course picked is framed; the wall around it keeps its colour */
+.pw-course[aria-pressed="true"] .pw-bricks {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--color-ink-default);
+}
+.pw-label {
+  font: var(--type-body-small);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  text-align: end;
+}
+.pw-course[aria-pressed="true"] .pw-label {
+  color: var(--color-ink-default);
+  font-weight: var(--font-weight-bold);
+}
+/* each course brings the joint above it; the last one the joint below too, so every joint is one line of mortar */
+.pw-bricks {
+  display: flex;
+  gap: var(--pw-gap);
+  padding: var(--pw-gap) var(--pw-gap) 0;
+  background: var(--pw-mortar);
+}
+.pw-course:last-child .pw-bricks {
+  padding-block-end: var(--pw-gap);
+}
+.pw-b {
+  flex: 1 1 0;
+  min-inline-size: 4px;
+  block-size: var(--pw-brick-h);
+  background: var(--color-surface-sunken);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.16),
+    inset 0 -3px 0 rgb(0 0 0 / 0.14);
+  transition: opacity var(--duration-quick) ease, filter var(--duration-quick) ease;
+}
+.pw-b[data-tier="0"],
+.pw-swatch[data-tier="0"] {
+  background: linear-gradient(160deg, var(--color-glaze-300) 0%, var(--color-glaze-400) 45%, var(--color-glaze-500) 100%);
+}
+.pw-b[data-tier="1"] { background: var(--color-brick-200); }
+.pw-b[data-tier="2"] { background: var(--color-brick-300); }
+.pw-b[data-tier="3"] { background: var(--color-brick-400); }
+.pw-b[data-tier="4"] { background: var(--color-brick-500); }
+.pw-b[data-tier="5"] { background: var(--color-brick-700); }
+.pw-wall.is-laid .pw-course:hover .pw-b {
+  filter: brightness(1.08);
+}
+.pw-b[data-pointed] {
+  outline: 2px solid var(--color-ink-default);
+  outline-offset: -2px;
+}
+/* laid once, course by course from the bottom, each brick dropped into place */
+@media (prefers-reduced-motion: no-preference) {
+  .pw-wall.is-laid .pw-b {
+    animation: pw-lay var(--duration-brand) var(--ease-enter) both;
+    animation-delay: calc(var(--r, 0) * 70ms + var(--c, 0) * 28ms);
+  }
+}
+@keyframes pw-lay {
+  from {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+.pw-read {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing-2) var(--spacing-5);
+  align-items: start;
+}
+.pw-read > .muted,
+.pw-key {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.pw-gap {
+  display: flex;
+  flex-direction: column;
+}
+.pw-gap strong {
+  font: var(--type-display);
+  line-height: 1.1;
+  color: var(--color-ink-action);
+  white-space: nowrap;
+}
+.pw-gap span {
+  font: var(--type-body-small);
+  color: var(--color-ink-muted);
+  max-inline-size: 16ch;
+}
+.pw-facts {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
-  padding: var(--spacing-3) var(--spacing-4);
-  background: var(--color-surface-sunken);
-  border-radius: var(--radius-control);
+  min-inline-size: 0;
 }
-.lp-figure {
-  font: var(--type-heading-small);
-  font-variant-numeric: tabular-nums;
+.pw-facts p {
+  margin: 0;
 }
-.lp-figure small {
+.pw-size {
+  font-weight: var(--font-weight-bold);
+}
+.pw-who {
+  color: var(--color-ink-muted);
+  min-block-size: 1.6em;
+}
+.pw-more {
+  font-weight: var(--font-weight-bold);
+}
+.pw-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1) var(--spacing-2);
   font: var(--type-body-small);
   color: var(--color-ink-muted);
 }
-.lp-figure-accent {
-  color: var(--color-ink-action);
+.pw-swatch {
+  display: inline-block;
+  inline-size: 22px;
+  block-size: 12px;
 }
-.lp-strip {
+.pw-swatch-ramp {
+  margin-inline-start: var(--spacing-2);
+  background: linear-gradient(to var(--pw-ramp-end, left), var(--color-brick-200), var(--color-brick-400), var(--color-brick-700));
+}
+[dir="ltr"] .pw-swatch-ramp {
+  --pw-ramp-end: right;
+}
+.pw-how {
+  flex-basis: 100%;
+}
+
+/* What Sarfeh publishes: three doors under the hero */
+.lp-live {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-4);
+  inline-size: 100%;
+  max-inline-size: calc(var(--spacing-20) * 15);
+  margin-inline: auto;
+  padding: var(--spacing-10) var(--spacing-6) 0;
+}
+.lp-live-item {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--spacing-3);
-  padding: var(--spacing-8) var(--spacing-6);
-  border-block-end: 1px solid var(--color-line-default);
-  text-align: center;
+  padding: var(--spacing-6);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+  color: var(--color-ink-default);
+  text-decoration: none;
+  transition: border-color var(--duration-quick) ease, transform var(--duration-quick) ease;
 }
-.lp-strip p {
-  margin: 0;
+.lp-live-item:hover {
+  border-color: var(--color-action-default);
+  transform: translateY(-2px);
 }
-.lp-providers {
-  list-style: none;
+.lp-live-item h3 {
   margin: 0;
-  padding: 0;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--spacing-2) var(--spacing-6);
-  font-size: var(--type-body-large-font-size);
-  font-weight: var(--font-weight-bold);
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.lp-live-item h3 .icon {
+  color: var(--color-ink-action);
+}
+.lp-live-item p {
+  margin: 0;
   color: var(--color-ink-muted);
+}
+.lp-kicker {
+  margin: 0 0 calc(-1 * var(--spacing-6));
+  text-align: center;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink-action);
 }
 .lp-section {
   display: flex;
@@ -952,9 +1120,6 @@ ul.plain {
   animation: hero-rise var(--duration-brand) var(--ease-enter) both;
   animation-delay: calc(var(--duration-slow) * 2 + var(--duration-stagger) * 3 * var(--i));
 }
-.lp-preview .share-seg {
-  animation-delay: calc(var(--duration-slow) * 3 + var(--duration-stagger) * 2 * min(var(--i, 0), 7));
-}
 .lp-links,
 .lp-actions {
   animation: nav-in var(--duration-brand) var(--ease-enter) both;
@@ -1090,6 +1255,9 @@ ul.plain {
   .lp-features {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .lp-live {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .lp-links {
     display: none;
   }
@@ -1098,7 +1266,7 @@ ul.plain {
   .lp-nav,
   .lp-hero,
   .lp-section,
-  .lp-strip,
+  .lp-live,
   .lp-final {
     padding-inline: var(--spacing-4);
   }
@@ -1108,9 +1276,19 @@ ul.plain {
   .lp-hero h1 {
     font: var(--type-heading-large);
   }
+  .pw {
+    --pw-brick-h: 19px;
+    --pw-label: 84px;
+  }
+  .pw-label {
+    font-size: 12px;
+  }
+  .pw-read {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .lp-features,
   .lp-trust ul,
-  .lp-preview-stats {
+  .lp-live {
     grid-template-columns: minmax(0, 1fr);
   }
   .lp-actions .btn-ghost:not(:first-child) {

@@ -1,35 +1,17 @@
 import { Fragment, useRef, useState, type CSSProperties } from "react";
 import { Lockup, PoweredBy } from "./Brand";
 import { Icon, type IconName } from "./Icon";
-import { formatWhole, localizeDigits } from "./format";
+import { localizeDigits } from "./format";
 import { INSTALL_COMMAND, LICENSE, PERFORMANCE, PRICES, RELEASES, REPO, SUBMIT, docs, guide } from "./links";
+import { PriceWall, PricesDate, usePrices } from "./PriceWall";
 import { useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
-// Real engine output for data/seeds/sample_inventory.json (also asserted in tests/api/test_flow.py).
-const DEMO = {
-  total: "20574439",
-  avoidable: "5343839",
-  // in the app's provider order, which fixes each provider's chart colour (apps/web/src/lib/viz.ts)
-  providers: [
-    { id: "arvancloud", slot: 1, fa: "ابر آروان", en: "ArvanCloud", v: "8875600" },
-    { id: "iranserver", slot: 4, fa: "ایران‌سرور", en: "IranServer", v: "5323839" },
-    { id: "serverir", slot: 3, fa: "سرور.آی‌آر", en: "Server.ir", v: "3500000" },
-    { id: "liara", slot: 2, fa: "لیارا", en: "Liara", v: "2875000" },
-  ],
-};
-
-const PROVIDER_STRIP = [
-  ["ابر آروان", "ArvanCloud"],
-  ["لیارا", "Liara"],
-  ["سرور.آی‌آر", "Server.ir"],
-  ["ایران‌سرور", "IranServer"],
-  ["چابکان", "Chabokan"],
-  ["پارس‌پک", "ParsPack"],
-  ["مبین‌هاست", "MobinHost"],
-  ["هاست‌ایران", "HostIran"],
-  ["تراست‌هاست", "TrustHost"],
-  ["ابرها", "Abrha"],
+/** What Sarfeh publishes, under the hero: each a page of its own. */
+const LIVE: [IconName, Key, Key, string][] = [
+  ["table", "lpLive1T", "lpLive1B", PRICES],
+  ["trend", "lpLive2T", "lpLive2B", `${PRICES}?view=changes`],
+  ["bolt", "lpLive3T", "lpLive3B", PERFORMANCE],
 ];
 
 const STEPS: [Key, Key][] = [
@@ -125,56 +107,10 @@ function Command({ text, label }: { text: string; label: string }) {
   );
 }
 
-function Preview() {
-  const { t, lang } = useT();
-  const toman = lang === "fa" ? "تومان" : "Toman";
-  const total = Number(DEMO.total);
-  return (
-    <div className="lp-preview hero-in" style={at(2)} aria-label={t("lpPreviewLabel")}>
-      <small className="muted">{t("lpPreviewLabel")}</small>
-      <div className="lp-preview-stats">
-        <div>
-          <span className="stat-label">{t("lpPreviewSpend")}</span>
-          <strong className="lp-figure">
-            {formatWhole(DEMO.total, lang)} <small>{toman}</small>
-          </strong>
-        </div>
-        <div>
-          <span className="stat-label">{t("lpPreviewAvoidable")}</span>
-          <strong className="lp-figure lp-figure-accent">
-            {formatWhole(DEMO.avoidable, lang)} <small>{toman}</small>
-          </strong>
-        </div>
-      </div>
-      <div className="lp-preview-chart">
-        <figure className="share">
-          <div className="share-bar" role="img" aria-label={t("providerDist")}>
-            {DEMO.providers.map((p, i) => (
-              // bar widths only; every amount shown is the exact figure in the list below
-              <span key={p.id} className="share-seg" style={{ flexGrow: Number(p.v) / total, background: `var(--series-${p.slot})`, ...at(i) }} />
-            ))}
-          </div>
-          <ul className="legend-list">
-            {DEMO.providers.map((p) => (
-              <li key={p.id}>
-                <i className="swatch" style={{ background: `var(--series-${p.slot})` }} aria-hidden />
-                <span className="legend-label">{lang === "fa" ? p.fa : p.en}</span>
-                <span className="legend-value">
-                  {formatWhole(p.v, lang)} {toman}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </figure>
-      </div>
-    </div>
-  );
-}
-
 export function Landing() {
   const { t, lang, setLang } = useT();
   useReveal();
-  const pick = (pair: string[]) => (lang === "fa" ? pair[0] : pair[1]);
+  const prices = usePrices();
 
   return (
     <div className="lp" id="top">
@@ -206,42 +142,52 @@ export function Landing() {
 
       <section className="lp-hero">
         <div className="lp-hero-copy">
-          <span className="badge lp-new">{t("lpBadge")}</span>
+          <PricesDate data={prices.data} />
           <h1>
-            <Words text={t("lpHeroA")} />{" "}
+            <Words text={t("lpHeroQ1")} />{" "}
             <span className="lp-accent">
-              <Words text={t("lpHeroB")} from={t("lpHeroA").split(" ").length} />
+              <Words text={t("lpHeroQ2")} from={t("lpHeroQ1").split(" ").length} />
             </span>
           </h1>
           <p className="lp-sub hero-in" style={at(0)}>
             {t("lpHeroSub")}
           </p>
           <div className="lp-ctas hero-in" style={at(1)}>
-            <a className="btn btn-primary btn-lg" href="#install">
-              {t("lpCtaInstall")} <Icon name="arrow-forward" />
+            <a className="btn btn-primary btn-lg" href={PRICES}>
+              {t("lpCtaPrices")} <Icon name="arrow-forward" />
             </a>
-            <a className="btn btn-lg" href="#how">
-              {t("lpCtaHow")}
+            <a className="btn btn-lg" href={PERFORMANCE}>
+              {t("lpCtaPerf")}
             </a>
           </div>
+          <a className="lp-own hero-in" style={at(2)} href="#install">
+            {t("lpCtaOwn")}
+          </a>
         </div>
-        <Preview />
+        <PriceWall data={prices.data} failed={prices.failed} />
       </section>
 
-      <section className="lp-strip" aria-label={t("lpProvidersTitle")} data-reveal>
-        <p className="muted reveal" style={at(0)}>
-          {t("lpProvidersTitle")}
-        </p>
-        <ul className="lp-providers">
-          {PROVIDER_STRIP.map((p, i) => (
-            <li key={p[1]} className="reveal" style={at(i + 1)}>
-              {pick(p)}
-            </li>
-          ))}
-        </ul>
+      <section className="lp-live" aria-labelledby="lp-live-title" data-reveal>
+        <h2 id="lp-live-title" className="sr-only">
+          {t("lpLiveTitle")}
+        </h2>
+        {LIVE.map(([icon, title, body, href], i) => (
+          <a key={title} className="lp-live-item reveal" style={at(i)} href={href}>
+            <span className="lp-icon">
+              <Icon name={icon} />
+            </span>
+            <h3>
+              {t(title)} <Icon name="arrow-forward" />
+            </h3>
+            <p>{t(body)}</p>
+          </a>
+        ))}
       </section>
 
       <section id="how" className="lp-section" data-reveal>
+        <p className="lp-kicker reveal" style={at(0)}>
+          {t("lpOwnKicker")}
+        </p>
         <h2 className="reveal" style={at(0)}>
           {t("lpHowTitle")}
         </h2>
