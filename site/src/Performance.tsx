@@ -91,7 +91,9 @@ function Results({ data }: { data: Data }) {
           <article key={s.label} className="pf-server">
             <h2>{fa ? s.name_fa : s.name_en}</h2>
             <p className="note">
-              {fill(t("pfSize"), { cpus: localizeDigits(String(s.cpus), lang), memory: localizeDigits(String(s.memory_gb), lang) })} ·{" "}
+              {/* not a middle dot in Persian: beside Persian digits it reads as a zero (۰), "· ۲ اجرا" as "۲۰ اجرا" */}
+              {fill(t("pfSize"), { cpus: localizeDigits(String(s.cpus), lang), memory: localizeDigits(String(s.memory_gb), lang) })}
+              {fa ? "؛ " : " · "}
               {fill(t("pfRuns"), { runs: localizeDigits(String(s.runs), lang), first: day(s.first, lang), last: day(s.last, lang) })}
             </p>
             {firstWeekEnds(s, data.generated_at) && (
