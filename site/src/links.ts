@@ -29,3 +29,5 @@ export const guide = (lang: "fa" | "en") => `${docs(lang)}installation.html`;
 export const PRICING_MODEL = `${DOCS}pricing-model.html`;
 export const PERFORMANCE_POLICY = (lang: "fa" | "en") => `${docs(lang)}performance-policy.html`;
 export const CATALOG = `${REPO}/tree/main/data/seeds`;
+/** Sarfeh's Telegram channel, where new prices and test results are posted */
+export const TELEGRAM = "https://t.me/sarfeh_ir";
