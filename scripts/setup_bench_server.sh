@@ -16,6 +16,12 @@
 # On the site server it makes that key once (~/.ssh/sarfeh-bench-pull), adds SSH_HOST to ~/.ssh/config under the same
 # name, and trusts the host key this laptop already trusts. Then add the server to
 # deploy/sarfeh-site/performance-servers.json with fetch_from: SSH_HOST, and push.
+#
+# A server that only answers SSH from inside Iran (HostIran's cloud, 2026-12) is read through one that answers from
+# anywhere, also in Iran: VIA=iran-db scripts/setup_bench_server.sh ... VIA is how this laptop reaches that server
+# (with sudo, its host key known). There a user, sarfeh-relay, takes the same key, which may open a connection to the
+# test servers' SSH ports and nothing else: no shell, no command. The site server reaches SSH_HOST with ProxyJump
+# through it. SSH_HOST in this laptop's ~/.ssh/config then needs a ProxyJump of its own.
 set -euo pipefail
 HOST="${1:?usage: setup_bench_server.sh SSH_HOST LABEL [SITE]}"; LABEL="${2:?usage: setup_bench_server.sh SSH_HOST LABEL [SITE]}"
 SITE="${3:-ubuntu@159.195.110.103}"
@@ -26,6 +32,13 @@ cd "$(dirname "$0")/.."
 ip=$(ssh -G "$HOST" | awk '$1 == "hostname" {print $2}'); port=$(ssh -G "$HOST" | awk '$1 == "port" {print $2}')
 known=$(ssh-keygen -F "$([ "$port" = 22 ] && echo "$ip" || echo "[$ip]:$port")" | grep -v '^#' || true)
 [ -n "$known" ] || { echo "this laptop has no host key for $ip; connect once with: ssh $HOST" >&2; exit 1; }
+VIA="${VIA:-}"; via_ip=""; via_port=""; via_known=""
+if [ -n "$VIA" ]; then
+  case "$VIA" in *[!A-Za-z0-9._-]*) echo "VIA: a host name from ~/.ssh/config or an address" >&2; exit 1;; esac
+  via_ip=$(ssh -G "$VIA" | awk '$1 == "hostname" {print $2}'); via_port=$(ssh -G "$VIA" | awk '$1 == "port" {print $2}')
+  via_known=$(ssh-keygen -F "$([ "$via_port" = 22 ] && echo "$via_ip" || echo "[$via_ip]:$via_port")" | grep -v '^#' || true)
+  [ -n "$via_known" ] || { echo "this laptop has no host key for $via_ip; connect once with: ssh $VIA" >&2; exit 1; }
+fi
 
 echo "== site server: the key that reads results"
 pub=$(ssh "$SITE" 'k=~/.ssh/sarfeh-bench-pull; [ -f $k ] || ssh-keygen -q -t ed25519 -N "" -C sarfeh-bench-pull -f $k; cat $k.pub')
@@ -56,22 +69,49 @@ chmod 600 /var/lib/sarfeh-results/.ssh/authorized_keys
 echo "cron: $(grep -c sarfeh-bench.sh /etc/cron.d/sarfeh-bench) lines; results so far: $(ls /var/lib/sarfeh-bench/results | wc -l)"
 REMOTE
 
+if [ -n "$VIA" ]; then
+  echo "== $VIA: a relay to $HOST, for the site server's key only"
+  ssh "$VIA" "sudo TARGET='$ip:$port' PUB='$pub' bash -s" <<'REMOTE'
+set -euo pipefail
+sshd -T 2>/dev/null | grep -qiE '^allowtcpforwarding (yes|all|local)' \
+  || { echo "this server's sshd doesn't allow forwarding (AllowTcpForwarding)" >&2; exit 1; }
+id sarfeh-relay >/dev/null 2>&1 \
+  || useradd --system --create-home --home-dir /var/lib/sarfeh-relay --shell /usr/sbin/nologin sarfeh-relay
+passwd -l sarfeh-relay >/dev/null
+install -d -m 700 -o sarfeh-relay -g sarfeh-relay /var/lib/sarfeh-relay/.ssh
+keys=/var/lib/sarfeh-relay/.ssh/authorized_keys
+# the test servers it already reaches stay; the key may open a connection to those, and nothing else
+opens=$( { grep -o 'permitopen="[^"]*"' "$keys" 2>/dev/null || true; echo "permitopen=\"$TARGET\""; } | sort -u | paste -sd, -)
+printf 'restrict,port-forwarding,%s,command="/bin/false" %s\n' "$opens" "$PUB" > "$keys"
+chown sarfeh-relay:sarfeh-relay "$keys" && chmod 600 "$keys"
+echo "relay opens: $opens"
+REMOTE
+fi
+
 echo "== site server: reach $HOST as sarfeh-results"
-ssh "$SITE" "HOST='$HOST' IP='$ip' PORT='$port' bash -s" <<REMOTE
+ssh "$SITE" "HOST='$HOST' IP='$ip' PORT='$port' VIA='$VIA' VIA_IP='$via_ip' VIA_PORT='$via_port' bash -s" <<REMOTE
 set -euo pipefail
 touch ~/.ssh/config ~/.ssh/known_hosts && chmod 600 ~/.ssh/config
-python3 - "\$HOST" "\$IP" "\$PORT" <<'PY'
+python3 - "\$HOST" "\$IP" "\$PORT" "\$VIA" "\$VIA_IP" "\$VIA_PORT" <<'PY'
 import pathlib, re, sys
-host, ip, port = sys.argv[1:]
+host, ip, port, via, via_ip, via_port = sys.argv[1:]
 p = pathlib.Path.home() / ".ssh" / "config"
-block = (f"# sarfeh-bench {host} (scripts/setup_bench_server.sh)\nHost {host}\n  HostName {ip}\n  Port {port}\n"
-         f"  User sarfeh-results\n  IdentityFile ~/.ssh/sarfeh-bench-pull\n  IdentitiesOnly yes\n"
-         f"  StrictHostKeyChecking yes\n# end sarfeh-bench {host}\n")
-text = re.sub(rf"# sarfeh-bench {re.escape(host)} \(.*?# end sarfeh-bench {re.escape(host)}\n", "", p.read_text(), flags=re.S)
-p.write_text(text.rstrip("\n") + ("\n\n" if text.strip() else "") + block)
+key = "  IdentityFile ~/.ssh/sarfeh-bench-pull\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n"
+blocks = {}
+if via:  # the relay first: the block that jumps through it names it
+    blocks[f"sarfeh-relay-{via}"] = f"Host sarfeh-relay-{via}\n  HostName {via_ip}\n  Port {via_port}\n  User sarfeh-relay\n{key}"
+blocks[host] = (f"Host {host}\n  HostName {ip}\n  Port {port}\n  User sarfeh-results\n{key}"
+                + (f"  ProxyJump sarfeh-relay-{via}\n" if via else ""))
+text = p.read_text()
+for name, body in blocks.items():
+    text = re.sub(rf"# sarfeh-bench {re.escape(name)} \(.*?# end sarfeh-bench {re.escape(name)}\n", "", text, flags=re.S)
+    text = (text.rstrip("\n") + ("\n\n" if text.strip() else "")
+            + f"# sarfeh-bench {name} (scripts/setup_bench_server.sh)\n{body}# end sarfeh-bench {name}\n")
+p.write_text(text)
 PY
 REMOTE
-printf '%s\n' "$known" | ssh "$SITE" 'while IFS= read -r line; do grep -qxF "$line" ~/.ssh/known_hosts || echo "$line" >> ~/.ssh/known_hosts; done'
+{ printf '%s\n' "$known"; [ -z "$via_known" ] || printf '%s\n' "$via_known"; } \
+  | ssh "$SITE" 'while IFS= read -r line; do [ -z "$line" ] || grep -qxF "$line" ~/.ssh/known_hosts || echo "$line" >> ~/.ssh/known_hosts; done'
 
 echo "== check: the site server reads the results"
 ssh "$SITE" "ssh -o BatchMode=yes $HOST true | tar -tzf - | grep -c '\.json\$'" | sed 's/^/results the site server can read: /'

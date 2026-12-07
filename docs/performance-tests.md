@@ -47,7 +47,10 @@ scripts/setup_bench_server.sh SSH_HOST PROVIDER-2-4-50
 
 That installs the script in `/opt/sarfeh-bench` with fio and sysbench, schedules both runs in
 `/etc/cron.d/sarfeh-bench` (results in `/var/lib/sarfeh-bench/results`), and lets the site server read the results:
-its key may only send that folder. Add the server to `deploy/sarfeh-site/performance-servers.json`, and the
+its key may only send that folder. A server that answers SSH only from inside Iran (HostIran's cloud server did, in
+December 2026) is set up with `VIA=<a server in Iran that answers from anywhere>` before the command: the site server
+then reaches it through that one, whose key for it may open a connection to the test servers and do nothing else.
+Add the server to `deploy/sarfeh-site/performance-servers.json`, and the
 performance page picks it up within the hour (`sarfeh-performance.timer`, [deploy/sarfeh-site/README.md](../deploy/sarfeh-site/README.md#performance)).
 
 To read a week's results on your own machine:
