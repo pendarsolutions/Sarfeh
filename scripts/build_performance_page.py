@@ -5,7 +5,8 @@
 Each RESULTS_DIR holds sarfeh-bench.sh results (any number of servers). Only servers listed in
 deploy/sarfeh-site/performance-servers.json are shown, with what that file says about how each was obtained. Every
 figure is the median of all runs and its bad end (scripts/bench_summary.py), in Persian and English, so the page
-does no arithmetic. scripts/update_performance.sh fetches the results from the test servers and runs this.
+does no arithmetic. A place that never answered a ping gets a figure with no_answer: true and no numbers.
+scripts/update_performance.sh fetches the results from the test servers and runs this.
 """
 
 from __future__ import annotations
@@ -70,6 +71,13 @@ def build(paths: list[Path], servers_file: Path = SERVERS, now: datetime | None 
             figures.append({"group": group, "name_fa": fa, "name_en": en, "unit_fa": UNITS[f["unit"]][0],
                             "unit_en": UNITS[f["unit"]][1], "median": f["median"], "bad_end": f["bad_end"],
                             "runs": f["runs"], "more_is_better": more})
+        # a place that never answered a ping has no time to show, only its loss: shown as "no answer", not left out
+        for name, (group, fa, en) in NAMES.items():
+            loss = s["figures"].get("Packet loss " + name.removeprefix("Ping "))
+            if name.startswith("Ping ") and name not in s["figures"] and loss and loss["median"] >= 100:
+                figures.append({"group": group, "name_fa": fa, "name_en": en, "unit_fa": UNITS["ms"][0],
+                                "unit_en": UNITS["ms"][1], "median": None, "bad_end": None, "runs": loss["runs"],
+                                "more_is_better": False, "no_answer": True})
         out.append({**{k: about[k] for k in ("label", "provider_id", "name_fa", "name_en", "cpus", "memory_gb",
                                              "how_fa", "how_en")},
                     "first": s["first"], "last": s["last"], "runs": s["runs"],

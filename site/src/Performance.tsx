@@ -16,10 +16,12 @@ interface Figure {
   name_en: string;
   unit_fa: string;
   unit_en: string;
-  median: number;
-  bad_end: number;
+  /** null when the place never answered (no_answer) */
+  median: number | null;
+  bad_end: number | null;
   runs: number;
   more_is_better: boolean;
+  no_answer?: boolean;
 }
 interface Server {
   label: string;
@@ -66,6 +68,16 @@ function day(iso: string, lang: Lang): string {
   }).format(d);
 }
 
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+
+/** When a server's first week of testing ends, if it hasn't yet (as of the data's date); else null. */
+function firstWeekEnds(s: Server, generatedAt: string): string | null {
+  const first = Date.parse(s.first);
+  const now = Date.parse(generatedAt);
+  if (Number.isNaN(first) || Number.isNaN(now) || now - first >= WEEK_MS) return null;
+  return new Date(first + WEEK_MS).toISOString();
+}
+
 const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
 
 function Results({ data }: { data: Data }) {
@@ -82,19 +94,25 @@ function Results({ data }: { data: Data }) {
               {fill(t("pfSize"), { cpus: localizeDigits(String(s.cpus), lang), memory: localizeDigits(String(s.memory_gb), lang) })} ·{" "}
               {fill(t("pfRuns"), { runs: localizeDigits(String(s.runs), lang), first: day(s.first, lang), last: day(s.last, lang) })}
             </p>
+            {firstWeekEnds(s, data.generated_at) && (
+              <p className="note">
+                <strong>{fill(t("pfFirstWeek"), { date: day(firstWeekEnds(s, data.generated_at)!, lang) })}</strong>
+              </p>
+            )}
             <p>{fa ? s.how_fa : s.how_en}</p>
           </article>
         ))}
       </section>
 
       {GROUPS.map(([group, title]) => {
-        const rows = new Map<string, Figure[]>();
+        const rows = new Map<string, (Figure | undefined)[]>();
         servers.forEach((s, i) =>
           s.figures
             .filter((f) => f.group === group)
             .forEach((f) => {
               const key = f.name_en;
-              if (!rows.has(key)) rows.set(key, Array(servers.length));
+              // filled, not a sparse Array(n): map() skips holes, and a server without the figure would lose its cell
+              if (!rows.has(key)) rows.set(key, Array.from({ length: servers.length }, () => undefined));
               rows.get(key)![i] = f;
             }),
         );
@@ -127,13 +145,15 @@ function Results({ data }: { data: Data }) {
                           </th>
                           {cells.map((f, i) => (
                             <td key={i}>
-                              {f ? (
+                              {!f ? (
+                                "—"
+                              ) : f.median === null || f.bad_end === null ? (
+                                <span className="muted">{t("pfNoAnswer")}</span>
+                              ) : (
                                 <>
                                   <strong>{num(f.median, lang)}</strong>
                                   <span className="note pf-bad">{fill(t("pfBadEnd"), { v: num(f.bad_end, lang) })}</span>
                                 </>
-                              ) : (
-                                "—"
                               )}
                             </td>
                           ))}

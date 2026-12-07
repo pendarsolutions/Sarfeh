@@ -417,9 +417,11 @@ const S = {
   pfUpdated: ["به‌روز شده: {date}", "Updated {date}"],
   pfEarlyTitle: ["تازه شروع کرده‌ایم.", "We've only just started."],
   pfEarly: [
-    "تا اینجا فقط یک سرور پارس‌پک که مال خود پندار است تست می‌شود. عددها با هر اجرا کامل‌تر می‌شوند؛ تا یک هفته از شروع تست نگذشته، نتیجه نگیرید. ارائه‌دهنده‌های دیگر هنوز تست نشده‌اند.",
-    "So far only one ParsPack server, Pendar's own, is being tested. The figures fill in with every run; don't draw conclusions before a week of testing. Other providers haven't been tested yet.",
+    "عددها با هر اجرا کامل‌تر می‌شوند؛ تا یک هفته از شروع تست یک سرور نگذشته، از عددهایش نتیجه نگیرید. سرورهای این صفحه هم‌اندازه و هم‌رده نیستند (اندازه هر کدام روی کارتش آمده)، پس این جدول‌ها رتبه‌بندی ارائه‌دهنده‌ها نیستند. ارائه‌دهنده‌های دیگر هنوز تست نشده‌اند.",
+    "The figures fill in with every run; don't draw conclusions from a server's figures before it has had a week of testing. The servers on this page aren't the same size or class (each card gives its size), so these tables don't rank providers. Other providers haven't been tested yet.",
   ],
+  pfFirstWeek: ["هفته اول تست: تا {date} کامل می‌شود.", "First week of testing: complete on {date}."],
+  pfNoAnswer: ["جواب نداد", "no answer"],
   pfSize: ["{cpus} هسته، {memory} گیگابایت حافظه", "{cpus} vCPU, {memory} GB memory"],
   pfRuns: ["{runs} اجرا، از {first} تا {last}", "{runs} runs, {first} to {last}"],
   pfColWhat: ["سنجش", "Measure"],
