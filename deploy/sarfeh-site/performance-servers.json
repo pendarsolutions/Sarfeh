@@ -30,8 +30,8 @@
       "name_en": "Liara",
       "cpus": 2,
       "memory_gb": 4,
-      "how_fa": "یک سرور ابری با پلن «زحل» لیارا (۲ هسته، ۴ گیگابایت حافظه و ۴۰ گیگابایت دیسک) که مثل هر مشتری دیگری خریده شد. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. این سرور به SSH فقط از داخل ایران جواب می‌دهد.",
-      "how_en": "A cloud server on Liara's Saturn plan (2 vCPU, 4 GB of memory, 40 GB of disk), bought like any customer's. It runs the tests and nothing else. It answers SSH only from inside Iran.",
+      "how_fa": "یک سرور ابری با پلن «زحل» لیارا (۲ هسته، ۴ گیگابایت حافظه و ۴۰ گیگابایت دیسک) که پندار خودش با قیمت عادی خریده است، مثل هر مشتری دیگری. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. این سرور به SSH فقط از داخل ایران جواب می‌دهد.",
+      "how_en": "A cloud server on Liara's Saturn plan (2 vCPU, 4 GB of memory, 40 GB of disk), bought by Pendar itself at list price, like any customer. It runs the tests and nothing else. It answers SSH only from inside Iran.",
       "fetch_from": "liara-bench"
     }
   ]
