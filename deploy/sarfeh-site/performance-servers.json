@@ -22,6 +22,17 @@
       "how_fa": "یک سرور ابری که مثل هر مشتری دیگری از پنل ابری هاست‌ایران سفارش داده شد، با ۴۰ گیگابایت دیسک. اعتبار هزینه‌ی آن را خود هاست‌ایران داده است. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. این سرور به SSH فقط از داخل ایران جواب می‌دهد و پینگ به مقصدهای خارج از ایران جوابی نمی‌گیرد؛ دانلود از خارج ایران کار می‌کند.",
       "how_en": "A cloud server ordered from HostIran's cloud panel like any customer's, with 40 GB of disk. HostIran gave the credit that paid for it. It runs the tests and nothing else. It answers SSH only from inside Iran, and pings to places outside Iran get no answer; downloads from outside Iran work.",
       "fetch_from": "hostiran-bench"
+    },
+    {
+      "label": "liara-2-4-40",
+      "provider_id": "liara",
+      "name_fa": "لیارا",
+      "name_en": "Liara",
+      "cpus": 2,
+      "memory_gb": 4,
+      "how_fa": "یک سرور ابری با پلن «زحل» لیارا (۲ هسته، ۴ گیگابایت حافظه و ۴۰ گیگابایت دیسک) که مثل هر مشتری دیگری خریده شد. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. این سرور به SSH فقط از داخل ایران جواب می‌دهد.",
+      "how_en": "A cloud server on Liara's Saturn plan (2 vCPU, 4 GB of memory, 40 GB of disk), bought like any customer's. It runs the tests and nothing else. It answers SSH only from inside Iran.",
+      "fetch_from": "liara-bench"
     }
   ]
 }

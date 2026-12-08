@@ -73,8 +73,11 @@ if [ -n "$VIA" ]; then
   echo "== $VIA: a relay to $HOST, for the site server's key only"
   ssh "$VIA" "sudo TARGET='$ip:$port' PUB='$pub' bash -s" <<'REMOTE'
 set -euo pipefail
-sshd -T 2>/dev/null | grep -qiE '^allowtcpforwarding (yes|all|local)' \
-  || { echo "this server's sshd doesn't allow forwarding (AllowTcpForwarding)" >&2; exit 1; }
+# awk reads all of sshd's output: grep -q would stop at the match, and sshd, cut off, fails the pipe (pipefail)
+case "$(sshd -T 2>/dev/null | awk 'tolower($1) == "allowtcpforwarding" {print tolower($2)}')" in
+  yes|all|local) ;;
+  *) echo "this server's sshd doesn't allow forwarding (AllowTcpForwarding)" >&2; exit 1;;
+esac
 id sarfeh-relay >/dev/null 2>&1 \
   || useradd --system --create-home --home-dir /var/lib/sarfeh-relay --shell /usr/sbin/nologin sarfeh-relay
 passwd -l sarfeh-relay >/dev/null
