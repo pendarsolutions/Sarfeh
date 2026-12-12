@@ -103,6 +103,16 @@
       "ipv4_included": "stated_in_catalog",
       "tax_rule": "trusthost-vat"
     },
+    "aviato": {
+      "strategy": "fixed_sku",
+      "exact_eligible": true,
+      "included_traffic_direction": "upload",
+      "outbound_traffic": "free",
+      "included_traffic_note": "The quota counts traffic entering the server (the API's direction 'ingress', Sarfeh's upload), in GiB; traffic leaving it has no volume charge (aviato.ir/pricing). Beyond the quota, the per-GiB rate in Aviato's plans API (overage_toman_per_gb).",
+      "overage_price_known": true,
+      "ipv4_included": "stated_in_catalog",
+      "tax_rule": null
+    },
     "abrha": {
       "strategy": "discovery_only",
       "exact_eligible": false,

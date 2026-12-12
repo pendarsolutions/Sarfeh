@@ -22,7 +22,8 @@ PROVIDERS = {
     "iranserver": ["ایران سرور", "ایران‌سرور", "iranserver"], "chabokan": ["چابکان", "chabokan"],
     "parspack": ["پارس پک", "پارس‌پک", "parspack"], "mobinhost": ["مبین هاست", "مبین‌هاست", "mobinhost"],
     "hostiran": ["هاست ایران", "هاست‌ایران", "hostiran"],
-    "trusthost": ["تراست هاست", "تراست‌هاست", "trusthost"], "abrha": ["ابرها", "abrha"],
+    "trusthost": ["تراست هاست", "تراست‌هاست", "trusthost"], "aviato": ["آویاتو", "aviato"],
+    "abrha": ["ابرها", "abrha"],
 }
 ENVIRONMENTS = {
     "production": ["production", "prod", "پروداکشن", "عملیاتی", "اصلی"],

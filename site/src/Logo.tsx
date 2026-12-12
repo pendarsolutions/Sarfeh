@@ -9,6 +9,7 @@ import { providerLogo } from "./links";
 const HAVE = new Set([
   "abrha",
   "arvancloud",
+  "aviato",
   "chabokan",
   "hostiran",
   "iranserver",

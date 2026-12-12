@@ -7,6 +7,12 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **Aviato**, which asked to be listed: its four cloud server plans (Starter 2 vCPU / 4 GB / 30 GB to Enterprise
+  16 / 32 / 250), read from the public plans API Aviato gave us (aviato.ir/api/v1/plans, no key, in Rial). Each
+  plan includes a monthly quota of incoming traffic in GiB; outgoing traffic has no volume charge; beyond the quota
+  Aviato's published 900 Toman a GiB is priced. One IP address comes with each plan. Its RouterOS plan, a router
+  image absent from aviato.ir/pricing, is left out. Datacenter, CPU type, disk type and the tax rate aren't stated,
+  so they stay unset and no tax line is added.
 - **HostIran's traffic, IPv4 and CPU terms**, as HostIran stated them in writing on 2026-11-29 (its price API
   has none): download traffic is free and billed at 1,000 Toman a GB only under its abuse policy, upload is
   free, the first IPv4 is free, and CPUs are dedicated. Its plans are now priced exactly, and the price page says
