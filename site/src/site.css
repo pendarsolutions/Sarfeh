@@ -2019,9 +2019,12 @@ ul.plain {
 .pf-group > p {
   margin: 0;
 }
+/* the measure's name wraps, so four servers' figures fit a desktop screen without scrolling the table */
 .pf-table th[scope="row"] {
   text-align: start;
   font-weight: var(--font-weight-regular, 400);
+  white-space: normal;
+  min-inline-size: 16ch;
 }
 .pf-table td strong {
   display: block;
