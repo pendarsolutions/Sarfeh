@@ -2030,6 +2030,13 @@ ul.plain {
   display: block;
   white-space: nowrap;
 }
+/* a service on the developer-services table: works, or doesn't */
+.pf-table td strong.pf-ok {
+  color: var(--color-success-text);
+}
+.pf-table td strong.pf-no {
+  color: var(--color-danger-text);
+}
 /* flex children keep a wide table inside its own scrolling box instead of widening the page */
 .pf-group,
 .pf-servers,

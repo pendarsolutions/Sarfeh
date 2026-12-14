@@ -25,6 +25,18 @@ interface Figure {
   more_is_better: boolean;
   no_answer?: boolean;
 }
+/** A service a deployment needs: in what share of the checks it worked, and what usually happened. */
+interface Site {
+  name_fa: string;
+  name_en: string;
+  checks: number;
+  ok_percent: number;
+  usual: "ok" | "refused" | "filtered" | "no_answer" | "error";
+  through_proxy: boolean;
+  /** the time of a small request when it worked, in ms; null when it never did */
+  median: number | null;
+  bad_end: number | null;
+}
 interface Server {
   label: string;
   provider_id: string;
@@ -39,6 +51,7 @@ interface Server {
   runs: number;
   groups: string[];
   figures: Figure[];
+  sites?: Site[];
 }
 interface Data {
   generated_at: string;
@@ -49,11 +62,25 @@ const GROUPS: [string, Key][] = [
   ["steal", "pfGroupSteal"],
   ["cpu", "pfGroupCpu"],
   ["memory", "pfGroupMemory"],
+  ["crypto", "pfGroupCrypto"],
   ["disk", "pfGroupDisk"],
   ["latency_iran", "pfGroupLatencyIran"],
   ["latency_outside", "pfGroupLatencyOutside"],
+  ["dns", "pfGroupDns"],
+  ["sites", "pfGroupSites"],
   ["download", "pfGroupDownload"],
+  ["upload", "pfGroupUpload"],
 ];
+/** the tests that keep a server busy: not run on servers in use */
+const LOAD_GROUPS = new Set(["cpu", "crypto", "disk"]);
+
+const SITE_WORDS: Record<Site["usual"], Key> = {
+  ok: "pfSiteOk",
+  refused: "pfSiteRefused",
+  filtered: "pfSiteFiltered",
+  no_answer: "pfNoAnswer",
+  error: "pfSiteError",
+};
 
 /** A measured figure for reading: two decimals under 10, one under 100, whole above; Persian digits in Persian. */
 function num(v: number, lang: Lang): string {
@@ -81,6 +108,23 @@ function firstWeekEnds(s: Server, generatedAt: string): string | null {
 }
 
 const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
+
+/** One service on one server: what usually happened, the time when it worked, and how it was reached. */
+function SiteCell({ v }: { v: Site }) {
+  const { t, lang } = useT();
+  return (
+    <>
+      <strong className={v.usual === "ok" ? "pf-ok" : "pf-no"}>{t(SITE_WORDS[v.usual] ?? "pfSiteError")}</strong>
+      {v.usual === "ok" && v.median !== null && (
+        <span className="note pf-bad">{fill(t("pfSiteTime"), { v: num(v.median, lang) })}</span>
+      )}
+      {v.ok_percent > 0 && v.ok_percent < 100 && (
+        <span className="note pf-bad">{fill(t("pfSiteShare"), { v: localizeDigits(String(Math.round(v.ok_percent)), lang) })}</span>
+      )}
+      {v.through_proxy && <span className="note pf-bad">{t("pfSiteProxy")}</span>}
+    </>
+  );
+}
 
 function Results({ data }: { data: Data }) {
   const { t, lang } = useT();
@@ -125,6 +169,14 @@ function Results({ data }: { data: Data }) {
               rows.get(key)![i] = f;
             }),
         );
+        const siteRows = new Map<string, (Site | undefined)[]>();
+        if (group === "sites")
+          servers.forEach((s, i) =>
+            (s.sites ?? []).forEach((v) => {
+              if (!siteRows.has(v.name_en)) siteRows.set(v.name_en, Array.from({ length: servers.length }, () => undefined));
+              siteRows.get(v.name_en)![i] = v;
+            }),
+          );
         const any = servers.some((s) => s.groups.includes(group));
         return (
           <section key={group} className="pf-group" data-reveal>
@@ -133,14 +185,14 @@ function Results({ data }: { data: Data }) {
             </h2>
             {!any ? (
               <p className="muted reveal" style={at(1)}>
-                {t(group === "cpu" || group === "disk" ? "pfNotYetLoad" : "pfNotYet")}
+                {t(LOAD_GROUPS.has(group) ? "pfNotYetLoad" : "pfNotYet")}
               </p>
             ) : (
               <div className="sb-table-wrap reveal" style={at(1)} tabIndex={0} role="region" aria-label={t(title)}>
                 <table className="sb-table pf-table">
                   <thead>
                     <tr>
-                      <th scope="col">{t("pfColWhat")}</th>
+                      <th scope="col">{t(group === "sites" ? "pfColService" : "pfColWhat")}</th>
                       {servers.map((s) => (
                         <th scope="col" key={s.label}>
                           {fa ? s.name_fa : s.name_en}
@@ -149,6 +201,19 @@ function Results({ data }: { data: Data }) {
                     </tr>
                   </thead>
                   <tbody>
+                    {[...siteRows.entries()].map(([key, cells], r) => {
+                      const first = cells.find(Boolean)!;
+                      return (
+                        <tr key={key} style={at(r)}>
+                          <th scope="row">
+                            <bdi>{fa ? first.name_fa : first.name_en}</bdi>
+                          </th>
+                          {cells.map((v, i) => (
+                            <td key={i}>{v ? <SiteCell v={v} /> : "—"}</td>
+                          ))}
+                        </tr>
+                      );
+                    })}
                     {[...rows.entries()].map(([key, cells], r) => {
                       const first = cells.find(Boolean)!;
                       return (

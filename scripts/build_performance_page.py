@@ -29,13 +29,21 @@ NAMES = {
     "CPU taken by the host, at rest": ("steal", "پردازنده‌ای که میزبان می‌گیرد", "CPU taken by the host"),
     "CPU, one core": ("cpu", "پردازنده، یک هسته", "CPU, one core"),
     "CPU, all cores": ("cpu", "پردازنده، همه هسته‌ها", "CPU, all cores"),
+    "CPU, slowest second": ("cpu", "کندترین ثانیه، نسبت به ثانیه معمول", "Slowest second, against a usual one"),
     "Memory read": ("memory", "خواندن از حافظه", "Memory read"),
     "Memory write": ("memory", "نوشتن در حافظه", "Memory write"),
+    "Encryption (AES-256-GCM)": ("crypto", "رمز کردن داده‌ها (AES-256-GCM)", "Encrypting data (AES-256-GCM)"),
+    "Signatures (ECDSA P-256)": ("crypto", "امضای اتصال‌های تازه (ECDSA P-256)", "Signing new connections (ECDSA P-256)"),
     "Disk random read (4k)": ("disk", "خواندن پراکنده دیسک (4k)", "Disk random read (4k)"),
     "Disk random write (4k)": ("disk", "نوشتن پراکنده دیسک (4k)", "Disk random write (4k)"),
     "Disk sequential read": ("disk", "خواندن پشت‌سرهم دیسک", "Disk sequential read"),
     "Disk sequential write": ("disk", "نوشتن پشت‌سرهم دیسک", "Disk sequential write"),
     "Confirmed write, slowest 1%": ("disk", "نوشتن تأییدشده، کندترین ۱٪", "Confirmed write, slowest 1%"),
+    "Disk database-like mix (4k)": ("disk", "کار ترکیبی شبیه پایگاه داده (4k)", "Database-like mix (4k)"),
+    "Disk database-like mix, slowest 1%": ("disk", "کار ترکیبی شبیه پایگاه داده، کندترین ۱٪",
+                                           "Database-like mix, slowest 1%"),
+    "DNS, a popular name": ("dns", "نامی پرطرفدار (www.google.com)", "A popular name (www.google.com)"),
+    "DNS, a new name": ("dns", "نامی که تازه باید پیدا شود", "A name it must look up"),
     "Ping TCI (DNS)": ("latency_iran", "مخابرات (DNS)", "TCI (DNS)"),
     "Ping Shatel (DNS)": ("latency_iran", "شاتل (DNS)", "Shatel (DNS)"),
     "Ping Shecan (DNS)": ("latency_iran", "شکن (DNS)", "Shecan (DNS)"),
@@ -48,10 +56,25 @@ NAMES = {
     "Download ArvanCloud mirror (Iran)": ("download", "از میرور ابرآروان (داخل ایران)", "From ArvanCloud's mirror (Iran)"),
     "Download IranServer mirror (Iran)": ("download", "از میرور ایران‌سرور (داخل ایران)", "From IranServer's mirror (Iran)"),
     "Download Cloudflare (outside Iran)": ("download", "از Cloudflare (خارج از ایران)", "From Cloudflare (outside Iran)"),
+    "Upload Cloudflare (outside Iran)": ("upload", "به Cloudflare (خارج از ایران)", "To Cloudflare (outside Iran)"),
+}
+#: services a deployment needs (sarfeh-bench.sh's SITES), in the page's order -> (Persian name, English name)
+SITES = {
+    "GitHub": ("GitHub", "GitHub"),
+    "GitHub files (raw)": ("فایل‌های GitHub (raw)", "GitHub files (raw)"),
+    "GitHub containers (ghcr.io)": ("ایمیج‌های GitHub (ghcr.io)", "GitHub images (ghcr.io)"),
+    "Docker Hub": ("Docker Hub", "Docker Hub"),
+    "PyPI (Python)": ("PyPI (پایتون)", "PyPI (Python)"),
+    "npm (Node.js)": ("npm (Node.js)", "npm (Node.js)"),
+    "Go modules": ("ماژول‌های Go", "Go modules"),
+    "Google": ("Google", "Google"),
+    "Ubuntu archive": ("مخزن Ubuntu", "Ubuntu archive"),
+    "Let's Encrypt": ("Let's Encrypt", "Let's Encrypt"),
+    "Hugging Face": ("Hugging Face", "Hugging Face"),
 }
 UNITS = {"%": ("٪", "%"), "ms": ("میلی‌ثانیه", "ms"), "Mbit/s": ("مگابیت بر ثانیه", "Mbit/s"),
-         "events/s": ("رویداد بر ثانیه", "events/s"), "MiB/s": ("مبی‌بایت بر ثانیه", "MiB/s"), "IOPS": ("IOPS", "IOPS"), "MB/s": ("مگابایت بر ثانیه", "MB/s")}
-MORE_IS_BETTER = {"cpu": True, "memory": True, "download": True}
+         "events/s": ("رویداد بر ثانیه", "events/s"), "MiB/s": ("مبی‌بایت بر ثانیه", "MiB/s"), "IOPS": ("IOPS", "IOPS"),
+         "MB/s": ("مگابایت بر ثانیه", "MB/s"), "signs/s": ("امضا بر ثانیه", "signatures/s")}
 
 
 def build(paths: list[Path], servers_file: Path = SERVERS, now: datetime | None = None) -> dict:
@@ -67,7 +90,7 @@ def build(paths: list[Path], servers_file: Path = SERVERS, now: datetime | None 
             if name not in NAMES:
                 continue
             group, fa, en = NAMES[name]
-            more = MORE_IS_BETTER.get(group, False) or name.startswith("Disk") and "Confirmed" not in name
+            more = f["more_is_better"]
             figures.append({"group": group, "name_fa": fa, "name_en": en, "unit_fa": UNITS[f["unit"]][0],
                             "unit_en": UNITS[f["unit"]][1], "median": f["median"], "bad_end": f["bad_end"],
                             "runs": f["runs"], "more_is_better": more})
@@ -78,10 +101,17 @@ def build(paths: list[Path], servers_file: Path = SERVERS, now: datetime | None 
                 figures.append({"group": group, "name_fa": fa, "name_en": en, "unit_fa": UNITS["ms"][0],
                                 "unit_en": UNITS["ms"][1], "median": None, "bad_end": None, "runs": loss["runs"],
                                 "more_is_better": False, "no_answer": True})
+        # each service: in what share of the checks it worked, what usually happened, and the time when it worked
+        sites = [{"name_fa": fa, "name_en": en, "checks": v["checks"], "ok_percent": v["ok_percent"],
+                  "usual": v["usual"], "through_proxy": v["through_proxy"],
+                  "median": v["time_ms"]["median"] if v["time_ms"] else None,
+                  "bad_end": v["time_ms"]["bad_end"] if v["time_ms"] else None}
+                 for name, (fa, en) in SITES.items() if (v := s.get("sites", {}).get(name))]
+        groups = {f["group"] for f in figures} | ({"sites"} if sites else set())
         out.append({**{k: about[k] for k in ("label", "provider_id", "name_fa", "name_en", "cpus", "memory_gb",
                                              "how_fa", "how_en")},
                     "first": s["first"], "last": s["last"], "runs": s["runs"],
-                    "groups": sorted({f["group"] for f in figures}), "figures": figures})
+                    "groups": sorted(groups), "figures": figures, "sites": sites})
     return {"schema": 1, "generated_at": (now or datetime.now(UTC)).isoformat(timespec="seconds"), "servers": out}
 
 

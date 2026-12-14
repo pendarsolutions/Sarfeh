@@ -8,8 +8,8 @@
 # ubuntu@159.195.110.103). Safe to run again: it rewrites the same files.
 #
 # On the test server it installs scripts/sarfeh-bench.sh in /opt/sarfeh-bench, fio and sysbench, and
-# /etc/cron.d/sarfeh-bench (every test every three hours, steal and latency every ten minutes, results in
-# /var/lib/sarfeh-bench/results). It adds a user, sarfeh-results, whose only key is the site server's, and that key
+# /etc/cron.d/sarfeh-bench (every test every three hours; steal, latency, DNS and developer services every ten
+# minutes; results in /var/lib/sarfeh-bench/results). It adds a user, sarfeh-results, whose only key is the site server's, and that key
 # can do one thing: send the results folder as a tar stream. No shell, no forwarding, no other command. The test
 # server is given no key to anything.
 #
@@ -49,14 +49,14 @@ ssh "$HOST" "sudo LABEL='$LABEL' PUB='$pub' bash -s" <<'REMOTE'
 set -euo pipefail
 mkdir -p /var/lib/sarfeh-bench/results
 chmod 755 /var/lib/sarfeh-bench /var/lib/sarfeh-bench/results
-if ! command -v fio >/dev/null || ! command -v sysbench >/dev/null; then
+if ! command -v fio >/dev/null || ! command -v sysbench >/dev/null || ! command -v openssl >/dev/null; then
   # --install adds what's missing; --quick checks every test works (its result is never counted)
   /opt/sarfeh-bench/sarfeh-bench.sh --install --quick --quiet --label setup-check --out /tmp/sarfeh-bench-check \
     --dir /var/lib/sarfeh-bench && rm -rf /tmp/sarfeh-bench-check
 fi
 cat > /etc/cron.d/sarfeh-bench <<EOF
 # Sarfeh server test (docs/performance-tests.md): the light tests every 10 minutes, every test every 3 hours. Remove this file to stop.
-*/10 * * * * root /opt/sarfeh-bench/sarfeh-bench.sh --quiet --label $LABEL --out /var/lib/sarfeh-bench/results --dir /var/lib/sarfeh-bench --only steal,latency >/dev/null 2>&1
+*/10 * * * * root /opt/sarfeh-bench/sarfeh-bench.sh --quiet --label $LABEL --out /var/lib/sarfeh-bench/results --dir /var/lib/sarfeh-bench --only steal,latency,sites,dns >/dev/null 2>&1
 5 */3 * * * root /opt/sarfeh-bench/sarfeh-bench.sh --quiet --label $LABEL --out /var/lib/sarfeh-bench/results --dir /var/lib/sarfeh-bench >/dev/null 2>&1
 EOF
 chmod 644 /etc/cron.d/sarfeh-bench

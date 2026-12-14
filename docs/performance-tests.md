@@ -18,27 +18,35 @@ and an oversold host shows up only at busy hours.
 ## The test
 
 [`scripts/sarfeh-bench.sh`](../scripts/sarfeh-bench.sh) runs each test the same way on every server and writes one
-JSON file per run. A full run takes about five minutes and writes a 1 GB file, deleted at the end.
+JSON file per run. A full run takes about five minutes, writes a 1 GB file (deleted at the end), downloads about
+130 MB and uploads 25 MB: about 1 GB a day in all at eight runs a day, which matters on a plan that charges for
+traffic.
 
 | What | How | Why it matters |
 |---|---|---|
 | **CPU, one core and all cores** | `sysbench cpu`, 20 s each | One core: how fast a single request is served. All cores: how much work the server does at once. |
+| **CPU, slowest second** | the all-cores run, second by second: the slowest against the median (the first second, which starts the threads, left out) | A speed that drops in the middle of the work, which the run's average hides. |
+| **Encryption** | `openssl speed`, one core, 3 s each: AES-256-GCM in 16 KB blocks, ECDSA P-256 signatures | What every HTTPS site does. Old CPUs, or a host that hides the CPU's AES instructions, are several times slower. The server's own OpenSSL is used and its version recorded: versions differ a little in speed. |
 | **CPU taken by the host (steal)** | `/proc/stat`, at rest and during the tests | The clearest sign of an oversold host: the time your server waited while another customer used the CPU. |
 | **Memory** | `sysbench memory`, 1 MB blocks | Rarely the bottleneck; a very low figure points at an old or crowded host. |
 | **Disk, random 4k reads and writes** | `fio`, direct I/O, queue depth 32 | What a database does all day. |
 | **Disk, sequential reads and writes** | `fio`, 1 MB blocks | Backups, logs, large files. |
 | **Confirmed write, slowest 1%** | `fio`, 4k writes with `fsync`, one at a time | What a database waits for on every commit. A good average can hide very slow moments. |
+| **Disk, database-like mix** | `fio`, 4k, 70% random reads and 30% random writes at once, queue depth 16: operations a second and the slowest 1% | Closer to a busy database than reads or writes alone. |
 | **Latency inside Iran** | `ping` to TCI, Shatel, Shecan, Electro, Aparat, Digikala and Snapp | How quickly users on the main Iranian networks reach the server. |
 | **Latency outside Iran** | `ping` to Cloudflare and Google | How far the server is from the rest of the internet. |
+| **DNS** | three questions each, straight to the resolver the server was given (past a local cache such as systemd-resolved): `www.google.com`, and a made-up name under google.com it can't have seen | The time every connection to a new name waits first. The resolver's address is recorded: it is the provider's unless someone changed it. |
+| **Developer services** | one small request each (a few KB) to GitHub, GitHub's raw files and images (ghcr.io), Docker Hub, PyPI, npm, Go modules, Google, the Ubuntu archive, Let's Encrypt and Hugging Face | Whether installs work from the server. Each check is *ok*, *refused* (the service answered 403 or 451, as with sanctions), *filtered* (Iran's filter page, 10.10.34.0/24), *no answer*, or *error*. When four or more different services resolve to one address, the server's DNS is sending them to a proxy, and the result says so: HostIran's DNS did, in December 2026. |
 | **Download speed** | 20 s from ArvanCloud's and IranServer's mirrors, and from Cloudflare | Each source is shown on its own: a provider's own mirror is naturally fast from its own servers. |
+| **Upload speed** | 25 MB to Cloudflare, stopped at 20 s | Backups and serving users send data out. Only outside Iran for now: no source inside Iran takes uploads. |
 
 The disk test refuses a folder held in memory (`/tmp` on many systems), which would measure memory instead of disk.
 
 ## A week, not a run
 
 One run says more about the neighbours that hour than about the provider. Each server is tested **every three
-hours for seven days**, so busy evenings and quiet nights are both in, with a light network and steal check every
-ten minutes in between:
+hours for seven days**, so busy evenings and quiet nights are both in, with a light check every ten minutes in
+between (steal, latency, DNS and developer services: no load, a few KB):
 
 ```bash
 # from a laptop that can log in to the rented server with sudo, at the repository root

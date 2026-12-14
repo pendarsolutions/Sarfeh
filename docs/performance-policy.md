@@ -31,17 +31,24 @@ published**, so providers and visitors can hold us to them.
 ## How a server is tested
 
 The same script runs every test the same way on every server, **every three hours for seven days**, so busy evenings
-and quiet nights are both in, with a light network check every ten minutes in between.
+and quiet nights are both in, with a light check of the network, DNS and developer services every ten minutes in
+between.
 
 | What is measured | Why it matters |
 |---|---|
 | **CPU speed**, on one core and on all cores | How fast a single request is served, and how much work the server does at once |
+| **CPU steadiness**: the slowest second of the all-cores test, against a usual one | A speed that drops in the middle of the work shows, where an average would hide it |
 | **CPU taken by the host** (steal) | The clearest sign of an oversold host: time your server waited while another customer used the CPU |
+| **Encryption**, on one core: encrypting data, and signing new connections | What every HTTPS site does; newer CPUs do it several times faster |
 | **Disk speed**, small random reads and writes, and large sequential ones | Small random ones are what a database does all day; sequential ones are backups and large files |
 | **Confirmed writes, slowest 1%** | What a database waits for on every save. A good average can hide very slow moments |
+| **A database-like disk mix**: 70% random reads and 30% random writes at once | Closer to a busy database than reads or writes alone |
 | **Latency inside Iran**, to TCI, Shatel, Shecan, Electro, Aparat, Digikala and Snapp | How quickly users on the main Iranian networks reach the server |
 | **Latency outside Iran**, to Cloudflare and Google | How far the server is from the rest of the internet |
+| **DNS speed**, of the DNS the provider gave the server: for a popular name and for a new one | Every connection to a new name waits for it first |
+| **Reaching developer services**: GitHub, Docker Hub, PyPI, npm, Go modules, Google, the Ubuntu archive, Let's Encrypt and Hugging Face | Whether installs and deployments work from the server, or a service refuses it (as with sanctions), or it is filtered |
 | **Download speed**, from two Iranian sources and one outside Iran | Each source is shown on its own: a provider's own mirror is naturally fast from its own servers |
+| **Upload speed**, to Cloudflare (outside Iran) | Backups and serving users mean sending data out |
 
 Each figure is shown as the typical value of the week **and its bad end**, so a server that is fast but
 unreliable shows both. A failed download counts as no speed, and an unanswered ping as lost.
@@ -57,3 +64,5 @@ Providers and readers can write to Pendar about a result through
 [GitHub issues](https://github.com/pendarsolutions/Sarfeh/issues). Changes to this policy are dated here.
 
 - **2 December 2026:** rule 2 now covers credit a provider gives to pay for a test server.
+- **14 December 2026:** six more measures: CPU steadiness, encryption, a database-like disk mix, DNS speed, reaching
+  developer services and upload speed.

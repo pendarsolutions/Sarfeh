@@ -85,3 +85,50 @@ def test_a_week_becomes_an_entry_the_comparisons_read(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["match"] == {"sku": "PP-2"}
     write(tmp_path, [result("other", "2026-12-01T00:00:00Z", 300)])
     assert bench.main([str(tmp_path), "--entry", "parspack"]) == 1  # two servers: which one?
+
+
+def site(name, status, ms=None, shared=False):
+    return {"name": name, "status": status, "ms": ms, "shared_address": shared}
+
+
+def test_each_service_says_how_often_it_worked_what_usually_happened_and_how_it_was_reached(tmp_path):
+    checks = [  # Docker Hub refused twice then let through once; GitHub always through one shared address
+        [site("Docker Hub", "refused"), site("GitHub", "ok", 300.0, shared=True)],
+        [site("Docker Hub", "refused"), site("GitHub", "ok", 500.0, shared=True)],
+        [site("Docker Hub", "ok", 900.0), site("GitHub", "ok", 400.0, shared=True)],
+        [site("Docker Hub", "refused"), site("GitHub", "no_answer")],
+    ]
+    runs = [{"schema": 1, "label": "a", "started": f"2026-12-14T0{i}:00:00Z", "network": {"sites": c}}
+            for i, c in enumerate(checks)]
+    write(tmp_path, runs)
+    s = bench.summarize(bench.load([tmp_path]))["servers"]["a"]["sites"]
+    assert (s["Docker Hub"]["ok_percent"], s["Docker Hub"]["usual"], s["Docker Hub"]["checks"]) == (25.0, "refused", 4)
+    assert s["Docker Hub"]["time_ms"]["median"] == 900.0  # the time counts only the checks that worked
+    assert s["GitHub"]["ok_percent"] == 75.0 and s["GitHub"]["usual"] == "ok" and s["GitHub"]["through_proxy"] is True
+    assert s["GitHub"]["statuses"] == {"ok": 3, "no_answer": 1}
+
+
+def test_a_tie_between_what_happened_goes_to_the_latest(tmp_path):
+    runs = [{"schema": 1, "label": "a", "started": f"2026-12-14T0{i}:00:00Z",
+             "network": {"sites": [site("Docker Hub", status, 600.0 if status == "ok" else None)]}}
+            for i, status in enumerate(["refused", "ok"])]
+    write(tmp_path, runs)
+    assert bench.summarize(bench.load([tmp_path]))["servers"]["a"]["sites"]["Docker Hub"]["usual"] == "ok"
+
+
+def test_new_figures_know_which_way_is_better(tmp_path):
+    r = result("a", "2026-12-14T00:00:00Z", 400)
+    r["disk"]["mixed_70_30_4k"] = {"iops": 1200.0, "latency_ms_p99": 79.0}
+    r["dns"] = {"popular_name_ms": 0.8, "new_name_ms": 90.0}
+    r["crypto"] = {"aes_256_gcm_mb_per_s": 1600.0, "ecdsa_p256_signs_per_s": 29000.0}
+    r["cpu"]["all_cores_slowest_second_percent"] = 92.5
+    r["network"]["upload"] = [{"name": "Cloudflare (outside Iran)", "ok": False, "megabits_per_s": None}]
+    write(tmp_path, [r])
+    f = bench.summarize(bench.load([tmp_path]))["servers"]["a"]["figures"]
+    more = {name: f[name]["more_is_better"] for name in (
+        "Disk database-like mix (4k)", "Disk database-like mix, slowest 1%", "DNS, a new name",
+        "Encryption (AES-256-GCM)", "CPU, slowest second", "Upload Cloudflare (outside Iran)")}
+    assert more == {"Disk database-like mix (4k)": True, "Disk database-like mix, slowest 1%": False,
+                    "DNS, a new name": False, "Encryption (AES-256-GCM)": True, "CPU, slowest second": True,
+                    "Upload Cloudflare (outside Iran)": True}
+    assert f["Upload Cloudflare (outside Iran)"]["median"] == 0.0  # a failed upload is a speed of nothing

@@ -7,6 +7,16 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **Six more server tests** (`sarfeh-bench.sh` version 2), on the performance page and in the test policy:
+  whether a server reaches the services a deployment needs (GitHub, ghcr.io, Docker Hub, PyPI, npm, Go modules,
+  Google, the Ubuntu archive, Let's Encrypt, Hugging Face), with a service that refuses it (403/451, as with
+  sanctions), Iran's filter page and a DNS that sends many services to one proxy each told apart; how long the
+  server's own DNS takes for a popular name and a new one; upload speed to Cloudflare; encryption on one core
+  (AES-256-GCM and ECDSA P-256 signatures, the work of HTTPS); a database-like disk mix (70% random reads, 30%
+  random writes); and the slowest second of the all-cores CPU test, which shows a speed that drops mid-work.
+  Services and DNS are checked every ten minutes with the other light tests; the rest every three hours. The first
+  checks found Docker Hub refusing ParsPack's and Liara's servers, and HostIran's DNS sending ten of the eleven
+  services, Docker Hub included, through one proxy address.
 - **Aviato**, which asked to be listed: its four cloud server plans (Starter 2 vCPU / 4 GB / 30 GB to Enterprise
   16 / 32 / 250), read from the public plans API Aviato gave us (aviato.ir/api/v1/plans, no key, in Rial). Each
   plan includes a monthly quota of incoming traffic in GiB; outgoing traffic has no volume charge; beyond the quota

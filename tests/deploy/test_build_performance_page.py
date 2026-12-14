@@ -42,3 +42,24 @@ def test_a_place_that_never_answered_is_shown_as_no_answer(tmp_path: Path) -> No
     assert closed["group"] == "latency_outside" and closed["runs"] == 2
     assert by["closed"]["TCI (DNS)"]["median"] == 1.1  # the places it did reach are unchanged
     assert "latency_outside" in next(s for s in data["servers"] if s["label"] == "closed")["groups"]
+
+
+def test_services_come_in_the_page_order_and_each_figure_keeps_its_direction(tmp_path: Path) -> None:
+    res = tmp_path / "results"
+    res.mkdir()
+    sites = [{"name": "Docker Hub", "status": "refused", "ms": None, "shared_address": False},
+             {"name": "GitHub", "status": "ok", "ms": 340.0, "shared_address": True},
+             {"name": "Not on the page", "status": "ok", "ms": 1.0, "shared_address": False}]
+    r = {"schema": 1, "label": "a", "started": "2026-12-14T00:00:00Z",
+         "disk": {"mixed_70_30_4k": {"iops": 1200.0, "latency_ms_p99": 79.0}}, "network": {"sites": sites}}
+    (res / "0.json").write_text(json.dumps(r), encoding="utf-8")
+    server = bp.build([res], servers_file(tmp_path, ["a"]))["servers"][0]
+
+    assert [x["name_en"] for x in server["sites"]] == ["GitHub", "Docker Hub"]  # SITES' order; unknown ones left out
+    github, docker = server["sites"]
+    assert (github["usual"], github["through_proxy"], github["median"]) == ("ok", True, 340.0)
+    assert (docker["usual"], docker["ok_percent"], docker["median"]) == ("refused", 0.0, None)
+    assert "sites" in server["groups"] and "disk" in server["groups"]
+    by = {f["name_en"]: f for f in server["figures"]}
+    assert by["Database-like mix (4k)"]["more_is_better"] is True
+    assert by["Database-like mix, slowest 1%"]["more_is_better"] is False

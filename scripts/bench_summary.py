@@ -24,13 +24,20 @@ from typing import Any
 FIGURES = [
     ("cpu.single_core_events_per_s", "CPU, one core", "events/s", True),
     ("cpu.all_cores_events_per_s", "CPU, all cores", "events/s", True),
+    ("cpu.all_cores_slowest_second_percent", "CPU, slowest second", "%", True),
     ("memory.write_mib_per_s", "Memory write", "MiB/s", True),
     ("memory.read_mib_per_s", "Memory read", "MiB/s", True),
+    ("crypto.aes_256_gcm_mb_per_s", "Encryption (AES-256-GCM)", "MB/s", True),
+    ("crypto.ecdsa_p256_signs_per_s", "Signatures (ECDSA P-256)", "signs/s", True),
     ("disk.random_read_4k.iops", "Disk random read (4k)", "IOPS", True),
     ("disk.random_write_4k.iops", "Disk random write (4k)", "IOPS", True),
     ("disk.sequential_read_1m.mb_per_s", "Disk sequential read", "MB/s", True),
     ("disk.sequential_write_1m.mb_per_s", "Disk sequential write", "MB/s", True),
     ("disk.confirmed_write_4k.sync_ms_p99", "Confirmed write, slowest 1%", "ms", False),
+    ("disk.mixed_70_30_4k.iops", "Disk database-like mix (4k)", "IOPS", True),
+    ("disk.mixed_70_30_4k.latency_ms_p99", "Disk database-like mix, slowest 1%", "ms", False),
+    ("dns.popular_name_ms", "DNS, a popular name", "ms", False),
+    ("dns.new_name_ms", "DNS, a new name", "ms", False),
     ("steal_percent.at_rest", "CPU taken by the host, at rest", "%", False),
     ("steal_percent.during_tests", "CPU taken by the host, under load", "%", False),
 ]
@@ -80,8 +87,8 @@ def spread(values: list[float], more_is_better: bool) -> dict[str, Any] | None:
 
 def figures(network_rows: list[tuple[str, str, str, bool, list[float]]], runs: list[dict[str, Any]]):
     for path, name, unit, more in FIGURES:
-        yield name, unit, spread([v for r in runs if (v := pick(r, path)) is not None], more)
-    yield from ((name, unit, spread(values, more)) for name, _, unit, more, values in network_rows)
+        yield name, unit, more, spread([v for r in runs if (v := pick(r, path)) is not None], more)
+    yield from ((name, unit, more, spread(values, more)) for name, _, unit, more, values in network_rows)
 
 
 def network(runs: list[dict[str, Any]]) -> list[tuple[str, str, str, bool, list[float]]]:
@@ -89,6 +96,7 @@ def network(runs: list[dict[str, Any]]) -> list[tuple[str, str, str, bool, list[
     latency: dict[str, list[float]] = {}
     loss: dict[str, list[float]] = {}
     speed: dict[str, list[float]] = {}
+    upload: dict[str, list[float]] = {}
     for r in runs:
         net = r.get("network") or {}
         for x in net.get("latency", []):
@@ -98,10 +106,36 @@ def network(runs: list[dict[str, Any]]) -> list[tuple[str, str, str, bool, list[
         for x in net.get("download", []):
             # a failed download is a real result: the speed you'd have got was nothing
             speed.setdefault(x["name"], []).append(float(x["megabits_per_s"]) if x.get("ok") else 0.0)
+        for x in net.get("upload", []):
+            upload.setdefault(x["name"], []).append(float(x["megabits_per_s"]) if x.get("ok") else 0.0)
     rows = [(f"Ping {k}", k, "ms", False, v) for k, v in latency.items()]
     rows += [(f"Packet loss {k}", k, "%", False, v) for k, v in loss.items() if any(v)]
     rows += [(f"Download {k}", k, "Mbit/s", True, v) for k, v in speed.items()]
+    rows += [(f"Upload {k}", k, "Mbit/s", True, v) for k, v in upload.items()]
     return rows
+
+
+def sites(runs: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Each service a deployment needs: in what share of the checks it worked, what usually happened, and how long a
+    small request took when it worked. "through_proxy": the server's DNS sent it, with many others, to one address."""
+    seen: dict[str, dict[str, Any]] = {}
+    for r in sorted(runs, key=lambda r: r.get("started", "")):
+        for x in (r.get("network") or {}).get("sites", []):
+            s = seen.setdefault(x["name"], {"statuses": {}, "ms": [], "proxied": 0})
+            s["statuses"][x["status"]] = s["statuses"].get(x["status"], 0) + 1
+            if x["status"] == "ok" and x.get("ms") is not None:
+                s["ms"].append(float(x["ms"]))
+            s["proxied"] += bool(x.get("shared_address"))
+            s["last"] = x["status"]
+    out = {}
+    for name, s in seen.items():
+        checks = sum(s["statuses"].values())
+        out[name] = {"checks": checks, "ok_percent": round(100 * s["statuses"].get("ok", 0) / checks, 1),
+                     # ties go to the latest, so a service that just changed shows its new state
+                     "usual": max(s["statuses"], key=lambda k: (s["statuses"][k], k == s["last"])),
+                     "statuses": s["statuses"], "through_proxy": s["proxied"] * 2 > checks,
+                     "time_ms": spread(s["ms"], False)}
+    return out
 
 
 def summarize(runs_by_label: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
@@ -111,7 +145,9 @@ def summarize(runs_by_label: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
         last = max(runs, key=lambda r: r.get("started", ""))
         out["servers"][label] = {
             "runs": len(runs), "first": starts[0], "last": starts[-1], "server": last.get("server"),
-            "figures": {name: {"unit": unit, **s} for name, unit, s in figures(network(runs), runs) if s},
+            "figures": {name: {"unit": unit, "more_is_better": more, **s}
+                        for name, unit, more, s in figures(network(runs), runs) if s},
+            "sites": sites(runs),
         }
     return out
 
@@ -134,6 +170,13 @@ def table(summary: dict[str, Any]) -> str:
             f = servers[x]["figures"].get(name)
             cells.append("–" if f is None else f"{f['median']:,.1f} (bad end {f['bad_end']:,.1f})")
         lines.append(f"| {name} ({unit}) | " + " | ".join(cells) + " |")
+    for site in dict.fromkeys(n for s in servers.values() for n in s.get("sites", {})):
+        cells = []
+        for x in labels:
+            v = servers[x].get("sites", {}).get(site)
+            cells.append("–" if v is None else f"{v['ok_percent']:,.0f}% worked, usually {v['usual']}"
+                         + (", through a proxy" if v["through_proxy"] else ""))
+        lines.append(f"| Reach {site} | " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n\nEach cell: the median of every run, and in brackets the bad end of the week " \
                               "(the 10th percentile where more is better, the 90th where less is better).\n"
 
