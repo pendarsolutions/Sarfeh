@@ -55,6 +55,10 @@ interface Condition {
   days?: number;
   /** an ISO date, e.g. the day a provider stated its terms in writing */
   date?: string;
+  /** a percentage, e.g. VAT charged only on request */
+  percent?: string;
+  /** which terms a provider stated in writing: traffic, ip, cpu, disk, datacenter, tax */
+  topics?: string[];
 }
 interface Missing {
   provider_id: string;
@@ -133,14 +137,32 @@ const TRAFFIC: Record<string, Key> = {
 };
 const DISK_TYPE: Record<string, string> = { ssd: "SSD", hot_ssd: "SSD", nvme: "NVMe", hdd: "HDD" };
 /** a disk type that a Latin label alone doesn't explain, in the reader's language */
-const DISK_TYPE_WORDS: Partial<Record<string, Key>> = { hybrid: "prDiskHybrid" };
+const DISK_TYPE_WORDS: Partial<Record<string, Key>> = { hybrid: "prDiskHybrid", ssd_or_nvme: "prDiskSsdOrNvme" };
+const TOPIC_WORDS: Partial<Record<string, Key>> = {
+  traffic: "prTopicTraffic", ip: "prTopicIp", cpu: "prTopicCpu", disk: "prTopicDisk", datacenter: "prTopicDatacenter", tax: "prTopicTax",
+};
+/** "a, b and c", in the reader's language; null if a topic is one this page doesn't know yet */
+function topicList(topics: string[], t: (k: Key) => string): string | null {
+  const words = topics.map((x) => TOPIC_WORDS[x]);
+  if (!words.length || words.some((w) => !w)) return null;
+  const said = words.map((w) => t(w as Key));
+  return said.length === 1 ? said[0] : `${said.slice(0, -1).join(t("prListComma"))}${t("prListAnd")}${said[said.length - 1]}`;
+}
 /** A condition in the reader's language, or nothing for an id this page doesn't know yet. */
 function conditionText(c: Condition, t: (k: Key) => string, lang: Lang): string | null {
   if (c.id === "ipv4_assumed") return t("prCondIpv4Assumed");
   if (c.id === "ipv4_included") return t("prCondIpv4Included");
   if (c.id === "traffic_not_stated") return t("prCondTrafficNotStated");
   if (c.id === "traffic_abuse_rate" && c.toman) return fill(t("prCondTrafficAbuse"), { amount: formatWhole(c.toman, lang) });
-  if (c.id === "terms_by_provider" && c.date) return fill(t("prCondTermsByProvider"), { date: day(c.date, lang) });
+  if (c.id === "terms_by_provider" && c.date) {
+    const listed = c.topics ? topicList(c.topics, t) : null;
+    // the English sentence starts with the list: "IP, CPU, … terms as the provider stated them"
+    const topics = listed && lang === "en" ? listed[0].toUpperCase() + listed.slice(1) : listed;
+    return topics
+      ? fill(t("prCondTermsTopics"), { topics, date: day(c.date, lang) })
+      : fill(t("prCondTermsByProvider"), { date: day(c.date, lang) });
+  }
+  if (c.id === "vat_on_request" && c.percent) return fill(t("prCondVatOnRequest"), { percent: localizeDigits(c.percent, lang) });
   if (c.id === "submitted_by_provider" && c.date) return fill(t("prCondSubmitted"), { date: day(c.date, lang) });
   if (c.id === "ipv4_priced" && c.toman) return fill(t("prCondIpv4Priced"), { amount: formatWhole(c.toman, lang) });
   if (c.id === "thirty_day_plan") return t("prCondThirtyDay");

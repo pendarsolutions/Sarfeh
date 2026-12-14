@@ -233,7 +233,7 @@
       ],
       "recommended_mvp_priority": 10,
       "integration_strategy": "its public plans API (/api/v1/plans, no key, in Rial), documented at aviato.ir/api-docs/plans",
-      "notes": "Aviato asked to be listed and gave us the API. Each plan includes a monthly quota of traffic entering the server, in GiB; traffic leaving it has no volume charge; beyond the quota a published per-GiB rate. Billed hourly; prices before tax, rate not stated. One IP address with each plan. The same plans are on https://aviato.ir/pricing; its RouterOS plan is left out."
+      "notes": "Aviato asked to be listed and gave us the API. Each plan includes a monthly quota of traffic entering the server, in GiB; traffic leaving it has no volume charge; beyond the quota a published per-GiB rate. Billed hourly. One IPv4 address with each plan. Aviato stated in writing on 2026-12-14: its own datacenter in Kerman (solar, generator and city power; bandwidth through Pishgaman), shared CPUs, SAS SSD or NVMe disks in RAID, and VAT of 10% not charged to individual accounts unless asked. The same plans are on https://aviato.ir/pricing; its RouterOS plan is left out."
     },
     {
       "provider_id": "abrha",
@@ -15051,11 +15051,11 @@
       "name": "Starter",
       "region_country": "IR",
       "region": "Iran",
-      "datacenter": null,
+      "datacenter": "Aviato (Kerman)",
       "resource_class": null,
       "cpu_cores": "2",
       "cpu_unit": "vCPU",
-      "cpu_shared": null,
+      "cpu_shared": true,
       "ram_gb": "4",
       "storage_gb": "30",
       "storage_type": null,
@@ -15079,7 +15079,7 @@
       "source_price_date": "2026-12-12",
       "confidence": "high",
       "tax_included": false,
-      "notes": "inbound 300GiB/month included, outbound free; beyond the quota 900 Toman/GiB; billed hourly; prices before tax (rate not stated).",
+      "notes": "inbound 300GiB/month included, outbound free; beyond the quota 900 Toman/GiB; billed hourly; VAT 10% not charged to individual accounts unless asked (Aviato, 2026-12-14).",
       "attributes": {
         "aviato_plan_id": 1,
         "slug": "starter",
@@ -15089,7 +15089,18 @@
         "overage_toman_per_gb": "900",
         "traffic_unit": "GiB",
         "traffic_quota_timezone": "Asia/Tehran",
-        "stopped_monthly_toman": "240000"
+        "stopped_monthly_toman": "240000",
+        "disk_class": "ssd_or_nvme",
+        "disk_raid": true,
+        "vat_percent_on_request": 10,
+        "terms_stated_on": "2026-12-14",
+        "terms_stated_topics": [
+          "ip",
+          "cpu",
+          "disk",
+          "datacenter",
+          "tax"
+        ]
       }
     },
     {
@@ -15102,11 +15113,11 @@
       "name": "Growth",
       "region_country": "IR",
       "region": "Iran",
-      "datacenter": null,
+      "datacenter": "Aviato (Kerman)",
       "resource_class": null,
       "cpu_cores": "4",
       "cpu_unit": "vCPU",
-      "cpu_shared": null,
+      "cpu_shared": true,
       "ram_gb": "8",
       "storage_gb": "75",
       "storage_type": null,
@@ -15130,7 +15141,7 @@
       "source_price_date": "2026-12-12",
       "confidence": "high",
       "tax_included": false,
-      "notes": "inbound 450GiB/month included, outbound free; beyond the quota 900 Toman/GiB; billed hourly; prices before tax (rate not stated).",
+      "notes": "inbound 450GiB/month included, outbound free; beyond the quota 900 Toman/GiB; billed hourly; VAT 10% not charged to individual accounts unless asked (Aviato, 2026-12-14).",
       "attributes": {
         "aviato_plan_id": 2,
         "slug": "growth",
@@ -15140,7 +15151,18 @@
         "overage_toman_per_gb": "900",
         "traffic_unit": "GiB",
         "traffic_quota_timezone": "Asia/Tehran",
-        "stopped_monthly_toman": "400000"
+        "stopped_monthly_toman": "400000",
+        "disk_class": "ssd_or_nvme",
+        "disk_raid": true,
+        "vat_percent_on_request": 10,
+        "terms_stated_on": "2026-12-14",
+        "terms_stated_topics": [
+          "ip",
+          "cpu",
+          "disk",
+          "datacenter",
+          "tax"
+        ]
       }
     },
     {
@@ -15153,11 +15175,11 @@
       "name": "Scale",
       "region_country": "IR",
       "region": "Iran",
-      "datacenter": null,
+      "datacenter": "Aviato (Kerman)",
       "resource_class": null,
       "cpu_cores": "8",
       "cpu_unit": "vCPU",
-      "cpu_shared": null,
+      "cpu_shared": true,
       "ram_gb": "16",
       "storage_gb": "150",
       "storage_type": null,
@@ -15181,7 +15203,7 @@
       "source_price_date": "2026-12-12",
       "confidence": "high",
       "tax_included": false,
-      "notes": "inbound 600GiB/month included, outbound free; beyond the quota 900 Toman/GiB; billed hourly; prices before tax (rate not stated).",
+      "notes": "inbound 600GiB/month included, outbound free; beyond the quota 900 Toman/GiB; billed hourly; VAT 10% not charged to individual accounts unless asked (Aviato, 2026-12-14).",
       "attributes": {
         "aviato_plan_id": 3,
         "slug": "scale",
@@ -15191,7 +15213,18 @@
         "overage_toman_per_gb": "900",
         "traffic_unit": "GiB",
         "traffic_quota_timezone": "Asia/Tehran",
-        "stopped_monthly_toman": "650000"
+        "stopped_monthly_toman": "650000",
+        "disk_class": "ssd_or_nvme",
+        "disk_raid": true,
+        "vat_percent_on_request": 10,
+        "terms_stated_on": "2026-12-14",
+        "terms_stated_topics": [
+          "ip",
+          "cpu",
+          "disk",
+          "datacenter",
+          "tax"
+        ]
       }
     },
     {
@@ -15204,11 +15237,11 @@
       "name": "Enterprise",
       "region_country": "IR",
       "region": "Iran",
-      "datacenter": null,
+      "datacenter": "Aviato (Kerman)",
       "resource_class": null,
       "cpu_cores": "16",
       "cpu_unit": "vCPU",
-      "cpu_shared": null,
+      "cpu_shared": true,
       "ram_gb": "32",
       "storage_gb": "250",
       "storage_type": null,
@@ -15232,7 +15265,7 @@
       "source_price_date": "2026-12-12",
       "confidence": "high",
       "tax_included": false,
-      "notes": "inbound 1024GiB/month included, outbound free; beyond the quota 900 Toman/GiB; billed hourly; prices before tax (rate not stated).",
+      "notes": "inbound 1024GiB/month included, outbound free; beyond the quota 900 Toman/GiB; billed hourly; VAT 10% not charged to individual accounts unless asked (Aviato, 2026-12-14).",
       "attributes": {
         "aviato_plan_id": 4,
         "slug": "enterprise",
@@ -15242,7 +15275,18 @@
         "overage_toman_per_gb": "900",
         "traffic_unit": "GiB",
         "traffic_quota_timezone": "Asia/Tehran",
-        "stopped_monthly_toman": "1000000"
+        "stopped_monthly_toman": "1000000",
+        "disk_class": "ssd_or_nvme",
+        "disk_raid": true,
+        "vat_percent_on_request": 10,
+        "terms_stated_on": "2026-12-14",
+        "terms_stated_topics": [
+          "ip",
+          "cpu",
+          "disk",
+          "datacenter",
+          "tax"
+        ]
       }
     }
   ],

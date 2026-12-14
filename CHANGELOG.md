@@ -11,8 +11,11 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
   16 / 32 / 250), read from the public plans API Aviato gave us (aviato.ir/api/v1/plans, no key, in Rial). Each
   plan includes a monthly quota of incoming traffic in GiB; outgoing traffic has no volume charge; beyond the quota
   Aviato's published 900 Toman a GiB is priced. One IP address comes with each plan. Its RouterOS plan, a router
-  image absent from aviato.ir/pricing, is left out. Datacenter, CPU type, disk type and the tax rate aren't stated,
-  so they stay unset and no tax line is added.
+  image absent from aviato.ir/pricing, is left out.
+- **Aviato's datacenter, CPU, disk and tax terms**, as Aviato stated them in writing on 2026-12-14 (its API has
+  none): its own datacenter in Kerman, shared vCPUs, SAS SSD or NVMe disks in RAID, and VAT of 10% that isn't
+  charged to individual accounts unless the customer asks. The price page shows them, with a line saying VAT applies
+  only on request (no VAT is added to the price) and one naming the terms that are Aviato's written statement.
 - **HostIran's traffic, IPv4 and CPU terms**, as HostIran stated them in writing on 2026-11-29 (its price API
   has none): download traffic is free and billed at 1,000 Toman a GB only under its abuse policy, upload is
   free, the first IPv4 is free, and CPUs are dedicated. Its plans are now priced exactly, and the price page says

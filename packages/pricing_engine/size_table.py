@@ -95,9 +95,16 @@ def _conditions(priced: PriceBreakdown, row: CatalogItem | None, pol: dict[str, 
     if attrs.get("submitted_on"):
         # prices and terms the provider submitted itself (apps/submit), not read from its own pages
         out.append({"id": "submitted_by_provider", "date": attrs["submitted_on"]})
+    if attrs.get("vat_percent_on_request") is not None:
+        # VAT the provider charges only if the customer asks (Aviato): not added to the figure, but said beside it
+        out.append({"id": "vat_on_request", "percent": _serialize(Decimal(str(attrs["vat_percent_on_request"])))})
     if attrs.get("terms_stated_on"):
-        # terms the provider stated in writing, not in the source its prices are read from: the page says so
-        out.append({"id": "terms_by_provider", "date": attrs["terms_stated_on"]})
+        # terms the provider stated in writing, not in the source its prices are read from: the page says so, and
+        # which terms they are when the row lists them (HostIran's rows don't: the page's default wording is theirs)
+        cond: dict[str, Any] = {"id": "terms_by_provider", "date": attrs["terms_stated_on"]}
+        if attrs.get("terms_stated_topics"):
+            cond["topics"] = list(attrs["terms_stated_topics"])
+        out.append(cond)
     if row is not None and row.billing_period == "30_days":
         out.append({"id": "thirty_day_plan"})
     if pol.get("setup_fee_days"):

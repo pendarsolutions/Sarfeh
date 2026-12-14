@@ -88,6 +88,18 @@ def test_vat_is_beside_the_price_never_inside_it(snapshot):
     assert all(o["vat_toman"] is None for pid, o in by.items() if pid not in ("serverir", "trusthost"))
 
 
+def test_vat_charged_only_on_request_is_said_not_added(snapshot):
+    # Aviato: VAT is 10%, but not charged to individual accounts unless asked (its statement of 2026-12-14). The
+    # price is what is paid, so no VAT amount; the offer says when VAT applies, and which terms are Aviato's word.
+    offers, _ = offers_for(snapshot, 2, 4, 25)
+    aviato = next(o for o in offers if o["provider_id"] == "aviato")
+    assert (aviato["monthly_toman"], aviato["vat_toman"]) == ("960000", None)
+    assert (aviato["cpu_shared"], aviato["disk_type"], aviato["datacenter"]) == (True, "ssd_or_nvme", "Aviato (Kerman)")
+    assert {"id": "vat_on_request", "percent": "10"} in aviato["conditions"]
+    assert {"id": "terms_by_provider", "date": "2026-12-14",
+            "topics": ["ip", "cpu", "disk", "datacenter", "tax"]} in aviato["conditions"]
+
+
 def test_what_a_figure_assumes_or_leaves_out_is_said_with_it(snapshot):
     offers, _ = offers_for(snapshot, 2, 4, 50)
     by = {o["provider_id"]: o["conditions"] for o in offers}

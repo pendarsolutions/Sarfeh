@@ -40,9 +40,18 @@ def test_the_router_image_is_not_a_server():
     assert "RouterOS" not in {i.sku for i in AviatoAdapter().normalize_catalog(raw(api()))}
 
 
-def test_what_the_api_does_not_state_stays_unset():
+def test_the_terms_aviato_stated_in_writing_are_on_every_row():
+    # not in the API: Aviato stated them to Pendar on 2026-12-14, for all its plans
     items = AviatoAdapter().normalize_catalog(raw(api()))
-    assert {(i.datacenter, i.cpu_shared, i.storage_type) for i in items} == {(None, None, None)}
+    assert {(i.datacenter, i.cpu_shared) for i in items} == {("Aviato (Kerman)", True)}
+    # the disk differs between host servers (SAS SSD or NVMe), so the row's storage type, part of its identity,
+    # stays unset and the class is said apart
+    assert {(i.storage_type, i.attributes["disk_class"], i.attributes["disk_raid"]) for i in items} == {
+        (None, "ssd_or_nvme", True)}
+    # VAT is 10% but isn't charged to individual accounts unless asked: never added to the price, said beside it
+    assert {(i.tax_included, i.attributes["vat_percent_on_request"]) for i in items} == {(False, 10)}
+    assert {i.attributes["terms_stated_on"] for i in items} == {"2026-12-14"}
+    assert items[0].attributes["terms_stated_topics"] == ["ip", "cpu", "disk", "datacenter", "tax"]
 
 
 def test_traffic_is_an_inbound_quota_with_a_published_overage_rate():

@@ -11,8 +11,17 @@ Traffic: each plan includes a monthly quota of traffic entering the server (the 
 quota, the API's per-GiB rate applies, and the engine prices it at that rate. The quota resets on the first of each
 Gregorian month, Tehran time.
 
-The API's ip_count is the addresses that come with a plan (ipv4_included). Datacenter, CPU type and disk type are not
-stated and stay unset. The RouterOS plan is in the API but not on the pricing page: a router image, not a server, so
+The API's ip_count is the IPv4 addresses that come with a plan (ipv4_included). What the API doesn't carry, Aviato
+stated in writing to Pendar on 2026-12-14 (TERMS), for all its plans, and every row carries it with
+`terms_stated_on`, so the page can say where it comes from:
+* the servers are in Aviato's own datacenter in Kerman, powered by solar panels, a generator and three-phase city
+  power, with bandwidth through Pishgaman and a direct link to the national infrastructure company;
+* CPUs are shared: each server has its plan's vCPUs on the host's physical CPU;
+* disks are SAS SSD or NVMe, depending on the host server, all in RAID;
+* VAT is 10%, but for now it isn't charged to individual accounts: the price shown is the price paid, unless the
+  customer asks for VAT to be added. So no tax line is added; the page says when VAT applies.
+
+The RouterOS plan is in the API but not on the pricing page: a router image, not a server, so
 it is left out. A reply in another currency, with another traffic direction or unit, or a plan without its numbers,
 fails the read rather than being priced on terms that no longer hold.
 """
@@ -29,6 +38,17 @@ from .base import HttpAdapterMixin, ParseError, RawCatalog, base_item
 
 RIAL_PER_TOMAN = Decimal(10)
 GIB = 1024**3
+#: Aviato's terms that its plans API doesn't carry: stated by Aviato in writing on this date
+TERMS_STATED_ON = "2026-12-14"
+DATACENTER = "Aviato (Kerman)"
+CPU_SHARED = True  # "each server has its plan's vCPUs, run on the host's shared physical CPU"
+TERMS = {
+    "disk_class": "ssd_or_nvme",  # SAS SSD or NVMe, depending on the host server
+    "disk_raid": True,
+    "vat_percent_on_request": 10,  # not charged to individual accounts for now, unless the customer asks
+    "terms_stated_on": TERMS_STATED_ON,
+    "terms_stated_topics": ["ip", "cpu", "disk", "datacenter", "tax"],
+}
 #: plans in the API that are not servers (absent from aviato.ir/pricing)
 NOT_SERVERS = {"routeros"}
 
@@ -93,6 +113,7 @@ class AviatoAdapter(HttpAdapterMixin):
                 "hourly_price_toman": str(_toman(p.get("hourly_price"), f"{name} hourly price")),
                 "ipv4_included": ips,
                 **traffic["attrs"],
+                **TERMS,
             }
             if p.get("stopped_monthly_price") is not None:
                 attrs["stopped_monthly_toman"] = str(_toman(p["stopped_monthly_price"], f"{name} stopped price"))
@@ -100,12 +121,14 @@ class AviatoAdapter(HttpAdapterMixin):
             items.append(base_item(
                 self.provider_id, raw, service_type="compute_vm", pricing_model="fixed_sku",
                 product_family="general_purpose", sku=name, name=name,
-                cpu_cores=_dec(p.get("cpu_cores"), f"{name} vCPU"), cpu_unit="vCPU",
+                cpu_cores=_dec(p.get("cpu_cores"), f"{name} vCPU"), cpu_unit="vCPU", cpu_shared=CPU_SHARED,
+                datacenter=DATACENTER,
                 ram_gb=_dec(p.get("ram_gb"), f"{name} RAM"), storage_gb=_dec(p.get("disk_gb"), f"{name} disk"),
                 included_traffic_gb=quota, billing_period="month", price_toman=monthly, unit="plan_month",
                 tax_included=False, source_price_date=price_date,
                 notes=(f"inbound {quota}GiB/month included, outbound free; beyond the quota "
-                       f"{attrs['overage_toman_per_gb']} Toman/GiB; billed hourly; prices before tax (rate not stated)."),
+                       f"{attrs['overage_toman_per_gb']} Toman/GiB; billed hourly; VAT 10% not charged to individual accounts "
+                       f"unless asked (Aviato, {TERMS_STATED_ON})."),
                 attributes=attrs,
             ))
         return items

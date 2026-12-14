@@ -42,6 +42,6 @@ def test_the_stated_address_is_included_at_no_cost(snapshot):
     assert (ip.status, ip.subtotal_toman) == (LineStatus.INCLUDED, 0)
 
 
-def test_no_tax_line_since_aviato_states_no_rate(snapshot):
+def test_no_tax_line_since_vat_is_charged_only_if_the_customer_asks(snapshot):
     p = price_resource(starter(download="0", upload="0"), snapshot, BillingContext(include_tax=True))
     assert p.tax_lines == []

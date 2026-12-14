@@ -147,6 +147,7 @@ const S = {
   // a disk type, after the size: "60 GB Hybrid (HDD + SSD)"; the others are their Latin label (SSD, NVMe, HDD).
   // No-break spaces inside the brackets: Latin split over two lines of Persian text comes out with its brackets jumbled.
   prDiskHybrid: ["هیبرید (HDD\u00a0+\u00a0SSD)", "Hybrid (HDD\u00a0+\u00a0SSD)"],
+  prDiskSsdOrNvme: ["SSD\u00a0یا\u00a0NVMe (RAID)", "SSD\u00a0or\u00a0NVMe (RAID)"],
   prCpuShared: ["پردازنده اشتراکی", "Shared CPU"],
   prCpuDedicated: ["پردازنده اختصاصی", "Dedicated CPU"],
   prCpuUnknown: ["اشتراکی یا اختصاصی بودن پردازنده: اعلام نشده", "Shared or dedicated CPU: not stated"],
@@ -165,6 +166,22 @@ const S = {
     "شرایط ترافیک، IP و پردازنده را خود ارائه‌دهنده کتبی اعلام کرده ({date})",
     "Traffic, IP and CPU terms as the provider stated them in writing ({date})",
   ],
+  prCondTermsTopics: [
+    "شرایط {topics} را خود ارائه‌دهنده کتبی اعلام کرده ({date})",
+    "{topics} terms as the provider stated them in writing ({date})",
+  ],
+  prCondVatOnRequest: [
+    "مالیات بر ارزش افزوده ({percent}٪) فعلاً از حساب‌های حقیقی گرفته نمی‌شود، مگر خودتان بخواهید",
+    "VAT ({percent}%) isn't charged to individual accounts for now, unless you ask for it",
+  ],
+  prTopicTraffic: ["ترافیک", "traffic"],
+  prTopicIp: ["IP", "IP"],
+  prTopicCpu: ["پردازنده", "CPU"],
+  prTopicDisk: ["دیسک", "disk"],
+  prTopicDatacenter: ["مرکز داده", "datacenter"],
+  prTopicTax: ["مالیات", "tax"],
+  prListComma: ["، ", ", "],
+  prListAnd: [" و ", " and "],
   prCondIpv4Priced: ["شامل {amount} تومان برای یک IPv4", "Includes {amount} Toman for one IPv4"],
   prCondThirtyDay: ["قیمت برای ۳۰ روز است، نه ماه تقویمی", "The price is for 30 days, not a calendar month"],
   prCondSetupFee: [
