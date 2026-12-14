@@ -256,8 +256,9 @@ if wants upload; then
   for u in "${UPLOADS[@]}"; do
     name=${u%%|*}; url=${u#*|}
     rc=0
-    r=$(curl -s -o /dev/null -A "$AGENT" --max-time "$T" -w '%{http_code} %{size_upload} %{time_total} %{speed_upload}' \
-          --data-binary @"$WORK/upload" "$url") || rc=$?
+    # no "Expect: 100-continue": curl would wait for a go-ahead before sending, and time that wait as upload
+    r=$(curl -s -o /dev/null -A "$AGENT" -H 'Expect:' --max-time "$T" \
+          -w '%{http_code} %{size_upload} %{time_total} %{speed_upload}' --data-binary @"$WORK/upload" "$url") || rc=$?
     printf '%s|%s|%s %s\n' "$name" "$url" "${r:-000 0 0 0}" "$rc" >> "$WORK/uploads"
   done
   rm -f "$WORK/upload"
@@ -380,7 +381,8 @@ if read("ping.list") or read("downloads") or read("sites") or read("uploads"):
     for row in (read("uploads") or "").splitlines():
         name, url, res = row.split("|", 2)
         code, size, secs, speed, rc = (res.split() + ["0"] * 5)[:5]
-        ok = code == "200" and rc in ("0", "28") and int(float(size)) > 1_000_000
+        # cut short at the time limit (28), an upload has no answer yet: what was sent by then still gives the speed
+        ok = (code == "200" and rc == "0" or rc == "28") and int(float(size)) > 1_000_000
         up.append({"name": name, "url": url, "ok": ok, "megabits_per_s": round(float(speed) * 8 / 1e6, 1) if ok else None,
                    "bytes": int(float(size)), "seconds": round(float(secs), 1), "cut_short": rc == "28",
                    "error": None if ok else f"HTTP {code}, curl exit {rc}"})
