@@ -58,6 +58,12 @@ const DUST = Array.from({ length: 26 }, (_, i) => ({
 
 interface Offer {
   provider_id: string;
+  kind: string;
+  plan: string | null;
+  plan_name: string | null;
+  cpu: string;
+  ram_gb: string;
+  disk_gb: string;
   monthly_toman: string;
   times_cheapest: string;
   cpu_shared: boolean | null;
@@ -103,8 +109,9 @@ function useJson<T>(url: string): T | null {
   return data;
 }
 
-/** The size the story follows: the price page's default, and the one opened most. */
-const SIZE = { cpu: 2, ram: 4, disk: 50 };
+/** The size the story follows, the price page's default: one every provider sells a plan of, so each bar is the
+ * same vCPUs and memory and none is a bigger plan standing in for a size the provider doesn't sell. */
+const SIZE = { cpu: 2, ram: 4, disk: 25 };
 
 /** Sets --p (0 to 1) on every .st-scene inside `root`: how far the reader has scrolled through it while it is pinned. */
 function useSceneProgress(root: RefObject<HTMLElement | null>) {
@@ -177,6 +184,10 @@ export function Story() {
     return !v || newest - Date.parse(v) > 36 * 3_600_000;
   };
   const toman = (o: Offer) => formatWhole(String(Math.round(Number(o.monthly_toman))), lang);
+  // what each bar's price buys: the plan's name and its own size, which can be more disk than asked
+  const planName = (o: Offer) => (o.kind === "plan" ? (o.plan_name ?? o.plan) : null);
+  const planSize = (o: Offer) => fill(t("stPlanSize"), { cpu: n(o.cpu), ram: n(o.ram_gb), disk: n(o.disk_gb) });
+  const bigger = (o: Offer) => Number(o.cpu) > SIZE.cpu || Number(o.ram_gb) > SIZE.ram;
   const day = (iso: string, withTime = false) =>
     new Intl.DateTimeFormat(fa ? "fa-IR-u-ca-persian" : "en-GB", {
       day: "numeric",
@@ -383,6 +394,17 @@ export function Story() {
                       <span className="st-fill" />
                     </span>
                     <span className="st-row-price">{toman(o)}</span>
+                    {/* name and size each in its own <bdi>, so a Latin plan name never reorders the Persian size */}
+                    <span className="st-row-plan">
+                      {bigger(o) && <span className="st-row-bigger">{t("stBigger")}</span>}
+                      {planName(o) && (
+                        <>
+                          <bdi className="st-row-plan-name">{planName(o)}</bdi>
+                          <span aria-hidden>·</span>
+                        </>
+                      )}
+                      <bdi className="st-row-plan-size">{planSize(o)}</bdi>
+                    </span>
                   </div>
                 ))}
               </div>

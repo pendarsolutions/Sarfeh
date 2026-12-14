@@ -192,7 +192,7 @@ function settle(table: Table, want: Want): Size {
   const rams = uniq(table.sizes.filter((s) => s.cpu === cpu).map((s) => s.ram_gb));
   const ram = want.ram !== null && rams.includes(want.ram) ? want.ram : rams[Math.floor(rams.length / 2)];
   const disks = uniq(table.sizes.filter((s) => s.cpu === cpu && s.ram_gb === ram).map((s) => s.disk_gb));
-  const disk = want.disk !== null && disks.includes(want.disk) ? want.disk : disks.includes(50) ? 50 : disks[0];
+  const disk = want.disk !== null && disks.includes(want.disk) ? want.disk : disks.includes(25) ? 25 : disks[0];
   return table.sizes.find((s) => s.cpu === cpu && s.ram_gb === ram && s.disk_gb === disk)!;
 }
 

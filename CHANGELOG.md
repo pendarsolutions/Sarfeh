@@ -44,6 +44,16 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
   price page shows HostIran's cheapest plan for a size from any of them. Its offers carry the cluster, and the
   hardware generation only where HostIran's API states it.
 
+### Fixed
+
+- **The landing page's price chart showed bigger plans as if they were the size asked.** It followed 2 vCPU, 4 GB
+  and 50 GB of disk, a size four providers sell no plan of, so their bars were their next plan up (Aviato's and
+  Liara's 4 vCPU / 8 GB, for example) under the label "2 vCPU, 4 GB", with only a name and a price; its "dearest:
+  6.6 times the cheapest" compared a 4 vCPU plan with a 2 vCPU one. Aviato pointed this out. The chart now follows
+  2 vCPU, 4 GB and at least 25 GB of disk, which all ten providers sell, says under each bar which plan the price
+  buys and its own vCPUs, memory and disk, and tags a plan with more vCPUs or memory than asked. The price page
+  opens on the same size.
+
 ## [0.6.1] — 2026-11-25
 
 ### Added

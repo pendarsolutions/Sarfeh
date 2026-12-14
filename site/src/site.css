@@ -2430,7 +2430,7 @@ ul.plain {
 
 /* 3: laid side by side, then sorted; the cheapest takes the glaze */
 .st-sort {
-  --row: 36px;
+  --row: 52px;
   --k: clamp(0, calc((var(--p, 1) - 0.32) / 0.34), 1);
   --g: clamp(0, calc((var(--p, 1) - 0.02) / 0.24), 1);
   position: relative;
@@ -2443,9 +2443,47 @@ ul.plain {
   block-size: calc(var(--row) - 6px);
   display: grid;
   grid-template-columns: 124px minmax(0, 1fr) 104px;
+  grid-template-rows: 22px auto;
   align-items: center;
-  gap: var(--spacing-3);
+  column-gap: var(--spacing-3);
+  row-gap: 3px;
   transform: translateY(calc(var(--row) * (var(--from) + (var(--to) - var(--from)) * var(--k))));
+}
+/* what the price buys, under the bar: the plan and its own size */
+.st-row-plan {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-row-plan > * {
+  flex: none;
+}
+.st-row-plan-name {
+  color: var(--color-neutral-200);
+  font-weight: var(--font-weight-bold);
+}
+/* the size gives way first on a narrow screen; the tag and the plan's name stay whole */
+.st-row-plan > .st-row-plan-size {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the story's card is dark in either theme */
+.st-row-bigger {
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  color: var(--color-amber-300);
+  font-size: 11px;
+  line-height: 1.25;
 }
 .st-row-name {
   display: flex;
@@ -2671,7 +2709,10 @@ ul.plain {
     padding: var(--spacing-4);
   }
   .st-sort {
-    --row: 30px;
+    --row: 46px;
+  }
+  .st-row-plan {
+    font-size: 11px;
   }
   .st-row {
     grid-template-columns: 104px minmax(0, 1fr) 70px;

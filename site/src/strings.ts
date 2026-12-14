@@ -42,7 +42,12 @@ const S = {
     "برای هر اندازه سرور، همه‌ی قیمت‌ها در یک نگاه. فاصله‌ی ارزان‌ترین تا گران‌ترین گاهی چند برابر است.",
     "For every server size, all its prices at a glance. The cheapest and the dearest are sometimes several times apart.",
   ],
-  stSortCard: ["{cpu} هسته، {ram} گیگ رم، {disk} گیگ دیسک؛ تومان در ماه", "{cpu} vCPU, {ram} GB memory, {disk} GB disk; Toman a month"],
+  stSortCard: [
+    "{cpu} هسته و {ram} گیگ رم، با دست‌کم {disk} گیگ دیسک؛ تومان در ماه",
+    "{cpu} vCPU and {ram} GB memory, with at least {disk} GB disk; Toman a month",
+  ],
+  stPlanSize: ["{cpu} هسته، {ram} گیگ رم، {disk} گیگ دیسک", "{cpu} vCPU, {ram} GB memory, {disk} GB disk"],
+  stBigger: ["پلن بزرگ‌تر", "a bigger plan"],
   stTimes: ["گران‌ترین، {x} برابر ارزان‌ترین", "The dearest: {x} times the cheapest"],
   stS4T: ["با شرایط هر کدام", "With each one's terms"],
   stS4B: [
