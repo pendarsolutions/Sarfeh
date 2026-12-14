@@ -400,7 +400,11 @@ export function Story() {
                       {planName(o) && (
                         <>
                           <bdi className="st-row-plan-name">{planName(o)}</bdi>
-                          <span aria-hidden>·</span>
+                          {/* not a middle dot in Persian: before Persian digits it reads as a zero (۰), as on the
+                              performance page; a Persian semicolon, against the name */}
+                          <span className={fa ? "st-row-sep st-row-sep-fa" : "st-row-sep"} aria-hidden>
+                            {fa ? "؛" : "·"}
+                          </span>
                         </>
                       )}
                       <bdi className="st-row-plan-size">{planSize(o)}</bdi>

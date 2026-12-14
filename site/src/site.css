@@ -2470,6 +2470,10 @@ ul.plain {
   color: var(--color-neutral-200);
   font-weight: var(--font-weight-bold);
 }
+/* the Persian semicolon sits against the name, like punctuation, not halfway between */
+.st-row-sep-fa {
+  margin-inline-start: -5px;
+}
 /* the size gives way first on a narrow screen; the tag and the plan's name stay whole */
 .st-row-plan > .st-row-plan-size {
   flex: 0 1 auto;
