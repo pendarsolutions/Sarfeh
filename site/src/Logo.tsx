@@ -3,17 +3,21 @@ import { providerLogo } from "./links";
 
 /**
  * Providers with a logo in public/logos/: a 96 px square tile on white, made from each provider's own icon (its site's
- * favicon or app icon, or its official Telegram channel's picture where the site is behind a challenge page).
+ * favicon or app icon, or its official Telegram channel's picture where the site is behind a challenge page; Ferdowsi
+ * Cloud's is the mark from its dashboard's logo, and Asiatech's is cloud.ir's icon without its wordmark).
  * A provider not listed here simply shows its name.
  */
 const HAVE = new Set([
   "abrha",
   "arvancloud",
+  "asiatech",
   "aviato",
   "chabokan",
+  "ferdowsi",
   "hostiran",
   "iranserver",
   "liara",
+  "mahancloud",
   "mobinhost",
   "parspack",
   "serverir",
