@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **A Mahan Cloud test server** on the performance page: 2 vCPU, 4 GB, 40 GB (the size of SSD40-4-2-200), paid
+  with credit Mahan Cloud gave, which the page says. `setup_bench_server.sh` now adds the results user to a
+  server whose SSH lets in only listed users (Mahan's image allows only root), keeping the others allowed.
 - Logos for Mahan Cloud, Asiatech and Ferdowsi Cloud beside their names, made like the others from each one's own
   icon (Asiatech's is cloud.ir's, without its wordmark).
 - **Ferdowsi Cloud** (ابر فردوسی): its four ready cloud server plans in Mashhad (2 cores / 4 GB / 25 GB to

@@ -58,6 +58,8 @@ That installs the script in `/opt/sarfeh-bench` with fio and sysbench, schedules
 its key may only send that folder. A server that answers SSH only from inside Iran (HostIran's cloud server did, in
 December 2026) is set up with `VIA=<a server in Iran that answers from anywhere>` before the command: the site server
 then reaches it through that one, whose key for it may open a connection to the test servers and do nothing else.
+A server whose SSH lets in only listed users (Mahan Cloud's image allows only `root`) gets the results user added in
+`/etc/ssh/sshd_config.d/60-sarfeh-results.conf`; the users already allowed stay allowed.
 Add the server to `deploy/sarfeh-site/performance-servers.json`, and the
 performance page picks it up within the hour (`sarfeh-performance.timer`, [deploy/sarfeh-site/README.md](../deploy/sarfeh-site/README.md#performance)).
 

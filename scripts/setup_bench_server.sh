@@ -66,6 +66,19 @@ install -d -m 700 -o sarfeh-results -g sarfeh-results /var/lib/sarfeh-results/.s
 printf 'restrict,command="tar -C /var/lib/sarfeh-bench/results -czf - ." %s\n' "$PUB" > /var/lib/sarfeh-results/.ssh/authorized_keys
 chown sarfeh-results:sarfeh-results /var/lib/sarfeh-results/.ssh/authorized_keys
 chmod 600 /var/lib/sarfeh-results/.ssh/authorized_keys
+# a server whose sshd lets only listed users in (Mahan Cloud's image: AllowUsers root) gets sarfeh-results added in a
+# file of its own; AllowUsers lines add up, so the users already allowed stay allowed
+allowed=$(sshd -T 2>/dev/null | awk 'tolower($1) == "allowusers" {for (i = 2; i <= NF; i++) print $i}')
+if [ -n "$allowed" ] && ! printf '%s\n' "$allowed" | grep -qx sarfeh-results; then
+  conf=/etc/ssh/sshd_config.d/60-sarfeh-results.conf
+  echo "AllowUsers sarfeh-results" > "$conf"
+  if sshd -t && sshd -T | awk 'tolower($1) == "allowusers" {for (i = 2; i <= NF; i++) print $i}' | grep -qx sarfeh-results; then
+    systemctl reload ssh 2>/dev/null || systemctl reload sshd
+    echo "sshd: sarfeh-results added beside $(printf '%s ' $allowed)($conf)"
+  else
+    rm -f "$conf"; echo "sshd: AllowUsers lets only $(printf '%s ' $allowed)in; add sarfeh-results by hand" >&2
+  fi
+fi
 echo "cron: $(grep -c sarfeh-bench.sh /etc/cron.d/sarfeh-bench) lines; results so far: $(ls /var/lib/sarfeh-bench/results | wc -l)"
 REMOTE
 
