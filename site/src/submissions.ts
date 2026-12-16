@@ -107,7 +107,23 @@ export interface Detail extends Summary {
 }
 export interface AdminStatus {
   email_configured: boolean;
+  owner_alerts_configured: boolean;
   providers: { id: string; name_fa: string; name_en: string; read_automatically: boolean }[];
+  /** each provider read from its own page (scripts/read_health.py): its failing or held run, if any */
+  reads: ProviderRead[];
+}
+
+export interface ProviderRead {
+  id: string;
+  /** when the prices on the page were read (a live read, a saved copy or a price file) */
+  read_on: string | null;
+  from_file: string | null;
+  /** the last live read that was understood; null for a provider never read live */
+  last_ok: string | null;
+  run: "failed" | "held" | null;
+  count: number | null;
+  since: string | null;
+  last_error: string | null;
 }
 
 export const TEMPLATE_URL = `${API}template.xlsx`;

@@ -38,6 +38,7 @@ from .store import Store
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 import price_feed  # noqa: E402
+import read_health  # noqa: E402
 import refresh_prices as rp  # noqa: E402
 
 log = logging.getLogger("finops_submit")
@@ -189,11 +190,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/admin/status", dependencies=[Depends(admin)])
     def status() -> Any:
-        snap = rp.snapshot_from(rp._load_state(settings.state_path), datetime.now(UTC))
+        state = rp._load_state(settings.state_path)
+        snap = rp.snapshot_from(state, datetime.now(UTC))
+        health = read_health.summary(read_health.load(read_health.path_for(settings.state_path)))
         return {"email_configured": notify.email_configured(settings.state_dir),
+                "owner_alerts_configured": (settings.state_dir / "admin-notify.json").exists(),
                 "providers": [{"id": pid, "name_fa": p.name_fa or p.name_en, "name_en": p.name_en,
                                "read_automatically": pid in rp.ADAPTERS}
-                              for pid, p in sorted(snap.providers.items()) if pid in snap.policy["providers"]]}
+                              for pid, p in sorted(snap.providers.items()) if pid in snap.policy["providers"]],
+                # each provider read from its own page: when its prices on the page were read, and its failing run
+                "reads": [{"id": pid, "read_on": (state["providers"].get(pid) or {}).get("read_on"),
+                           "from_file": (state["providers"].get(pid) or {}).get("from_file"),
+                           **{k: health.get(pid, {}).get(k) for k in ("last_ok", "run", "count", "since",
+                                                                      "last_error")}}
+                          for pid in rp.ADAPTERS]}
 
     @app.get("/admin/submissions", dependencies=[Depends(admin)])
     def list_submissions() -> Any:

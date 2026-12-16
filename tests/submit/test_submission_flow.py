@@ -185,3 +185,18 @@ def test_too_many_submissions_from_one_address_are_slowed_down(env):
     client, *_ = env
     codes = [submit(client).status_code for _ in range(7)]
     assert codes[:6] == [201] * 6 and codes[6] == 429
+
+
+def test_the_owner_sees_each_providers_reads(env):
+    client, state, www, sent = env
+    health = {"schema": 1, "providers": {"serverir": {
+        "last_ok": "2026-12-05T11:48:49+00:00", "run": "failed", "count": 21, "since": "2026-12-06T00:47:00+00:00",
+        "last_error": "ParseError: product cards found but none had a price", "alerted_at": 17}}}
+    (state / "read-health.json").write_text(json.dumps(health), encoding="utf-8")
+    assert client.get("/admin/status").status_code == 403
+    s = client.get("/admin/status", headers=ADMIN).json()
+    reads = {r["id"]: r for r in s["reads"]}
+    assert (reads["serverir"]["run"], reads["serverir"]["count"]) == ("failed", 21)
+    assert reads["serverir"]["last_error"].startswith("ParseError")
+    assert reads["liara"]["run"] is None and "arvancloud" in reads
+    assert s["owner_alerts_configured"] is False

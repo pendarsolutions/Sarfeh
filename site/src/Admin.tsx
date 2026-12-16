@@ -18,6 +18,7 @@ import {
   postJson,
   type AdminStatus,
   type ApproveResult,
+  type ProviderRead,
   type Detail,
   type RejectResult,
   type Status,
@@ -386,6 +387,79 @@ function DetailView({ id, providers, onDecided, onBack }: { id: string; provider
   );
 }
 
+/** The page marks prices read longer ago than this as old (refresh_prices.OLD_AFTER_DAYS). */
+const OLD_AFTER_DAYS = 14;
+
+/** Each provider read from its own page: when the prices shown were read, and whether its reads are failing. Server.ir
+ *  failed for ten days in December 2026 before anyone saw it; this is where the owner sees it first. */
+function ReadsView({ status }: { status: AdminStatus }) {
+  const { t, lang } = useT();
+  const name = (id: string) => {
+    const p = status.providers.find((x) => x.id === id);
+    return (p && (lang === "fa" ? p.name_fa : p.name_en)) || id;
+  };
+  const old = (r: ProviderRead) => !!r.read_on && Date.now() - new Date(r.read_on).getTime() > OLD_AFTER_DAYS * 86400e3;
+  const state = (r: ProviderRead) => {
+    const n = localizeDigits(String(r.count ?? 0), lang);
+    if (r.run === "held") return { cls: "sb-notice-warn", text: fill(t("adReadsHeld"), { n }) };
+    if (r.run === "failed" && !r.last_ok) return { cls: "", text: t("adReadsManual") };
+    if (r.run === "failed")
+      return { cls: "sb-notice-bad", text: fill(t("adReadsFailing"), { n, since: momentInIran(r.since ?? "", lang) }) };
+    return { cls: "", text: t("adReadsOk") };
+  };
+  // the failing ones first, then the held, then the rest by name
+  const rank = (r: ProviderRead) => (r.run === "failed" && r.last_ok ? 0 : r.run === "held" ? 1 : 2);
+  const rows = [...status.reads].sort((a, b) => rank(a) - rank(b) || name(a.id).localeCompare(name(b.id)));
+  return (
+    <section className="ad-reads" aria-label={t("adReadsTitle")}>
+      <h2>{t("adReadsTitle")}</h2>
+      {!status.owner_alerts_configured && (
+        <p className="sb-notice sb-notice-warn" role="note">
+          {t("adReadsAlertsOff")}
+        </p>
+      )}
+      <div className="sb-table-wrap" tabIndex={0} role="region" aria-label={t("adReadsTitle")}>
+        <table className="sb-table">
+          <thead>
+            <tr>
+              <th scope="col">{t("adReadsProvider")}</th>
+              <th scope="col">{t("adReadsOnPage")}</th>
+              <th scope="col">{t("adReadsState")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const s = state(r);
+              return (
+                <tr key={r.id}>
+                  <th scope="row">
+                    <bdi>{name(r.id)}</bdi>
+                  </th>
+                  <td>
+                    {r.read_on ? momentInIran(r.read_on, lang) : "—"}
+                    {old(r) && <> <span className="badge badge-warn">{t("adReadsOld")}</span></>}
+                  </td>
+                  <td className={s.cls ? `sb-notice ${s.cls}` : undefined}>
+                    {s.text}
+                    {r.run && r.last_ok && r.last_error && (
+                      <>
+                        <br />
+                        <bdi dir="ltr" className="note">
+                          {r.last_error}
+                        </bdi>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function Admin() {
   const { t, lang } = useT();
   const [status, setStatus] = useState<AdminStatus | null>(null);
@@ -443,6 +517,8 @@ export function Admin() {
           {t("adEmailOff")}
         </p>
       )}
+
+      {!open && status?.reads && <ReadsView status={status} />}
 
       {open ? (
         <DetailView id={open} providers={status?.providers ?? []} onDecided={refresh} onBack={() => show(null)} />

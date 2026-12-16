@@ -22,6 +22,10 @@ every change, so it can be checked before it is published.
 What a read changes is also kept as an event (scripts/price_feed.py): published as changes.json beside the table,
 and posted to Telegram and Bale when notify.json beside the state file names a bot and a channel.
 
+Each live read is also counted in read-health.json beside the state (scripts/read_health.py): a provider that reads
+fine and then fails several runs in a row, a read held for review, or one that removes most of a provider's rows is
+logged as `{"alert": "price_read", ...}` and sent to the owner when admin-notify.json is set up.
+
 When publish.json beside the state file names a signing key and Sarfeh's price service, each run (an --offline one
 too) also signs the whole catalog and sends it there, which is where installations update their prices from
 (apps/relay/finops_relay/prices.py):
@@ -55,6 +59,7 @@ sys.path.insert(0, str(ROOT / "packages"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import price_feed  # noqa: E402
+import read_health  # noqa: E402
 import static_pages  # noqa: E402
 
 from pricing_engine import load_seed_snapshot  # noqa: E402
@@ -152,7 +157,8 @@ def refresh(state: dict[str, Any], *, only: set[str], approve: set[str], timeout
             raw, error = _fetch(adapter, timeout_s)
         plan = plan_sync(adapter, raw, previous, parse_error=error)
         entry = {"provider_id": pid, "status": plan.status, "error": plan.error, "warnings": plan.warnings,
-                 "changes": plan.summary()["changes"], "applied": False}
+                 "changes": plan.summary()["changes"], "applied": False,
+                 "rows_before": sum(1 for p in previous if (p.service_type, p.product_family) in adapter.scope)}
         if plan.applicable or (plan.status == "quarantined" and pid in approve):
             fresh = adapter.normalize_catalog(raw)
             ids = {natural_key(p): p.id for p in previous}
@@ -352,6 +358,22 @@ def publish_catalog(state: dict[str, Any], at: datetime, config: dict[str, Any],
     return lines
 
 
+def check_reads(reports: list[dict[str, Any]], state_path: Path, state: dict[str, Any], post: Any = None) -> int:
+    """Count this run's live reads in read-health.json and raise the alerts they call for. Returns how many were sent
+    to the owner. Never a reason for the refresh to fail."""
+    try:
+        path = read_health.path_for(state_path)
+        health = read_health.load(path)
+        now = datetime.now(UTC)
+        names = {pid: n["name_fa"] for pid, n in provider_names(snapshot_from(state, now)).items()}
+        alerts = read_health.update(health, reports, now, names)
+        read_health.save(path, health)
+        return read_health.send(alerts, state_path.parent, post)
+    except Exception as exc:  # noqa: BLE001
+        print(f"read health not updated: {exc!r}", file=sys.stderr)
+        return 0
+
+
 def _print_report(reports: list[dict[str, Any]]) -> None:
     for r in reports:
         mark = "applied" if r["applied"] else "kept last good rows"
@@ -407,6 +429,8 @@ def _run(args: argparse.Namespace) -> int:
                               saved=saved)
         _print_report(reports)
         save_state(state, args.state)
+        if not args.price_file and not args.saved:  # a copy or a file says nothing about reading the page
+            check_reads(reports, args.state, state)
         price_feed.add(feed, [r["event"] for r in reports if r.get("event")])
         notify = args.state.with_name("notify.json")
         if notify.exists():
