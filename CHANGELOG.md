@@ -46,6 +46,14 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Fixed
 
+- **Server.ir's and Liara's prices weren't read.** Server.ir's page moved each plan's price to a new attribute
+  (`data-price-values`, plain numbers) and its traffic notes under a new heading, so every read from 2026-12-06 failed
+  with "product cards found but none had a price" and the price page kept the prices of 2026-12-05. Liara's page
+  turned its plans into a table under a header row, so every read from 2026-12-15 failed. Both layouts are read now,
+  the old ones too. Server.ir's page lists 10 plans (it listed 36: the Asiatech, Pars Online and bigger Pardis plans
+  are gone); the four still listed kept their prices. Liara's prices hadn't moved. Its PaaS and DBaaS now have service
+  levels; the page as served shows the Basic level, so those rows are Basic's (`service_tier`), and a page that
+  shows another level first fails the read.
 - **The landing page's price chart showed bigger plans as if they were the size asked.** It followed 2 vCPU, 4 GB
   and 50 GB of disk, a size four providers sell no plan of, so their bars were their next plan up (Aviato's and
   Liara's 4 vCPU / 8 GB, for example) under the label "2 vCPU, 4 GB", with only a name and a price; its "dearest:
