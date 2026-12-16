@@ -19,6 +19,7 @@ visitor ─ Cloudflare ─ mn2-nginx (edge.conf: /sarfeh/) ─ sarfeh-site:80 (n
 | `src/` | A clone of this repository; the refresh runs `src/scripts/refresh_prices.py` |
 | `venv/` | Python for the refresh (`pip install -r src/requirements.txt -c src/constraints.txt`) |
 | `state/prices-state.json` | Each provider's last good rows, so a failed read never brings back older prices |
+| `state/read-health.json` | Each provider's run of failed or held reads (`scripts/read_health.py`): a provider that read fine and fails three runs in a row, a held read, or one that drops most of a provider's rows is sent to the owner through `state/admin-notify.json`, and shown on the admin page |
 | `www/` | The built site, and `prices.json` |
 | `www/prices/<cpu>cpu-<ram>gb/`, `www/prices/<provider>/`, `www/sitemap.xml` | Plain HTML pages made from `prices.json` for search engines (`scripts/static_pages.py`), one per size and per provider, plus the price page's first comparison inside its root element; rewritten by every refresh and by `deploy.sh`. The domain's `robots.txt`, which names the sitemap, is Pendar's homepage's file: `~/pendar-site/html/robots.txt` |
 | `compose.yml`, `site.conf`, `stats.py` | Copied from here by `deploy.sh` |

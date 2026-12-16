@@ -7,6 +7,12 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **The owner hears when a provider stops reading.** The price reader keeps each provider's run of failed reads
+  (`read-health.json` beside its state). A provider with a good read on record that fails three runs in a row, a read
+  held for review, and a read that removes more than half of a provider's rows are logged as
+  `{"alert": "price_read", ...}` and sent to the owner on Telegram when `admin-notify.json` is set up; again weekly
+  while a failure goes on, and once when it reads again. The admin page lists each provider's last read and its failing
+  run with the error. Server.ir had failed for ten days unnoticed.
 - **Six more server tests** (`sarfeh-bench.sh` version 2), on the performance page and in the test policy:
   whether a server reaches the services a deployment needs (GitHub, ghcr.io, Docker Hub, PyPI, npm, Go modules,
   Google, the Ubuntu archive, Let's Encrypt, Hugging Face), with a service that refuses it (403/451, as with
