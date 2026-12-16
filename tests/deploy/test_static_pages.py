@@ -133,3 +133,9 @@ def test_data_is_escaped(tmp_path):
     sp.write(www, SITE)
     page = read(www / "prices" / "2cpu-4gb" / "index.html")
     assert "<script>" not in page and "&lt;script&gt;" in page
+
+
+def test_vat_conditions_are_worded():
+    # Asiatech adds VAT at a rate it doesn't give; Aviato charges it only on request: neither is in the figure
+    assert sp.condition_text({"id": "vat_rate_not_stated"}) == "مالیات بر ارزش افزوده به این قیمت اضافه می‌شود؛ نرخش را نگفته است"
+    assert "۱۰٪" in sp.condition_text({"id": "vat_on_request", "percent": "10"})

@@ -1,6 +1,7 @@
 """Provider adapters: fetch official sources, normalize to CatalogItem, plan guarded syncs."""
 
 from .arvancloud import ArvanCloudAdapter
+from .asiatech import AsiatechAdapter
 from .aviato import AviatoAdapter
 from .base import (
     AdapterHealth,
@@ -38,6 +39,7 @@ ADAPTERS: dict[str, type] = {
     "trusthost": TrustHostAdapter,
     "aviato": AviatoAdapter,
     "mahancloud": MahanCloudAdapter,
+    "asiatech": AsiatechAdapter,
 }
 
 SECOND_WAVE_STATUS = {
@@ -51,7 +53,7 @@ def get_adapter(provider_id: str):
 
 
 __all__ = [
-    "ADAPTERS", "SECOND_WAVE_STATUS", "AdapterHealth", "ArvanCloudAdapter", "AviatoAdapter", "ChabokanAdapter", "FeedAdapter", "FeedError", "HostIranAdapter", "InventoryConnector", "IranServerAdapter",
+    "ADAPTERS", "SECOND_WAVE_STATUS", "AdapterHealth", "ArvanCloudAdapter", "AsiatechAdapter", "AviatoAdapter", "ChabokanAdapter", "FeedAdapter", "FeedError", "HostIranAdapter", "InventoryConnector", "IranServerAdapter",
     "LiaraAdapter", "MahanCloudAdapter", "ManualPriceAdapter", "MobinHostAdapter", "ParsPackAdapter", "ParseError", "ProviderAdapter", "RawCatalog", "ServerIrAdapter", "SourceBlockedError",
     "SyncPlan", "TrustHostAdapter", "build_feed", "feed_info", "generate_signing_key", "get_adapter", "natural_key", "plan_sync", "read_feed", "sign_feed",
 ]

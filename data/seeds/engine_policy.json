@@ -122,6 +122,16 @@
       "ipv4_included": "unverified",
       "tax_rule": null
     },
+    "asiatech": {
+      "strategy": "fixed_sku",
+      "exact_eligible": true,
+      "included_traffic_direction": "unspecified",
+      "included_traffic_note": "cloud.ir's VPS plans state a monthly 'base traffic' amount without its direction or the price of traffic beyond it.",
+      "overage_price_known": false,
+      "ipv4_included": "unverified",
+      "tax_rule": null,
+      "tax_note": "Asiatech's terms (clause 11) add VAT at the tax authority's rate to every invoice; the rate isn't stated, so none is added (rows carry vat_added_rate_not_stated)."
+    },
     "abrha": {
       "strategy": "discovery_only",
       "exact_eligible": false,

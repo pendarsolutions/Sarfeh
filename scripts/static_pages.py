@@ -159,6 +159,10 @@ def condition_text(c: dict[str, Any]) -> str | None:
         return f"قیمت‌ها و شرایط را خود ارائه‌دهنده در صرفه ثبت کرده ({jalali(c['date'])})"
     if cid == "ipv4_priced" and c.get("toman"):
         return f"شامل {money(c['toman'])} تومان برای یک IPv4"
+    if cid == "vat_rate_not_stated":
+        return "مالیات بر ارزش افزوده به این قیمت اضافه می‌شود؛ نرخش را نگفته است"
+    if cid == "vat_on_request" and c.get("percent"):
+        return f"مالیات بر ارزش افزوده ({fa(c['percent'])}٪) فعلاً از حساب‌های حقیقی گرفته نمی‌شود، مگر خودتان بخواهید"
     if cid == "thirty_day_plan":
         return "قیمت برای ۳۰ روز است، نه ماه تقویمی"
     if cid == "setup_fee" and c.get("days"):

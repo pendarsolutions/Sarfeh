@@ -28,6 +28,7 @@ PROVIDER_HINTS = {
     "chabokan": ["chabokan", "چابکان"], "parspack": ["parspack", "پارس پک", "پارس‌پک"],
     "mobinhost": ["mobinhost", "مبین هاست", "مبین‌هاست"], "hostiran": ["hostiran", "هاست ایران", "هاست‌ایران"],
     "trusthost": ["trusthost", "تراست هاست", "تراست‌هاست"], "aviato": ["aviato", "آویاتو"],
+    "asiatech": ["asiatech", "آسیاتک", "کلود دات آی‌آر", "کلود دات آی آر"],
     "mahancloud": ["mahannet", "mahan cloud", "ابر ماهان", "کلود ماهان", "ماهان نت"],
     "abrha": ["abrha", "ابرها"],
 }

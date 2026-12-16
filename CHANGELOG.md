@@ -7,6 +7,11 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **Asiatech** (آسیاتک), from cloud.ir, its cloud: six VPS plans (1 core / 1 GB / 25 GB to 24 / 64 / 320), each with
+  150 GB of base traffic a month and one free IP, read from the tariff page in Rial. Asiatech's terms add VAT at the
+  tax authority's rate without giving it, so the price page says these figures are before VAT
+  (`vat_rate_not_stated`). Its cloud server packages are left out until their traffic charge has a unit. The plain
+  search pages now word Aviato's VAT condition too, which they left out.
 - **Mahan Cloud** (ابر ماهان): its eleven Iran VPS plans (2 cores / 2 GB / 20 GB to 8 / 24 / 200, and GOLD), read
   from the price table on cloud.mahannet.ir/vps/iran/. Each plan's monthly traffic is its quota; the page doesn't say
   which direction it counts or what traffic beyond it costs, nor VAT, datacenter, IPv4 or CPU class, so those stay

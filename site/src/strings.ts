@@ -175,6 +175,10 @@ const S = {
     "شرایط {topics} را خود ارائه‌دهنده کتبی اعلام کرده ({date})",
     "{topics} terms as the provider stated them in writing ({date})",
   ],
+  prCondVatRateNotStated: [
+    "مالیات بر ارزش افزوده به این قیمت اضافه می‌شود؛ نرخش را نگفته است",
+    "VAT is added to this price; its rate isn't stated",
+  ],
   prCondVatOnRequest: [
     "مالیات بر ارزش افزوده ({percent}٪) فعلاً از حساب‌های حقیقی گرفته نمی‌شود، مگر خودتان بخواهید",
     "VAT ({percent}%) isn't charged to individual accounts for now, unless you ask for it",

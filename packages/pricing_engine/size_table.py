@@ -98,6 +98,10 @@ def _conditions(priced: PriceBreakdown, row: CatalogItem | None, pol: dict[str, 
     if attrs.get("vat_percent_on_request") is not None:
         # VAT the provider charges only if the customer asks (Aviato): not added to the figure, but said beside it
         out.append({"id": "vat_on_request", "percent": _serialize(Decimal(str(attrs["vat_percent_on_request"])))})
+    if attrs.get("vat_added_rate_not_stated"):
+        # the provider's terms say VAT is added to its invoices but give no rate (Asiatech): no number is added, and
+        # the page says the figure is before it
+        out.append({"id": "vat_rate_not_stated"})
     if attrs.get("terms_stated_on"):
         # terms the provider stated in writing, not in the source its prices are read from: the page says so, and
         # which terms they are when the row lists them (HostIran's rows don't: the page's default wording is theirs)

@@ -23,6 +23,7 @@ PROVIDERS = {
     "parspack": ["پارس پک", "پارس‌پک", "parspack"], "mobinhost": ["مبین هاست", "مبین‌هاست", "mobinhost"],
     "hostiran": ["هاست ایران", "هاست‌ایران", "hostiran"],
     "trusthost": ["تراست هاست", "تراست‌هاست", "trusthost"], "aviato": ["آویاتو", "aviato"],
+    "asiatech": ["آسیاتک", "asiatech", "کلود دات آی‌آر", "کلود دات آی آر"],
     "mahancloud": ["ابر ماهان", "کلود ماهان", "ماهان نت", "mahan cloud", "mahannet"],
     "abrha": ["ابرها", "abrha"],
 }

@@ -46,7 +46,7 @@ Line statuses: `priced`, `included` (catalog explicitly says 0 / unlimited), `as
 - 720 h/month: Liara publishes both rates and only 720 h reconciles them
   (2,048 × 720 = 1,474,560 ≈ 1,475,000; 277 × 720 = 199,440 ≈ 200,000).
 
-### `fixed_sku` — Server.ir, IranServer, MobinHost, Chabokan, HostIran, TrustHost, Aviato, Mahan Cloud
+### `fixed_sku` — Server.ir, IranServer, MobinHost, Chabokan, HostIran, TrustHost, Aviato, Mahan Cloud, Asiatech
 - Base = plan monthly price × quantity. Chabokan 30-day plans = monthly (assumption recorded).
 - Disk above the plan's disk → `PRICE_UNAVAILABLE` (extra-disk prices not in seed).
 - Traffic by `traffic_policy` (derived at normalization from structured fields + official notes):

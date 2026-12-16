@@ -46,9 +46,13 @@ def test_an_offer_covers_the_size_and_the_cheapest_comes_first(table):
 def test_two_cores_four_gb_and_fifty_gb_of_disk(snapshot):
     offers, missing = offers_for(snapshot, 2, 4, 50)
     by = {o["provider_id"]: o for o in offers}
-    assert [o["provider_id"] for o in offers] == ["trusthost", "mobinhost", "mahancloud", "chabokan", "serverir",
-                                                  "aviato", "hostiran", "parspack", "arvancloud", "liara",
+    assert [o["provider_id"] for o in offers] == ["trusthost", "mobinhost", "mahancloud", "chabokan", "asiatech",
+                                                  "serverir", "aviato", "hostiran", "parspack", "arvancloud", "liara",
                                                   "iranserver"]
+    # Asiatech's 2-core 4 GB VPS has 40 GB of disk, so this size is its next plan up; its terms add VAT at a rate
+    # they don't give, so none is added and the page says the figure is before it
+    assert (by["asiatech"]["plan"], by["asiatech"]["cpu"], by["asiatech"]["monthly_toman"]) == ("AT-VPS-G1", "4", "1517450")
+    assert by["asiatech"]["vat_toman"] is None and {"id": "vat_rate_not_stated"} in by["asiatech"]["conditions"]
     # Mahan Cloud's 2-core 4 GB plans have 40 and 70 GB of disk: 70 is the one that holds 50; its traffic is a monthly
     # amount with no direction stated, which the size (no traffic) doesn't reach
     assert (by["mahancloud"]["plan"], by["mahancloud"]["disk_gb"], by["mahancloud"]["monthly_toman"]) == (

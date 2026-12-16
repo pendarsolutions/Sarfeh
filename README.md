@@ -159,6 +159,7 @@ flowchart LR
 | HostIran | ⚠️ Plans and prices, but its traffic terms aren't published yet, so they can't be priced exactly | ⚠️ Its price API, which answers only browsers for now, so a copy saved from one is applied |
 | TrustHost | ✅ Exact, including traffic beyond the plan | ✅ Its price feed, read from its billing system |
 | Aviato | ✅ Exact, including traffic beyond the plan | ✅ Its public plans API |
+| Asiatech (cloud.ir) | ✅ Exact within the plan's traffic, before VAT; the VAT rate, the traffic's direction and the price beyond it aren't published | ✅ Scraper (VPS plans) |
 | Mahan Cloud | ✅ Exact within the plan's traffic; its direction and the price beyond it aren't published | ✅ Scraper |
 | Abrha | ℹ️ Starting price only, never used for savings | ❌ |
 

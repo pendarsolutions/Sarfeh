@@ -162,6 +162,7 @@ function conditionText(c: Condition, t: (k: Key) => string, lang: Lang): string 
       ? fill(t("prCondTermsTopics"), { topics, date: day(c.date, lang) })
       : fill(t("prCondTermsByProvider"), { date: day(c.date, lang) });
   }
+  if (c.id === "vat_rate_not_stated") return t("prCondVatRateNotStated");
   if (c.id === "vat_on_request" && c.percent) return fill(t("prCondVatOnRequest"), { percent: localizeDigits(c.percent, lang) });
   if (c.id === "submitted_by_provider" && c.date) return fill(t("prCondSubmitted"), { date: day(c.date, lang) });
   if (c.id === "ipv4_priced" && c.toman) return fill(t("prCondIpv4Priced"), { amount: formatWhole(c.toman, lang) });
