@@ -7,6 +7,11 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **Mahan Cloud** (ابر ماهان): its eleven Iran VPS plans (2 cores / 2 GB / 20 GB to 8 / 24 / 200, and GOLD), read
+  from the price table on cloud.mahannet.ir/vps/iran/. Each plan's monthly traffic is its quota; the page doesn't say
+  which direction it counts or what traffic beyond it costs, nor VAT, datacenter, IPv4 or CPU class, so those stay
+  unknown. The 3- and 6-month prices are kept, never applied. Its homepage showed the 2-core 20 GB plan at 662,000 in
+  one slider; the table and its own 3- and 6-month prices say 622,000, which is what's listed.
 - **The owner hears when a provider stops reading.** The price reader keeps each provider's run of failed reads
   (`read-health.json` beside its state). A provider with a good read on record that fails three runs in a row, a read
   held for review, and a read that removes more than half of a provider's rows are logged as

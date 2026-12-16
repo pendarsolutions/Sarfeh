@@ -113,6 +113,15 @@
       "ipv4_included": "stated_in_catalog",
       "tax_rule": null
     },
+    "mahancloud": {
+      "strategy": "fixed_sku",
+      "exact_eligible": true,
+      "included_traffic_direction": "unspecified",
+      "included_traffic_note": "The price table gives a monthly traffic amount per plan (/vps/iran/) without saying which direction it counts or what traffic beyond it costs.",
+      "overage_price_known": false,
+      "ipv4_included": "unverified",
+      "tax_rule": null
+    },
     "abrha": {
       "strategy": "discovery_only",
       "exact_eligible": false,

@@ -16,6 +16,7 @@ from .feed import FeedAdapter, FeedError, build_feed, feed_info, generate_signin
 from .hostiran import HostIranAdapter
 from .iranserver import IranServerAdapter
 from .liara import LiaraAdapter
+from .mahancloud import MahanCloudAdapter
 from .manual import ManualPriceAdapter
 from .mobinhost import MobinHostAdapter
 from .parspack import ParsPackAdapter
@@ -36,6 +37,7 @@ ADAPTERS: dict[str, type] = {
     "hostiran": HostIranAdapter,
     "trusthost": TrustHostAdapter,
     "aviato": AviatoAdapter,
+    "mahancloud": MahanCloudAdapter,
 }
 
 SECOND_WAVE_STATUS = {
@@ -50,6 +52,6 @@ def get_adapter(provider_id: str):
 
 __all__ = [
     "ADAPTERS", "SECOND_WAVE_STATUS", "AdapterHealth", "ArvanCloudAdapter", "AviatoAdapter", "ChabokanAdapter", "FeedAdapter", "FeedError", "HostIranAdapter", "InventoryConnector", "IranServerAdapter",
-    "LiaraAdapter", "ManualPriceAdapter", "MobinHostAdapter", "ParsPackAdapter", "ParseError", "ProviderAdapter", "RawCatalog", "ServerIrAdapter", "SourceBlockedError",
+    "LiaraAdapter", "MahanCloudAdapter", "ManualPriceAdapter", "MobinHostAdapter", "ParsPackAdapter", "ParseError", "ProviderAdapter", "RawCatalog", "ServerIrAdapter", "SourceBlockedError",
     "SyncPlan", "TrustHostAdapter", "build_feed", "feed_info", "generate_signing_key", "get_adapter", "natural_key", "plan_sync", "read_feed", "sign_feed",
 ]

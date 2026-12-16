@@ -46,8 +46,14 @@ def test_an_offer_covers_the_size_and_the_cheapest_comes_first(table):
 def test_two_cores_four_gb_and_fifty_gb_of_disk(snapshot):
     offers, missing = offers_for(snapshot, 2, 4, 50)
     by = {o["provider_id"]: o for o in offers}
-    assert [o["provider_id"] for o in offers] == ["trusthost", "mobinhost", "chabokan", "serverir", "aviato",
-                                                  "hostiran", "parspack", "arvancloud", "liara", "iranserver"]
+    assert [o["provider_id"] for o in offers] == ["trusthost", "mobinhost", "mahancloud", "chabokan", "serverir",
+                                                  "aviato", "hostiran", "parspack", "arvancloud", "liara",
+                                                  "iranserver"]
+    # Mahan Cloud's 2-core 4 GB plans have 40 and 70 GB of disk: 70 is the one that holds 50; its traffic is a monthly
+    # amount with no direction stated, which the size (no traffic) doesn't reach
+    assert (by["mahancloud"]["plan"], by["mahancloud"]["disk_gb"], by["mahancloud"]["monthly_toman"]) == (
+        "SSD70-4-2-200", "70", "997000")
+    assert by["mahancloud"]["vat_toman"] is None and by["mahancloud"]["cpu_shared"] is None
     # Aviato's 2 vCPU plan has 30 GB of disk, so its entry this size is its next plan up; its quota is traffic
     # entering the server, as with TrustHost
     assert (by["aviato"]["plan"], by["aviato"]["cpu"], by["aviato"]["disk_gb"], by["aviato"]["monthly_toman"]) == (
