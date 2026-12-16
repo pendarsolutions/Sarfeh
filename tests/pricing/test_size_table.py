@@ -47,8 +47,13 @@ def test_two_cores_four_gb_and_fifty_gb_of_disk(snapshot):
     offers, missing = offers_for(snapshot, 2, 4, 50)
     by = {o["provider_id"]: o for o in offers}
     assert [o["provider_id"] for o in offers] == ["trusthost", "mobinhost", "mahancloud", "chabokan", "asiatech",
-                                                  "serverir", "aviato", "hostiran", "parspack", "arvancloud", "liara",
-                                                  "iranserver"]
+                                                  "serverir", "aviato", "hostiran", "parspack", "arvancloud", "ferdowsi",
+                                                  "liara", "iranserver"]
+    # Ferdowsi Cloud's 2-core 4 GB plan has 25 GB of disk, so this size is CI-2; one IP comes with it, and its
+    # traffic is unlimited under fair use with no limit stated
+    assert (by["ferdowsi"]["plan"], by["ferdowsi"]["cpu"], by["ferdowsi"]["monthly_toman"]) == ("CI-2", "4", "2286000")
+    assert by["ferdowsi"]["traffic"] == "fair_use" and by["ferdowsi"]["vat_toman"] is None
+    assert by["ferdowsi"]["conditions"] == [{"id": "ipv4_included"}]
     # Asiatech's 2-core 4 GB VPS has 40 GB of disk, so this size is its next plan up; its terms add VAT at a rate
     # they don't give, so none is added and the page says the figure is before it
     assert (by["asiatech"]["plan"], by["asiatech"]["cpu"], by["asiatech"]["monthly_toman"]) == ("AT-VPS-G1", "4", "1517450")

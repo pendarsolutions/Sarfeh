@@ -132,6 +132,16 @@
       "tax_rule": null,
       "tax_note": "Asiatech's terms (clause 11) add VAT at the tax authority's rate to every invoice; the rate isn't stated, so none is added (rows carry vat_added_rate_not_stated)."
     },
+    "ferdowsi": {
+      "strategy": "fixed_sku",
+      "exact_eligible": true,
+      "included_traffic_direction": "unspecified",
+      "included_traffic_note": "The price page states 'ترافیک اینترنت: نامحدود منصفانه' (unlimited under fair use) with no limit; rows carry traffic_policy fair_use without fair_use_download_gb_per_day, and quotes say so as an assumption.",
+      "overage_price_known": false,
+      "ipv4_included": "stated_in_catalog",
+      "tax_rule": null,
+      "tax_note": "No page or term of Ferdowsi Cloud mentions VAT; the API's prices are used as they are and tax stays unknown."
+    },
     "abrha": {
       "strategy": "discovery_only",
       "exact_eligible": false,

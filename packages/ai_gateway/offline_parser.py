@@ -25,6 +25,7 @@ PROVIDERS = {
     "trusthost": ["تراست هاست", "تراست‌هاست", "trusthost"], "aviato": ["آویاتو", "aviato"],
     "asiatech": ["آسیاتک", "asiatech", "کلود دات آی‌آر", "کلود دات آی آر"],
     "mahancloud": ["ابر ماهان", "کلود ماهان", "ماهان نت", "mahan cloud", "mahannet"],
+    "ferdowsi": ["ابر فردوسی", "ابرفردوسی", "فردوسی کلود", "ferdowsi cloud", "ferdowsi.cloud"],
     "abrha": ["ابرها", "abrha"],
 }
 ENVIRONMENTS = {

@@ -30,6 +30,7 @@ PROVIDER_HINTS = {
     "trusthost": ["trusthost", "تراست هاست", "تراست‌هاست"], "aviato": ["aviato", "آویاتو"],
     "asiatech": ["asiatech", "آسیاتک", "کلود دات آی‌آر", "کلود دات آی آر"],
     "mahancloud": ["mahannet", "mahan cloud", "ابر ماهان", "کلود ماهان", "ماهان نت"],
+    "ferdowsi": ["ferdowsi.cloud", "ferdowsi cloud", "ابر فردوسی", "ابرفردوسی", "فردوسی کلود"],
     "abrha": ["abrha", "ابرها"],
 }
 

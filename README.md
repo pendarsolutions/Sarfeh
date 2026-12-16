@@ -161,6 +161,7 @@ flowchart LR
 | Aviato | ✅ Exact, including traffic beyond the plan | ✅ Its public plans API |
 | Asiatech (cloud.ir) | ✅ Exact within the plan's traffic, before VAT; the VAT rate, the traffic's direction and the price beyond it aren't published | ✅ Scraper (VPS plans) |
 | Mahan Cloud | ✅ Exact within the plan's traffic; its direction and the price beyond it aren't published | ✅ Scraper |
+| Ferdowsi Cloud | ✅ Exact, with unlimited fair-use traffic (no limit stated); VAT isn't stated | ✅ The public plans API its price page reads |
 | Abrha | ℹ️ Starting price only, never used for savings | ❌ |
 
 Scrapers check official pages twice a day. If a page can't be read, or prices move too sharply, nothing is

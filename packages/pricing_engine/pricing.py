@@ -450,7 +450,17 @@ def _fixed_traffic(b: _Builder, row: CatalogItem, pol: dict[str, Any], ctx: Bill
                      Decimal(str(rate)), "gb", note="rate from official plan description")
         return
     if policy == "fair_use":
-        per_day = Decimal(str(row.attributes.get("fair_use_download_gb_per_day", "0")))
+        if row.attributes.get("fair_use_download_gb_per_day") is None:
+            # unlimited under fair use with no limit stated (Ferdowsi Cloud): no traffic charge, said as an assumption
+            if download is not None:
+                b.lines.append(ComponentLine(code="traffic", description="Traffic: unlimited under fair use",
+                                             status=LineStatus.INCLUDED, subtotal_toman=ZERO, catalog_item_id=row.id,
+                                             source_url=row.source_url, price_date=row.source_price_date,
+                                             retrieved_at=row.source_retrieved_at, note="no fair-use limit stated"))
+                b.assume(f"{row.provider_id} {row.sku}: traffic is unlimited under fair use and no limit is stated; "
+                         f"{download} GB/month is taken as within it.")
+            return
+        per_day = Decimal(str(row.attributes["fair_use_download_gb_per_day"]))
         days = Decimal(str(b.snap.policy["days_per_month"]["value"]))
         if download is not None:
             if download > per_day * days:

@@ -7,6 +7,10 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **Ferdowsi Cloud** (ابر فردوسی): its four ready cloud server plans in Mashhad (2 cores / 4 GB / 25 GB to
+  8 / 16 / 100), read from the public plans API its price page uses, in Rial. Billing is hourly and the monthly
+  price is 720 hours. Each plan includes one IP and unlimited traffic under fair use; no fair-use limit is stated,
+  so a quote includes the traffic and says so. VAT, CPU class and disk class aren't stated and stay unknown.
 - **Asiatech** (آسیاتک), from cloud.ir, its cloud: six VPS plans (1 core / 1 GB / 25 GB to 24 / 64 / 320), each with
   150 GB of base traffic a month and one free IP, read from the tariff page in Rial. Asiatech's terms add VAT at the
   tax authority's rate without giving it, so the price page says these figures are before VAT
