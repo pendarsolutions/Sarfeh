@@ -116,7 +116,7 @@ copies the prices into a file in `data/price-files/` (see [docs/provider-adapter
 and after `git pull` in `~/sarfeh/src` applies it:
 
 ```bash
-~/sarfeh/venv/bin/python ~/sarfeh/src/scripts/refresh_prices.py --state ~/sarfeh/state/prices-state.json   --out ~/sarfeh/www/prices.json --import ~/sarfeh/src/data/price-files/arvancloud-2026-11-24.json
+~/sarfeh/venv/bin/python ~/sarfeh/src/scripts/refresh_prices.py --state ~/sarfeh/state/prices-state.json   --out ~/sarfeh/www/prices.json --import ~/sarfeh/src/data/price-files/arvancloud-2026-12-16.json
 ```
 
 The page marks a price as old 14 days after it was read, so this needs doing about twice a month. If any other

@@ -45,6 +45,26 @@ def test_a_price_file_replaces_the_rows_it_names_and_dates_them_today(refresh_pr
     assert kept["IR-GPU-A30"]["source_retrieved_at"] == "2026-10-04"  # a row the file doesn't name keeps its date
 
 
+@pytest.mark.parametrize("path", sorted((ROOT / "data" / "price-files").glob("*.json")), ids=lambda p: p.name)
+def test_every_reviewed_price_file_applies_to_the_catalog(refresh_prices, path):
+    # an unknown SKU or a move the guardrails hold would stop the import on the server
+    report = refresh_prices.import_file({"schema": 1, "providers": {}}, path, approve=set())
+    assert (report["status"], report["applied"]) == ("ok", True), report
+
+
+def test_the_december_arvancloud_file_changes_only_irans_incoming_traffic(refresh_prices):
+    # read 2026-12-16: the tiers beyond the free 250 GB went up; every other price was as on 2026-11-24
+    state = {"schema": 1, "providers": {}}
+    refresh_prices.import_file(state, FILE, approve=set())
+    report = refresh_prices.import_file(state, FILE.with_name("arvancloud-2026-12-16.json"), approve=set())
+    assert (report["status"], report["applied"]) == ("ok", True)
+    rows = {i["sku"]: i["price_toman"] for i in state["providers"]["arvancloud"]["items"]}
+    assert (rows["IR-INGRESS-250-10TB"], rows["IR-INGRESS-10-100TB"], rows["IR-INGRESS-100TBPLUS"]) == (
+        "2500", "1700", "1500")
+    assert len(report["event"]["changed"]) == 3
+    assert arvan(refresh_prices, state)["monthly_toman"] == "2422800"  # the size has no traffic, so it holds
+
+
 def test_a_file_with_an_unknown_sku_changes_nothing(refresh_prices, tmp_path):
     bad = json.loads(FILE.read_text(encoding="utf-8"))
     bad["prices"].append({"sku": "IR-CPU-NOPE", "price_toman": "1"})

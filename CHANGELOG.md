@@ -69,6 +69,13 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
   price page shows HostIran's cheapest plan for a size from any of them. Its offers carry the cluster, and the
   hardware generation only where HostIran's API states it.
 
+### Changed
+
+- **ArvanCloud's prices read again** on 2026-12-16 (`data/price-files/arvancloud-2026-12-16.json`), from its page saved
+  in a person's own browser: traffic entering an Iranian cloud server beyond the free 250 GB a month went up, from
+  1,800 / 1,200 / 1,050 Toman a GB to 2,500 / 1,700 / 1,500 (up to 10 TB / to 100 TB / beyond). Every other price was
+  unchanged. A test now applies every reviewed price file to the catalog.
+
 ### Fixed
 
 - **Server.ir's and Liara's prices weren't read.** Server.ir's page moved each plan's price to a new attribute
