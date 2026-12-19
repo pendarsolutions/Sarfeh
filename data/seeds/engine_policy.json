@@ -142,6 +142,14 @@
       "tax_rule": null,
       "tax_note": "No page or term of Ferdowsi Cloud mentions VAT; the API's prices are used as they are and tax stays unknown."
     },
+    "paasta": {
+      "strategy": "paas_plan",
+      "exact_eligible": true,
+      "tax_rule": null,
+      "tax_note": "No page of PaastaCloud says whether its prices include VAT; they are used as they are and tax stays unknown.",
+      "traffic_note": "The pricing page states traffic has no separate charge: each plan's traffic threshold only triggers an alert (rows carry traffic_charged false). Each plan has a stated network speed (network_mbps).",
+      "disk_note": "Persistent disk is bought apart, per GiB a month at the rate of the region the app runs in (app_disk rows); plan prices are the same in every region."
+    },
     "abrha": {
       "strategy": "discovery_only",
       "exact_eligible": false,

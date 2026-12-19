@@ -26,6 +26,7 @@ PROVIDERS = {
     "asiatech": ["آسیاتک", "asiatech", "کلود دات آی‌آر", "کلود دات آی آر"],
     "mahancloud": ["ابر ماهان", "کلود ماهان", "ماهان نت", "mahan cloud", "mahannet"],
     "ferdowsi": ["ابر فردوسی", "ابرفردوسی", "فردوسی کلود", "ferdowsi cloud", "ferdowsi.cloud"],
+    "paasta": ["پاستاکلود", "پاستا کلود", "paastacloud", "paasta.cloud"],
     "abrha": ["ابرها", "abrha"],
 }
 ENVIRONMENTS = {

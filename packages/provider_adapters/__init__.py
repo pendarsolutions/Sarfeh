@@ -21,6 +21,7 @@ from .liara import LiaraAdapter
 from .mahancloud import MahanCloudAdapter
 from .manual import ManualPriceAdapter
 from .mobinhost import MobinHostAdapter
+from .paasta import PaastaAdapter
 from .parspack import ParsPackAdapter
 from .serverir import ServerIrAdapter
 from .sync import SyncPlan, plan_sync
@@ -42,6 +43,7 @@ ADAPTERS: dict[str, type] = {
     "mahancloud": MahanCloudAdapter,
     "asiatech": AsiatechAdapter,
     "ferdowsi": FerdowsiAdapter,
+    "paasta": PaastaAdapter,
 }
 
 SECOND_WAVE_STATUS = {
@@ -56,6 +58,6 @@ def get_adapter(provider_id: str):
 
 __all__ = [
     "ADAPTERS", "SECOND_WAVE_STATUS", "AdapterHealth", "ArvanCloudAdapter", "AsiatechAdapter", "AviatoAdapter", "ChabokanAdapter", "FeedAdapter", "FeedError", "FerdowsiAdapter", "HostIranAdapter", "InventoryConnector", "IranServerAdapter",
-    "LiaraAdapter", "MahanCloudAdapter", "ManualPriceAdapter", "MobinHostAdapter", "ParsPackAdapter", "ParseError", "ProviderAdapter", "RawCatalog", "ServerIrAdapter", "SourceBlockedError",
+    "LiaraAdapter", "MahanCloudAdapter", "ManualPriceAdapter", "MobinHostAdapter", "PaastaAdapter", "ParsPackAdapter", "ParseError", "ProviderAdapter", "RawCatalog", "ServerIrAdapter", "SourceBlockedError",
     "SyncPlan", "TrustHostAdapter", "build_feed", "feed_info", "generate_signing_key", "get_adapter", "natural_key", "plan_sync", "read_feed", "sign_feed",
 ]

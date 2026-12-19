@@ -366,6 +366,38 @@ def _price_liara(b: _Builder, ctx: BillingContext, pol: dict[str, Any]) -> None:
                           "the seed catalog (enter 0 if the app has no meaningful traffic)")
 
 
+def _price_paas_plan(b: _Builder, ctx: BillingContext, pol: dict[str, Any]) -> None:
+    """A container platform's app plan (PaastaCloud): the monthly price, or the hourly one times the active hours
+    when the runtime is explicitly limited. Disk is bought apart per GiB at a region's rate, so a quote asking for
+    disk beyond what the plan includes is incomplete; traffic is included where the catalog says it isn't charged."""
+    r, q = b.r, b.r.quantity
+    row = _plan_row(b)
+    if row is None:
+        return
+    if r.billing_mode == "hourly":
+        hours = b.require("plan", "active_hours_per_month")
+        if hours is None:
+            return
+        b.priced("plan", f"{row.name} hourly x {hours} h", row, hours * q, row.hourly_price_toman, "plan_hour")
+    else:
+        b.priced("plan", f"{row.name} monthly", row, q, row.price_toman, "plan_month")
+    included = Decimal(str(row.attributes.get("disk_included_gb", 0)))
+    if r.storage_gb is not None and r.storage_gb > included:
+        b.missing("storage.extra", "storage_gb", f"{row.provider_id}: persistent disk is bought apart, per GiB at the "
+                  "rate of the region the app runs in; the region isn't part of this quote")
+    if row.attributes.get("traffic_charged") is False:
+        b.lines.append(ComponentLine(code="traffic", description="Traffic: not charged", status=LineStatus.INCLUDED,
+                                     subtotal_toman=ZERO, catalog_item_id=row.id, source_url=row.source_url,
+                                     price_date=row.source_price_date, retrieved_at=row.source_retrieved_at,
+                                     note=f"{row.provider_id} states traffic has no separate charge"))
+    else:
+        for direction in ("download", "upload"):
+            v = getattr(r, f"expected_monthly_{direction}_gb")
+            if v is None or v > 0:
+                b.missing(f"traffic.{direction}", f"expected_monthly_{direction}_gb",
+                          f"{row.provider_id} {direction} traffic price is not in the catalog")
+
+
 def _price_fixed_sku(b: _Builder, ctx: BillingContext, pol: dict[str, Any]) -> None:
     r, q = b.r, b.r.quantity
     row = _plan_row(b)
@@ -559,6 +591,7 @@ STRATEGIES = {
     "liara_plan": _price_liara,
     "fixed_sku": _price_fixed_sku,
     "daily_table": _price_daily_table,
+    "paas_plan": _price_paas_plan,
     "discovery_only": _price_discovery,
 }
 

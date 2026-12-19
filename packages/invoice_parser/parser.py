@@ -31,6 +31,7 @@ PROVIDER_HINTS = {
     "asiatech": ["asiatech", "آسیاتک", "کلود دات آی‌آر", "کلود دات آی آر"],
     "mahancloud": ["mahannet", "mahan cloud", "ابر ماهان", "کلود ماهان", "ماهان نت"],
     "ferdowsi": ["ferdowsi.cloud", "ferdowsi cloud", "ابر فردوسی", "ابرفردوسی", "فردوسی کلود"],
+    "paasta": ["paasta.cloud", "paastacloud", "پاستاکلود", "پاستا کلود"],
     "abrha": ["abrha", "ابرها"],
 }
 

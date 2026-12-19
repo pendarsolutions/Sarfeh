@@ -61,6 +61,17 @@ Line statuses: `priced`, `included` (catalog explicitly says 0 / unlimited), `as
 - Term discounts (`serverir-discounts`, `needs_checkout_verification`) are never applied; REC-004
   surfaces them as information with no number.
 
+### `paas_plan` — PaastaCloud
+- A container platform's app plan, one app instance: `billing_mode = hourly` (runtime explicitly limited) gives the
+  plan's hourly price × `active_hours_per_month`; otherwise its monthly (prepaid) price.
+- Persistent disk is bought apart, per GiB a month at the rate of the region the app runs in (`app_disk` rows). A
+  quote asking for disk is `PRICE_UNAVAILABLE`, since the region isn't part of it.
+- Traffic: where the row says it isn't charged (`traffic_charged: false`), an included line; otherwise any non-zero
+  traffic is `PRICE_UNAVAILABLE`.
+- No tax rule: VAT isn't stated.
+- Never in the server comparison (`offers_for` skips it). The price page lists these plans in a tab of their own,
+  with Liara's PaaS plans (`paas_table`).
+
 ### `daily_table` — ParsPack
 - Each size has its own daily price: month = (CPU + RAM + disk daily prices) × 30 × quantity.
 - A size between two sold sizes uses the next one up, with a recorded assumption. A size beyond the table is `PRICE_UNAVAILABLE`.

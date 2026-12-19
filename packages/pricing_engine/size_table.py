@@ -164,6 +164,8 @@ def offers_for(snapshot: CatalogSnapshot, cpu: int, ram: int,
     missing: list[dict[str, str]] = []
     for pid, pol in snapshot.policy["providers"].items():
         strategy = pol["strategy"]
+        if strategy == "paas_plan":  # a container platform sells no servers: it has its own table (paas_table)
+            continue
         if not pol.get("exact_eligible"):
             missing.append({"provider_id": pid, "reason": "starting_price_only"})
             continue
@@ -206,6 +208,69 @@ def offers_for(snapshot: CatalogSnapshot, cpu: int, ram: int,
     return offers, missing
 
 
+def _names(p: Any) -> dict[str, str | None]:
+    return {"name_fa": p.name_fa or p.name_en, "name_en": p.name_en, "website": p.website}
+
+
+def paas_table(snapshot: CatalogSnapshot) -> dict[str, Any]:
+    """Container platforms' app plans (PaaS), apart from servers: no root and no IP of the app's own, so never in the
+    same comparison. Every available plan, smallest first and cheapest first within a size, each priced as one app
+    instance on its monthly plan with no traffic and no disk beyond what it includes, so a figure is the plan's
+    published price (VAT beside it where the provider states one). Disk bought apart is listed per region."""
+    ctx = BillingContext(include_tax=True)
+    plans: list[dict[str, Any]] = []
+    disks: list[dict[str, Any]] = []
+    for pid, pol in snapshot.policy["providers"].items():
+        for row in snapshot.provider_items(pid):
+            if row.availability != "available" or row.price_toman is None:
+                continue
+            attrs = row.attributes
+            if row.service_type == "paas" and row.sku:
+                r = Resource(id=f"paas-{pid}-{row.sku}", service_type="paas", provider_id=pid, sku=row.sku,
+                             requires_public_ipv4=False, expected_monthly_download_gb=Decimal(0),
+                             expected_monthly_upload_gb=Decimal(0))
+                priced = price_resource(r, snapshot, ctx)
+                if priced.status != PriceStatus.EXACT:
+                    continue
+                charged = attrs.get("traffic_charged")
+                plans.append({
+                    "provider_id": pid,
+                    "plan": row.sku,
+                    "plan_name": row.name,
+                    "monthly_toman": _serialize(priced.monthly_total_toman),
+                    "vat_toman": _serialize(priced.monthly_tax_toman) if priced.tax_lines else None,
+                    "hourly_toman": _serialize(row.hourly_price_toman),
+                    "cpu": _serialize(row.cpu_cores),
+                    "ram_gb": _serialize(row.ram_gb),
+                    # disk that comes with the plan; 0 where disk is bought apart (see disks)
+                    "disk_gb": _serialize(row.storage_gb) if row.storage_gb is not None
+                    else _serialize(Decimal(str(attrs["disk_included_gb"]))) if "disk_included_gb" in attrs else None,
+                    "network_mbps": attrs.get("network_mbps"),
+                    "traffic": "not_charged" if charged is False else "not_published",
+                    "traffic_alert_gib": attrs.get("traffic_alert_gib"),
+                    "service_tier": attrs.get("service_tier"),
+                    **_source(priced, row),
+                })
+            elif row.service_type == "storage_component" and row.product_family == "app_disk":
+                disks.append({
+                    "provider_id": pid,
+                    "name_fa": attrs.get("disk_name_fa") or row.name,
+                    "region": row.region,
+                    "region_fa": attrs.get("region_fa"),
+                    "cluster": attrs.get("cluster"),
+                    "toman_per_gib_month": _serialize(row.price_toman),
+                    "min_gib": attrs.get("min_gib"),
+                    "max_gib": attrs.get("max_gib"),
+                    "source_url": row.source_url,
+                    "read_on": row.source_retrieved_at,
+                })
+    plans.sort(key=lambda p: (Decimal(p["cpu"]), Decimal(p["ram_gb"]), Decimal(p["monthly_toman"]), p["provider_id"]))
+    disks.sort(key=lambda d: (d["provider_id"], Decimal(d["toman_per_gib_month"]), d["name_fa"]))
+    named = {p["provider_id"] for p in plans} | {d["provider_id"] for d in disks}
+    return {"providers": {pid: _names(snapshot.providers[pid]) for pid in sorted(named) if pid in snapshot.providers},
+            "plans": plans, "disks": disks}
+
+
 def size_table(snapshot: CatalogSnapshot, cpu_reports: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Every size in the grid at every provider. The same catalog (and the same reports) always gives the same table.
     An offer whose plan has a CPU model reported by a user carries it as `cpu_model`."""
@@ -224,7 +289,8 @@ def size_table(snapshot: CatalogSnapshot, cpu_reports: list[dict[str, Any]] | No
         "catalog_version": snapshot.catalog_version,
         "catalog_date": snapshot.snapshot_at.date().isoformat(),
         "workload": WORKLOAD,
-        "providers": {pid: {"name_fa": p.name_fa or p.name_en, "name_en": p.name_en, "website": p.website}
-                      for pid, p in snapshot.providers.items() if pid in snapshot.policy["providers"]},
+        "providers": {pid: _names(p) for pid, p in snapshot.providers.items()
+                      if pid in snapshot.policy["providers"] and snapshot.policy["providers"][pid]["strategy"] != "paas_plan"},
         "sizes": sizes,
+        "paas": paas_table(snapshot),
     }
