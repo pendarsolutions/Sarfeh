@@ -19,6 +19,7 @@ const HAVE = new Set([
   "liara",
   "mahancloud",
   "mobinhost",
+  "paasta",
   "parspack",
   "serverir",
   "trusthost",

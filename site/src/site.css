@@ -1556,6 +1556,48 @@ ul.plain {
   font: var(--type-caption);
   color: var(--color-ink-muted);
 }
+/* Container platforms (Prices.tsx: PaasView): grouped by vCPUs, never ranked, so no row stands out as the cheapest */
+.pz-lead {
+  margin: 0;
+  max-inline-size: 70ch;
+  color: var(--color-ink-muted);
+}
+.pz-group,
+.pz-disks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+.pz-group-title {
+  margin: var(--spacing-2) 0 0;
+  font: var(--type-label);
+  color: var(--color-ink-muted);
+}
+.pz-plan:first-child {
+  border-color: var(--color-line-default);
+}
+.pz-plan .pr-rank {
+  min-inline-size: 0;
+}
+.pz-table-wrap {
+  overflow-x: auto;
+}
+.pz-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: var(--type-body-small);
+}
+.pz-table th,
+.pz-table td {
+  padding: var(--spacing-2) var(--spacing-3);
+  border-block-end: 1px solid var(--color-line-default);
+  text-align: start;
+  white-space: nowrap;
+}
+.pz-table th {
+  font: var(--type-label);
+  color: var(--color-ink-muted);
+}
 .pr-missing h3 {
   margin: 0 0 var(--spacing-2);
   font: var(--type-label);

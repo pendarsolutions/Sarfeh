@@ -78,6 +78,45 @@ interface Table {
   catalog_date: string;
   providers: Record<string, { name_fa: string; name_en: string; website: string }>;
   sizes: Size[];
+  /** container platforms (PaaS), apart from servers; older tables have none */
+  paas?: Paas;
+}
+/** A container platform's app plan, as published: one app instance, monthly. */
+interface PaasPlan {
+  provider_id: string;
+  plan: string;
+  plan_name: string;
+  monthly_toman: string;
+  vat_toman: string | null;
+  hourly_toman: string | null;
+  cpu: string;
+  ram_gb: string;
+  /** disk that comes with the plan; "0" where disk is bought apart (Paas.disks) */
+  disk_gb: string | null;
+  network_mbps: number | null;
+  /** not_charged | not_published */
+  traffic: string;
+  traffic_alert_gib: number | null;
+  service_tier: string | null;
+  source_url: string | null;
+  read_on: string | null;
+}
+interface PaasDisk {
+  provider_id: string;
+  name_fa: string;
+  region: string;
+  region_fa: string | null;
+  cluster: string | null;
+  toman_per_gib_month: string;
+  min_gib: number | null;
+  max_gib: number | null;
+  source_url: string | null;
+  read_on: string | null;
+}
+interface Paas {
+  providers: Record<string, { name_fa: string; name_en: string; website: string }>;
+  plans: PaasPlan[];
+  disks: PaasDisk[];
 }
 /** One row of a price change: what it is now, and under `was` what it was (only the parts that moved). */
 interface ChangeRow {
@@ -116,7 +155,7 @@ interface Changes {
   events: ChangeEvent[];
 }
 type Want = { cpu: number | null; ram: number | null; disk: number | null };
-type View = "prices" | "changes";
+type View = "prices" | "paas" | "changes";
 /** How many rows of one event show before "show more". */
 const ROWS_SHOWN = 6;
 type SpecField = "cpu_cores" | "ram_gb" | "storage_gb" | "included_traffic_gb";
@@ -413,6 +452,137 @@ function Comparison({ table }: { table: Table }) {
   );
 }
 
+/** A size with a fraction in the reader's script: 0.25 -> ۰٫۲۵. */
+function fraction(digits: string, lang: Lang): string {
+  return localizeDigits(digits, lang).replace(".", lang === "fa" ? "٫" : ".");
+}
+
+function PaasRow({ plan, order, paas }: { plan: PaasPlan; order: number; paas: Paas }) {
+  const { t, lang } = useT();
+  const provider = paas.providers[plan.provider_id];
+  const disk = plan.disk_gb === null ? null : Number(plan.disk_gb) > 0 ? fill(t("pzDiskIncluded"), { n: fraction(plan.disk_gb, lang) }) : t("pzDiskApart");
+  const traffic =
+    plan.traffic === "not_charged"
+      ? plan.traffic_alert_gib !== null
+        ? fill(t("pzTrafficAlert"), { n: formatWhole(String(plan.traffic_alert_gib), lang) })
+        : t("pzTrafficFree")
+      : t("prTrafficUnknown");
+  return (
+    <li className="pr-offer pz-plan" style={at(order)}>
+      {/* the rank column stays empty: plans of one vCPU count differ in memory, so their order isn't a ranking */}
+      <span className="pr-rank" aria-hidden />
+      <div className="pr-what">
+        <h3 className="pr-name">
+          <ProviderLogo id={plan.provider_id} size={26} />
+          {lang === "fa" ? provider.name_fa : provider.name_en}
+        </h3>
+        <p className="pr-plan">
+          <bdi>{plan.plan_name}</bdi>
+        </p>
+        <p className="pr-specs">
+          <bdi>
+            {fraction(plan.cpu, lang)} {t("prCores")}
+          </bdi>
+          <bdi>
+            {fraction(plan.ram_gb, lang)} {t("prGb")} {t("prMemory")}
+          </bdi>
+        </p>
+        <ul className="pr-terms">
+          {disk && <li>{disk}</li>}
+          <li>{traffic}</li>
+          {plan.network_mbps !== null && <li>{fill(t("pzNetwork"), { n: localizeDigits(String(plan.network_mbps), lang) })}</li>}
+          {plan.service_tier === "basic" && <li className="pr-level">{t("pzTierBasic")}</li>}
+        </ul>
+      </div>
+      <div className="pr-cost">
+        <strong className="pr-price">
+          {formatWhole(plan.monthly_toman, lang)} <small>{t("prPerMonth")}</small>
+        </strong>
+        {plan.vat_toman && <span className="note">{fill(t("prVat"), { amount: formatWhole(plan.vat_toman, lang) })}</span>}
+        {plan.hourly_toman && <span className="note">{fill(t("pzHourly"), { amount: formatWhole(plan.hourly_toman, lang) })}</span>}
+      </div>
+      {plan.source_url && (
+        <p className="pr-source">
+          {t("prSource")}:{" "}
+          <a href={plan.source_url} rel="noopener noreferrer" dir="ltr">
+            {host(plan.source_url)}
+          </a>
+          {plan.read_on && <> · {fill(t("prReadOn"), { date: day(plan.read_on, lang) })}</>}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/** Container platforms: grouped by CPU, never ranked against servers or across a size. */
+function PaasView({ paas }: { paas: Paas }) {
+  const { t, lang } = useT();
+  const cpus = [...new Set(paas.plans.map((p) => p.cpu))];
+  const name = (id: string) => (lang === "fa" ? paas.providers[id].name_fa : paas.providers[id].name_en);
+  return (
+    <section className="pr-results pz" aria-labelledby="pz-title">
+      <h2 id="pz-title">{t("pzTitle")}</h2>
+      <p className="pz-lead">{t("pzLead")}</p>
+      {cpus.map((cpu) => (
+        <div key={cpu} className="pz-group">
+          <h3 className="pz-group-title">{fill(t("pzGroup"), { cpu: fraction(cpu, lang) })}</h3>
+          <ol className="pr-offers" data-picked>
+            {paas.plans
+              .filter((p) => p.cpu === cpu)
+              .map((p, i) => (
+                <PaasRow key={`${p.provider_id}-${p.plan}`} plan={p} order={i} paas={paas} />
+              ))}
+          </ol>
+        </div>
+      ))}
+      {paas.disks.length > 0 && (
+        <div className="pz-disks">
+          <h3 className="pz-group-title">{t("pzDisksTitle")}</h3>
+          <div className="pz-table-wrap">
+            <table className="pz-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("pzColProvider")}</th>
+                  <th scope="col">{t("pzColDisk")}</th>
+                  <th scope="col">{t("pzColRegion")}</th>
+                  <th scope="col">{t("pzColRate")}</th>
+                  <th scope="col">{t("pzColSize")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paas.disks.map((d) => (
+                  <tr key={`${d.provider_id}-${d.cluster}-${d.name_fa}`}>
+                    <td>{name(d.provider_id)}</td>
+                    <td>
+                      <bdi>{d.name_fa}</bdi>
+                    </td>
+                    <td>
+                      {lang === "fa" ? (d.region_fa ?? d.region) : d.region}
+                      {d.cluster && (
+                        <>
+                          {" · "}
+                          <bdi>{d.cluster}</bdi>
+                        </>
+                      )}
+                    </td>
+                    <td className="num">{formatWhole(d.toman_per_gib_month, lang)}</td>
+                    <td>
+                      {d.min_gib !== null && d.max_gib !== null
+                        ? fill(t("pzSizeRange"), { min: formatWhole(String(d.min_gib), lang), max: formatWhole(String(d.max_gib), lang) })
+                        : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      <p className="note pr-scope">{t("pzScope")}</p>
+    </section>
+  );
+}
+
 /** The sizes of a plan that moved with its price, in words: "memory 32 to 16". */
 function specText(row: ChangeRow, t: (k: Key) => string, lang: Lang): string {
   const was = row.was ?? {};
@@ -564,10 +734,13 @@ function ChangesView({ changes }: { changes: Changes }) {
   );
 }
 
-/** Which part of the page an address asks for: ?view=changes, or the #changes that older links carry. */
+/** Which part of the page an address asks for: ?view=changes (or the #changes that older links carry), ?view=paas. */
 function viewFromAddress(): View {
-  return new URLSearchParams(window.location.search).get("view") === "changes" || window.location.hash === "#changes" ? "changes" : "prices";
+  const v = new URLSearchParams(window.location.search).get("view");
+  return v === "changes" || window.location.hash === "#changes" ? "changes" : v === "paas" ? "paas" : "prices";
 }
+const VIEW_ORDER: View[] = ["prices", "paas", "changes"];
+const TAB_LABEL: Record<View, Key> = { prices: "prTabPrices", paas: "prTabPaas", changes: "prTabChanges" };
 
 export function Prices() {
   const { t, lang, setLang } = useT();
@@ -581,11 +754,13 @@ export function Prices() {
   const [moved, setMoved] = useState<"fwd" | "back" | null>(null);
   // the sections under the list wait for it, so they rise as they scroll in rather than while it loads
   useReveal(table !== null || failed);
+  // the tabs there is something to show in: the container platforms and the changes are extras
+  const views = VIEW_ORDER.filter((v) => v === "prices" || (v === "paas" ? !!table?.paas?.plans.length : changes !== null));
 
   // the address names the part on screen, so a link to the changes opens the changes
   const show = (next: View) => {
     if (next === view) return;
-    const dir = next === "changes" ? "fwd" : "back";
+    const dir = VIEW_ORDER.indexOf(next) > VIEW_ORDER.indexOf(view) ? "fwd" : "back";
     const change = () => {
       setView(next);
       setSwitched(true);
@@ -595,8 +770,8 @@ export function Prices() {
       setMoved(dir);
     }
     const params = new URLSearchParams(window.location.search);
-    if (next === "changes") params.set("view", "changes");
-    else params.delete("view");
+    if (next === "prices") params.delete("view");
+    else params.set("view", next);
     window.history.replaceState(null, "", `?${params}`);
   };
 
@@ -650,11 +825,11 @@ export function Prices() {
           {table && <p className="note">{fill(t("prCatalogDate"), { date: day(table.catalog_date, lang) })}</p>}
         </div>
 
-        {changes && (
+        {views.length > 1 && (
           <div className="pr-tabs" role="tablist" aria-label={t("prTabsLabel")}>
-            {(["prices", "changes"] as View[]).map((v) => (
+            {views.map((v) => (
               <button key={v} type="button" role="tab" className="pr-tab" aria-selected={view === v} onClick={() => show(v)}>
-                {t(v === "prices" ? "prTabPrices" : "prTabChanges")}
+                {t(TAB_LABEL[v])}
                 {view === v && <span className="pr-tab-ink" aria-hidden />}
               </button>
             ))}
@@ -664,6 +839,10 @@ export function Prices() {
         {view === "changes" && changes ? (
           <div className="pr-panel" key="changes" data-dir={moved ?? undefined} data-switched={switched || undefined}>
             <ChangesView changes={changes} />
+          </div>
+        ) : view === "paas" && table?.paas?.plans.length ? (
+          <div className="pr-panel" key="paas" data-dir={moved ?? undefined} data-switched={switched || undefined}>
+            <PaasView paas={table.paas} />
           </div>
         ) : table ? (
           <div className="pr-panel" key="prices" data-dir={moved ?? undefined} data-switched={switched || undefined}>

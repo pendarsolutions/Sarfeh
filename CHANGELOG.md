@@ -7,6 +7,15 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **Container platforms (PaaS) on the price page, in a tab of their own** (`?view=paas`), never ranked against
+  servers: an app there runs in a container, with no root and no IP of its own. Plans are grouped by vCPUs and not
+  ranked, since plans with the same vCPUs differ in memory. The tab lists Liara's PaaS plans (Basic service level,
+  disk included, traffic terms not published) and **PaastaCloud** (پاستاکلود), new: five app plans (Basic 250m CPU /
+  256 MiB, 390,000 a month, to Ultra 4 cores / 8 GiB, 4,990,000), read from its pricing page. Its plans cost the same
+  in every region; traffic has no separate charge, each plan states a network speed (20 Mbps, Ultra 50), and
+  persistent disk is bought apart, per GiB by region, which the tab lists (20,000 to 40,000 a month). VAT and CPU
+  class aren't stated. `prices.json` has a `paas` part; the server table and its provider list are unchanged.
+
 - **A Mahan Cloud test server** on the performance page: 2 vCPU, 4 GB, 40 GB (the size of SSD40-4-2-200), paid
   with credit Mahan Cloud gave, which the page says. `setup_bench_server.sh` now adds the results user to a
   server whose SSH lets in only listed users (Mahan's image allows only root), keeping the others allowed.
