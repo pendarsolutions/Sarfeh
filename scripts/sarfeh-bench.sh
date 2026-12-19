@@ -400,6 +400,12 @@ if read("ping.list") or read("downloads") or read("sites") or read("uploads"):
         text = read("ping." + re.sub(r"[^a-zA-Z0-9.]", "_", host)) or ""
         m = re.search(r"= ([\d.]+)/([\d.]+)/([\d.]+)/([\d.]+) ms", text)
         loss = num(r"([\d.]+)% packet loss", text)
+        if re.search(r"operation not permitted|permission denied|socket: ", text, re.IGNORECASE):
+            # this machine may not ping at all (a container without the raw-socket permission): not measured,
+            # which is not the same as pings lost on the way
+            lat.append({"name": name, "host": host, "answered": False, "not_permitted": True, "avg_ms": None,
+                        "max_ms": None, "jitter_ms": None, "loss_percent": None})
+            continue
         lat.append({"name": name, "host": host, "answered": bool(m),
                     "avg_ms": float(m.group(2)) if m else None, "max_ms": float(m.group(3)) if m else None,
                     "jitter_ms": float(m.group(4)) if m else None, "loss_percent": loss if loss is not None else 100.0})

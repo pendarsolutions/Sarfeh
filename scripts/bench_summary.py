@@ -92,7 +92,8 @@ def figures(network_rows: list[tuple[str, str, str, bool, list[float]]], runs: l
 
 
 def network(runs: list[dict[str, Any]]) -> list[tuple[str, str, str, bool, list[float]]]:
-    """Each latency target and download source as figures of its own. A ping that got no answer counts as lost."""
+    """Each latency target and download source as figures of its own. A ping that got no answer counts as lost; one
+    the machine wasn't allowed to send (not_permitted) isn't counted at all."""
     latency: dict[str, list[float]] = {}
     loss: dict[str, list[float]] = {}
     speed: dict[str, list[float]] = {}
@@ -100,6 +101,8 @@ def network(runs: list[dict[str, Any]]) -> list[tuple[str, str, str, bool, list[
     for r in runs:
         net = r.get("network") or {}
         for x in net.get("latency", []):
+            if x.get("not_permitted"):
+                continue  # this machine may not ping (a container): not measured, not lost
             loss.setdefault(x["name"], []).append(float(x.get("loss_percent", 100.0)))
             if x.get("answered") and x.get("avg_ms") is not None:
                 latency.setdefault(x["name"], []).append(float(x["avg_ms"]))

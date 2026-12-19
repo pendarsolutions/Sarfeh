@@ -52,6 +52,16 @@ def test_a_failed_download_counts_as_nothing_and_an_unanswered_ping_as_lost(tmp_
     assert f["Ping TCI (DNS)"]["runs"] == 2 and f["Packet loss TCI (DNS)"]["max"] == 100.0
 
 
+def test_a_ping_the_machine_may_not_send_is_not_counted_as_lost(tmp_path):
+    # a container without the raw-socket permission: "ping: Operation not permitted" (PaastaCloud, 2026-12-19)
+    refused = result("a", "2026-12-01T00:00:00Z", 400)
+    refused["network"]["latency"] = [{"name": "TCI (DNS)", "host": "217.218.155.155", "answered": False,
+                                      "not_permitted": True, "avg_ms": None, "loss_percent": None}]
+    write(tmp_path, [refused])
+    f = bench.summarize(bench.load([tmp_path]))["servers"]["a"]["figures"]
+    assert "Ping TCI (DNS)" not in f and "Packet loss TCI (DNS)" not in f
+
+
 def test_quick_runs_and_other_files_are_left_out(tmp_path, capsys):
     write(tmp_path, [result("a", "2026-12-01T00:00:00Z", 400), result("a", "2026-12-01T01:00:00Z", 10, quick=True)])
     (tmp_path / "notes.json").write_text('{"hello": 1}', encoding="utf-8")
