@@ -2096,6 +2096,331 @@ ul.plain {
 .pf-table td {
   font-variant-numeric: normal;
 }
+/* a server's column head: its logo over its name, so six columns stay narrow */
+.pf-col {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  white-space: normal;
+  text-align: center;
+  font: var(--type-caption);
+}
+.pf-why {
+  max-inline-size: 72ch;
+  margin: 0;
+}
+
+/* which servers are shown, and chart or table */
+.pf-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  min-inline-size: 0;
+}
+.pf-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+.pf-control-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3) var(--spacing-6);
+}
+.pf-control-label {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--color-ink-muted);
+}
+.pf-chip span {
+  gap: var(--spacing-2);
+  padding-inline: var(--spacing-3) var(--spacing-4);
+}
+/* a picked server is a raised chip, not a solid one: six solid chips would outshout the charts under them */
+.pf-chip input:checked + span {
+  background: var(--color-surface-raised);
+  border-color: var(--color-ink-action);
+  color: var(--color-ink-default);
+}
+/* an unpicked server reads as off: its logo greyed, its name muted */
+.pf-chip input:not(:checked) + span {
+  color: var(--color-ink-muted);
+  border-style: dashed;
+}
+.pf-chip input:not(:checked) + span .logo-tile {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.pf-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+}
+.pf-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.pf-key-bar {
+  display: inline-block;
+  inline-size: calc(var(--brick-w) * 2 + var(--brick-gap));
+  block-size: var(--spacing-3);
+}
+.pf-key-tick {
+  display: inline-block;
+  inline-size: 2px;
+  block-size: var(--spacing-5);
+  border-radius: 1px;
+  background: var(--color-ink-default);
+}
+
+/* the section links, held at the top while the page scrolls; sideways on a phone */
+.pf-jump {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  gap: var(--spacing-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-block: calc(var(--spacing-4) * -1);
+  padding-block: var(--spacing-2);
+  background: var(--color-surface-page);
+  border-block-end: 1px solid var(--color-line-default);
+}
+.pf-jump::-webkit-scrollbar {
+  display: none;
+}
+.pf-jump a {
+  flex: none;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-control);
+  font: var(--type-label);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-quick) var(--ease-standard), background-color var(--duration-quick) var(--ease-standard);
+}
+.pf-jump a:hover {
+  color: var(--color-ink-default);
+  background: var(--color-surface-sunken);
+}
+.pf-jump a[aria-current="true"] {
+  color: var(--color-ink-on-action);
+  background: var(--color-action-default);
+}
+.pf-jump a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+/* a section reached from a link lands under the held links, not behind them */
+.pf-group {
+  scroll-margin-block-start: calc(var(--control-md) + var(--spacing-4));
+}
+
+/* a measure drawn: a card, its name and unit and which way is better, then a bar per server */
+.pf-measures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(25rem, 100%), 1fr));
+  gap: var(--spacing-3);
+}
+.pf-measure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+  padding: var(--spacing-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+}
+.pf-measure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-1) var(--spacing-3);
+}
+.pf-m-name {
+  font: var(--type-label);
+  color: var(--color-ink-default);
+}
+.pf-m-meta {
+  display: inline-flex;
+  gap: var(--spacing-3);
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+/* finer bricks than the brand's chart: a bar here may be only a few centimetres long on a phone */
+.pf-measure {
+  --brick-w: var(--spacing-2);
+}
+.pf-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-row {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 4.25rem;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-block-size: calc(var(--spacing-8));
+  padding-inline: var(--spacing-2);
+  margin-inline: calc(var(--spacing-2) * -1);
+  border-radius: var(--radius-control);
+  transition: background-color var(--duration-quick) var(--ease-standard);
+}
+/* where the rows can share columns, names and figures take only the room they need, and the bars the rest */
+@supports (grid-template-columns: subgrid) {
+  .pf-rows {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr) max-content;
+  }
+  .pf-row {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .pf-who {
+    max-inline-size: 9rem;
+  }
+}
+.pf-row:hover,
+.pf-row.is-tipped {
+  background: var(--color-surface-sunken);
+}
+.pf-who {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-inline-size: 0;
+  font: var(--type-body-small);
+  white-space: nowrap;
+}
+.pf-who > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-who .logo-tile {
+  flex: none;
+}
+.pf-track {
+  position: relative;
+  block-size: var(--spacing-3);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-line-default) 55%, transparent);
+}
+.pf-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--w);
+  border-start-end-radius: 2px;
+  border-end-end-radius: 2px;
+  transition: inline-size var(--duration-slow) var(--ease-standard);
+}
+/* the bad end of the week: a thin mark a little taller than the bar, ringed in the card's colour so it shows on it */
+.pf-tick {
+  position: absolute;
+  inset-block: calc(var(--spacing-1) * -1);
+  inset-inline-start: var(--at);
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  border-radius: 1px;
+  background: var(--color-ink-default);
+  box-shadow: 0 0 0 2px var(--color-surface-raised);
+  transition: inset-inline-start var(--duration-slow) var(--ease-standard);
+}
+.pf-row:hover .pf-tick,
+.pf-row.is-tipped .pf-tick {
+  box-shadow: 0 0 0 2px var(--color-surface-sunken);
+}
+.pf-val {
+  font: var(--type-body-small);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.pf-none {
+  grid-column: 2 / -1;
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+}
+.pf-tip {
+  transform: translate(-50%, calc(-100% - var(--spacing-3)));
+}
+
+/* the services grid: a problem is shaded, with its own mark; what works stays plain */
+.pf-grid th[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 9ch;
+  background: var(--color-surface-sunken);
+}
+.pf-grid th[scope="col"] {
+  text-align: center;
+  vertical-align: bottom;
+}
+.pf-grid td {
+  padding: var(--spacing-1);
+  text-align: center;
+}
+.pf-s {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-inline-size: 4.5rem;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-control);
+  font: var(--type-body-small);
+}
+.pf-s-main {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.pf-s-mark {
+  font-weight: var(--font-weight-bold);
+}
+.pf-s-sub {
+  font: var(--type-caption);
+  white-space: nowrap;
+}
+.pf-s-ok .pf-s-mark {
+  color: var(--color-success-text);
+}
+.pf-s-warn {
+  background: var(--color-warning-surface);
+  color: var(--color-warning-text);
+}
+.pf-s-bad {
+  background: var(--color-danger-surface);
+  color: var(--color-danger-text);
+}
+.pf-s-none {
+  color: var(--color-ink-muted);
+}
+.pf-s-key {
+  min-inline-size: 0;
+}
+.pf-grid-wrap + .pf-key {
+  font: var(--type-caption);
+}
 
 /* ---------- static pages (scripts/static_pages.py): a page per server size and per provider, written on the server
    from prices.json for search engines, in the price page's frame; the same frame is the price page's first content */
@@ -2966,6 +3291,21 @@ ul.plain {
   }
   .pf-group[data-in="load"] tbody tr {
     animation-delay: calc(var(--duration-slow) * 3 + var(--duration-stagger) * (4 + min(var(--i, 0), 12)));
+  }
+  /* a measure's bars are laid in reading direction as it rises, one server after the other; then the bad-end marks */
+  .pf-group[data-in] .pf-fill {
+    animation: lay-bar var(--duration-brand) var(--ease-enter) backwards;
+    animation-delay: calc(var(--duration-stagger) * (4 + var(--i, 0)));
+  }
+  .pf-group[data-in] .pf-tick {
+    animation: fade-in var(--duration-slow) var(--ease-enter) backwards;
+    animation-delay: calc(var(--duration-brand) + var(--duration-stagger) * (4 + var(--i, 0)));
+  }
+  .pf-group[data-in="load"] .pf-fill {
+    animation-delay: calc(var(--duration-slow) * 3 + var(--duration-stagger) * (4 + var(--i, 0)));
+  }
+  .pf-group[data-in="load"] .pf-tick {
+    animation-delay: calc(var(--duration-slow) * 3 + var(--duration-brand) + var(--duration-stagger) * (4 + var(--i, 0)));
   }
   /* what answers the visitor (a message, a field's problem) comes in rather than just appearing */
   .sb-main .sb-notice,

@@ -80,6 +80,12 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Changed
 
+- **The performance page draws each measure instead of tabling it.** Every measure is a card with a bar per server
+  (its typical value) and a thin mark at the bad end of its week, says its unit and which way is better, and gives
+  the exact figures on a tap or under the pointer; servers keep the same order on every card, which is the data's,
+  not a ranking. Servers can be narrowed to the ones being weighed (`?servers=a,b`, so a comparison can be shared),
+  the section links stay at the top of the screen, the developer services are a grid that shades only problems,
+  and the former tables are one switch away (`?view=table`). Nothing sideways to scroll on a phone.
 - **ArvanCloud's prices read again** on 2026-12-16 (`data/price-files/arvancloud-2026-12-16.json`), from its page saved
   in a person's own browser: traffic entering an Iranian cloud server beyond the free 250 GB a month went up, from
   1,800 / 1,200 / 1,050 Toman a GB to 2,500 / 1,700 / 1,500 (up to 10 TB / to 100 TB / beyond). Every other price was
