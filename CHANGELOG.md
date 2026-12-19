@@ -80,6 +80,13 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Changed
 
+- **"Right now" in the admin panel** (`/sarfeh/admin/visits/live.html`, and a count beside its link on the price
+  submissions page): who opened a page in the last 5 and 30 minutes, a column a minute, what they are on, where they
+  came from, and each visitor as a row of the pages they opened, refreshed every 20 seconds by
+  `sarfeh-stats-live.service` (`stats.py --live`), which reads the log nginx is still writing. No address and not
+  even the day's hash reaches the page; the state keeps 30 minutes of hashed lines for it, and the owner is left out.
+- **Visits count every page of the site**: the performance page, the submission form, the documentation and the
+  plain size and provider pages were not counted before 19 December 2026, only the home and price pages.
 - **The performance page draws each measure instead of tabling it.** Every measure is a card with a bar per server
   (its typical value) and a thin mark at the bad end of its week, says its unit and which way is better, and gives
   the exact figures on a tap or under the pointer; servers keep the same order on every card, which is the data's,

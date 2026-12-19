@@ -438,6 +438,8 @@ const S = {
   adNavLabel: ["بخش مدیریت", "Admin"],
   adNavSubmissions: ["درخواست‌های ثبت قیمت", "Price submissions"],
   adNavVisits: ["بازدیدها", "Visits"],
+  adNavLive: ["الان در سایت", "Right now"],
+  adNavLiveCount: ["{n} نفر در ۵ دقیقه گذشته", "{n} in the last 5 minutes"],
   adEmailOff: [
     "ارسال ایمیل راه‌اندازی نشده: درخواست‌ها تأییدنشده می‌رسند و دلیل رد به ارائه‌دهنده ایمیل نمی‌شود.",
     "Email isn't set up: requests arrive unconfirmed, and rejection notes aren't emailed.",

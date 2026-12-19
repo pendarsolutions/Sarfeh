@@ -17,6 +17,9 @@ export const PERFORMANCE_JSON = `${BASE}performance.json`;
 /** the owner's pages, behind the password: price submissions, and the visit counts deploy/sarfeh-site/stats.py writes */
 export const ADMIN = `${BASE}admin/`;
 export const ADMIN_VISITS = `${BASE}admin/visits/`;
+/** who opened a page in the last minutes (stats.py --live), and its figures */
+export const ADMIN_LIVE = `${BASE}admin/visits/live.html`;
+export const ADMIN_LIVE_JSON = `${BASE}admin/visits/live.json`;
 export const PRICES_JSON = `${BASE}prices.json`;
 /** where providers put their prices (src/Submit.tsx), and the submit service behind it (docs/provider-submissions.md) */
 export const SUBMIT = `${BASE}submit/`;

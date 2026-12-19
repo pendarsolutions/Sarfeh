@@ -143,7 +143,8 @@ def test_the_panel_shows_the_counts_and_carries_no_inline_script(tmp_path):
     state["github"] = {"now": {"stars": 7, "forks": 1, "issues": 2, "installer": 12, "bundle": 3},
                        "releases": [{"tag": "v0.4.0", "installer": 12, "bundle": 3}]}
     stats.write_panel(state, now, tmp_path)
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["all.html", "index.html", "panel.js", "week.html"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["all.html", "index.html", "live.html", "live.js", "panel.js",
+                                                          "week.html"]
     page = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert "<b>3</b>" in page and "1 visitor today" in page  # three in the period, one of them today
     assert "LinkedIn" in page and "evil.example" in page and "4 vCPU, 8 GB memory, 100 GB disk" in page
@@ -153,6 +154,12 @@ def test_the_panel_shows_the_counts_and_carries_no_inline_script(tmp_path):
     assert 'href="index.html" aria-current="page"' in page
     # served at /sarfeh/admin/visits/, with the admin bar back to the price submissions at /sarfeh/admin/
     assert '<a href="../">Price submissions</a><a href="./" aria-current="page">Visits</a>' in page
+    assert '<a href="live.html">Right now</a>' in page
+    live = (tmp_path / "live.html").read_text(encoding="utf-8")
+    assert '<a href="live.html" aria-current="page">Right now</a>' in live and '<script src="live.js" defer>' in live
+    assert re.findall(r"<script(?![^>]*\bsrc=)", live) == []
+    # the live page's script draws what it reads with the DOM, never as markup
+    assert "innerHTML" not in (tmp_path / "live.js").read_text(encoding="utf-8")
 
 
 def test_github_is_read_at_most_once_an_hour_and_a_failure_keeps_the_last_figures():
@@ -195,3 +202,75 @@ def test_the_log_is_taken_from_nginx_and_put_back_if_nginx_doesnt_answer(tmp_pat
     assert stats.take_log(log, "sarfeh-site") == taken  # a run cut short finishes that file first
     taken.unlink()
     assert stats.take_log(log, "sarfeh-site") is None  # nothing was logged
+
+
+def test_every_page_of_the_site_is_counted_and_no_file_it_loads_is():
+    c = counted(line("/sarfeh/performance/"), line("/sarfeh/submit/", ip="9.9.9.0"),
+                line("/sarfeh/docs/", ip="8.8.8.0"), line("/sarfeh/docs/pricing-model", ip="8.8.8.0"),
+                line("/sarfeh/prices/4-8-100/", ip="7.7.7.0"),  # a plain page a search engine sends people to
+                line("/sarfeh/docs/assets/app.js"), line("/sarfeh/performance.json"), line("/sarfeh/logos/liara.png"))
+    assert c["visitors"] == 4
+    assert c["views"] == {"performance": 1, "submit": 1, "docs": 2, "prices": 1}
+
+
+NOW = datetime(2026, 11, 21, 8, 30, tzinfo=UTC)  # NOON
+
+
+def at(minutes_ago, seconds=0):
+    return (NOW - stats.timedelta(minutes=minutes_ago, seconds=seconds)).isoformat()
+
+
+def test_right_now_shows_who_opened_a_page_lately_and_nothing_that_tells_who_they_are():
+    state = stats.new_state()
+    stats.ingest(state, [
+        line(PRICES + "?cpu=4&ram=8&disk=100", t=at(3), ref="https://www.linkedin.com/feed/"),
+        line(PRICES, t=at(2)), line(PRICES, t=at(2, 30)), line("/sarfeh/performance/", t=at(1)),  # here now
+        line(HOME, ua=PHONE, ip="9.9.9.0", t=at(20)),  # in the last half hour, not now
+        line(HOME, ip="8.8.8.0", t=at(40)),  # too long ago
+        line(PRICES, ip="7.7.7.0", t=at(4)), line("/sarfeh/admin/", ip="7.7.7.0", t=at(1)),  # the owner
+        line(PRICES, ua="TelegramBot (like TwitterBot)", t=at(3)),
+    ])
+    out = stats.live(state, NOW)
+    assert (out["here"], out["visitors"], out["views"]) == (1, 2, 5)
+    assert out["reading"] == [["Performance", 1]] and out["devices"] == [["Computer", 1], ["Phone", 1]]
+    first, second = out["people"]
+    assert first["here"] and first["pages"] == ["Price comparison ×3", "Performance"] and first["src"] == "LinkedIn"
+    assert first["size"] == "4 vCPU, 8 GB memory, 100 GB disk" and first["country"] == "Iran"
+    assert not second["here"] and second["pages"] == ["Home page"] and second["device"] == "Phone"
+    assert out["previews"][0]["app"] == "Telegram"
+    # one visitor in each of the last three minutes, the phone twenty minutes ago
+    assert len(out["minutes"]) == 30 and out["minutes"][-3:] == [1, 1, 1] and out["minutes"][10] == 1
+    assert sum(out["minutes"]) == 4
+    shown = json.dumps(out)
+    assert "5.160" not in shown and "Mozilla" not in shown
+    assert not any(r.get("who") and r["who"] in shown for r in state["recent"])  # not even the day's hash
+
+
+def test_the_owner_is_taken_off_right_now_including_what_they_opened_before():
+    state = stats.new_state()
+    stats.ingest(state, [line(PRICES, t=at(5)), line("/sarfeh/admin/visits/live.json", t=at(4)), line(HOME, t=at(1))])
+    assert stats.live(state, NOW)["visitors"] == 0 and state["recent"] == []
+
+
+def test_only_the_last_half_hour_is_kept_for_right_now():
+    state = stats.new_state()
+    stats.ingest(state, [line(t=at(45)), line(t=at(31)), line(ip="9.9.9.0", t=at(29))])
+    stats.prune_recent(state, NOW)
+    assert [r["t"] for r in state["recent"]] == [datetime.fromisoformat(at(29)).isoformat(timespec="seconds")]
+
+
+def test_the_live_reader_reads_the_log_without_taking_it_or_counting_it(tmp_path):
+    (tmp_path / "state").mkdir()
+    (tmp_path / "logs").mkdir()
+    state = stats.new_state()
+    stats.ingest(state, [line(t=at(12))])  # counted by the ten-minute run, kept for the live view
+    saved = json.dumps(state)
+    (tmp_path / "state" / "stats.json").write_text(saved, encoding="utf-8")
+    log = line("/sarfeh/performance/", ip="9.9.9.0", ua=PHONE, t=at(0, 20)) + "\n"
+    (tmp_path / "logs" / "access.log").write_text(log, encoding="utf-8")
+    out = stats.write_live(tmp_path, NOW)
+    assert (out["here"], out["visitors"]) == (1, 2)
+    assert json.loads((tmp_path / "stats" / "live.json").read_text(encoding="utf-8"))["visitors"] == 2
+    # nginx keeps its log and the state is as the count left it: the ten-minute run counts what was read here
+    assert (tmp_path / "logs" / "access.log").read_text(encoding="utf-8") == log
+    assert (tmp_path / "state" / "stats.json").read_text(encoding="utf-8") == saved

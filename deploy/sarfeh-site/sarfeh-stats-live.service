@@ -1,0 +1,15 @@
+[Unit]
+Description=Sarfeh: who is on the website right now, for the owner's panel (stats.py --live, every 20 seconds)
+After=docker.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/sarfeh
+ExecStart=/usr/bin/python3 /home/ubuntu/sarfeh/stats.py --dir /home/ubuntu/sarfeh --live --every 20
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

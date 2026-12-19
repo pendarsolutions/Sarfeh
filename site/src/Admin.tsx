@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatWhole, localizeDigits } from "./format";
-import { ADMIN, ADMIN_VISITS } from "./links";
+import { ADMIN, ADMIN_LIVE, ADMIN_LIVE_JSON, ADMIN_VISITS } from "./links";
 import { PlanTable, Shell } from "./Shell";
 import { useT, type Key } from "./strings";
 import {
@@ -487,6 +487,20 @@ export function Admin() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(refresh, [refresh]);
+  // how many are on the site, beside the link to who they are: read again every half minute while the page is shown
+  const [here, setHere] = useState<number | null>(null);
+  useEffect(() => {
+    const read = () => {
+      if (document.hidden) return;
+      fetch(ADMIN_LIVE_JSON, { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ here: number }>) : null))
+        .then((d) => setHere(d && typeof d.here === "number" ? d.here : null))
+        .catch(() => setHere(null));
+    };
+    read();
+    const id = window.setInterval(read, 30000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const show = (id: string | null) => {
     setOpen(id);
@@ -508,6 +522,14 @@ export function Admin() {
           {t("adNavSubmissions")}
         </a>
         <a href={ADMIN_VISITS}>{t("adNavVisits")}</a>
+        <a href={ADMIN_LIVE}>
+          {t("adNavLive")}
+          {here !== null && (
+            <span className={`badge${here > 0 ? " badge-good" : ""}`} title={fill(t("adNavLiveCount"), { n: n(here) })}>
+              {n(here)}
+            </span>
+          )}
+        </a>
       </nav>
       <div className="pr-head">
         <h1>{t("adTitle")}</h1>

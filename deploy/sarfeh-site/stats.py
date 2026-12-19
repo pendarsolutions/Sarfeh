@@ -6,6 +6,10 @@ what is in it to the counts in state/stats.json, deletes it, and writes the pane
 serves at /sarfeh/admin/visits/ beside the price submissions page (/sarfeh/admin/). Nothing runs in a visitor's
 browser and no cookie is set.
 
+Who is on the site right now: sarfeh-stats-live.service runs this with --live, which every 20 seconds reads the log
+not yet counted (without taking it) on top of the last 30 minutes kept in the state, and writes stats/live.json for
+the panel's "Right now" page. With no script on the pages, "on the site" means "opened a page in the last minutes".
+
 What is kept is counts per day. To count a person once a day, a visitor is the pair (address without its last part,
 browser), hashed with a random key that is thrown away when the day ends: the counts can't be traced back to anyone,
 or joined from one day to the next. Automated requests are counted apart. So are the owner's own visits: whoever
@@ -37,8 +41,12 @@ SITE_HOST = "pendarsolutions.ir"
 BASE = "/sarfeh/"
 REPO = "pendarsolutions/Sarfeh"
 CONTAINER = "sarfeh-site"
-PAGES = {BASE: "home", BASE + "prices/": "prices"}
-PAGE_NAMES = {"prices": "Price comparison", "home": "Home page"}
+PAGES = {BASE: "home", BASE + "prices/": "prices", BASE + "performance/": "performance", BASE + "submit/": "submit"}
+PAGE_NAMES = {"prices": "Price comparison", "home": "Home page", "performance": "Performance",
+              "submit": "Price submission form", "docs": "Documentation"}
+#: how long the live view looks back, and what counts as on the site now
+LIVE_WINDOW = timedelta(minutes=30)
+NOW_WINDOW = timedelta(minutes=5)
 #: the owner's pages, behind the password: opening one marks that visitor as the owner for the day (stats/ is where
 #: the panel was until 2026-11-29; it now redirects)
 OWNER_PATHS = (BASE + "admin/", BASE + "api/admin/", BASE + "stats/")
@@ -127,6 +135,20 @@ def source(referer: str) -> str | None:
     return host[:60] if re.fullmatch(r"[a-z0-9.-]+", host) else ""
 
 
+def page_of(path: str) -> str | None:
+    """Which of the site's pages a path is: a page someone reads, never a file one loads (a script, an image, data)."""
+    if path in PAGES:
+        return PAGES[path]
+    last = path.rsplit("/", 1)[-1]
+    is_page = "." not in last or last.endswith(".html")
+    if path.startswith(BASE + "docs/") and not path.startswith(BASE + "docs/assets/") and is_page:
+        return "docs"
+    # the plain page of one size or one provider (scripts/static_pages.py), where a search engine sends people
+    if path.startswith(BASE + "prices/") and path.endswith("/"):
+        return "prices"
+    return None
+
+
 def size_asked(query: str) -> str | None:
     """The server size named in a link to the price page, such as "4-8-100", when someone opened a shared one."""
     q = parse_qs(query)
@@ -141,7 +163,17 @@ def size_asked(query: str) -> str | None:
 
 
 def new_state() -> dict[str, Any]:
-    return {"version": 1, "days": {}, "open": {}, "github": {}}
+    return {"version": 1, "days": {}, "open": {}, "github": {}, "recent": []}
+
+
+def _recent(state: dict[str, Any], hit: dict[str, Any], **what: Any) -> None:
+    """A line for the live view: when, and what, with the visitor only as the day's hash. Kept for LIVE_WINDOW."""
+    state.setdefault("recent", []).append({"t": hit["time"].astimezone(UTC).isoformat(timespec="seconds"), **what})
+
+
+def prune_recent(state: dict[str, Any], now: datetime) -> None:
+    since = now - LIVE_WINDOW
+    state["recent"] = [r for r in state.get("recent", []) if datetime.fromisoformat(r["t"]) >= since]
 
 
 def record(state: dict[str, Any], hit: dict[str, Any]) -> None:
@@ -157,18 +189,21 @@ def record(state: dict[str, Any], hit: dict[str, Any]) -> None:
 
     if path.startswith(OWNER_PATHS):
         day["visitors"].setdefault(who, {})["owner"] = True
+        # nor are they on the live view: what they opened earlier in its window goes too
+        state["recent"] = [r for r in state.get("recent", []) if r.get("who") != who]
         return
     if path == BASE + "prices.json":
         # the price page fetches it too, and names itself as the referrer; anything else read the open data directly
         if source(hit["referer"]) is not None and not CRAWLER.search(ua):
             day["data"] += 1
         return
-    page = PAGES.get(path)
+    page = page_of(path)
     if page is None:
         return
     app = preview_app(ua)
     if app:
         day["previews"][app] = day["previews"].get(app, 0) + 1
+        _recent(state, hit, preview=app, page=page)
         return
     if not ua or AUTOMATED.search(ua):
         day["automated"] += 1
@@ -187,6 +222,8 @@ def record(state: dict[str, Any], hit: dict[str, Any]) -> None:
     asked = size_asked(parts.query) if page == "prices" and arriving else None
     if asked:
         v["sizes"] = [asked]
+    if not v.get("owner"):
+        _recent(state, hit, who=who, page=page, src=src, cc=v["cc"], dev=v["dev"], **({"size": asked} if asked else {}))
 
 
 def _count(into: dict[str, int], key: str, n: int = 1) -> None:
@@ -262,6 +299,115 @@ def days_between(state: dict[str, Any], first: date, last: date) -> list[tuple[d
     return out
 
 
+# --------------------------------------------------------------------------- right now
+
+
+def _named(counts: dict[str, int], names: dict[str, str]) -> list[list[Any]]:
+    return [[names.get(k, k) or names.get("", "?"), v] for k, v in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
+
+
+def _trail(pages: list[str]) -> list[str]:
+    """The pages a visitor opened, in order, a page opened again straight after itself shown once with a count."""
+    out: list[list[Any]] = []
+    for page in pages:
+        if out and out[-1][0] == page:
+            out[-1][1] += 1
+        else:
+            out.append([page, 1])
+    return [PAGE_NAMES.get(p, p) + (f" ×{k}" if k > 1 else "") for p, k in out]
+
+
+def live(state: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Who opened a page in the last LIVE_WINDOW, for the panel's "Right now": each visitor only as a row, never with
+    anything that could tell who they are (not even the day's hash)."""
+    since, here_since = now - LIVE_WINDOW, now - NOW_WINDOW
+    seen: set[tuple[Any, ...]] = set()
+    rows: list[tuple[datetime, dict[str, Any]]] = []
+    for r in state.get("recent", []):
+        t = datetime.fromisoformat(r["t"])
+        key = (r["t"], r.get("who"), r.get("page"), r.get("preview"))
+        # a line can be read twice while the ten-minute run hands the log over; a time ahead of ours is no visit
+        if since <= t <= now + timedelta(minutes=1) and key not in seen:
+            seen.add(key)
+            rows.append((t, r))
+    rows.sort(key=lambda tr: tr[0])
+    people: dict[str, dict[str, Any]] = {}
+    previews = []
+    for t, r in rows:
+        if "preview" in r:
+            previews.append({"t": r["t"], "app": r["preview"], "page": PAGE_NAMES.get(r.get("page", ""), "")})
+            continue
+        p = people.setdefault(r["who"], {"first": t, "last": t, "times": [], "pages": [], "src": None,
+                                         "cc": r.get("cc", ""), "dev": r.get("dev", "desktop"), "size": None})
+        p["last"] = t
+        p["times"].append(t)
+        p["pages"].append(r["page"])
+        if p["src"] is None and r.get("src") is not None:
+            p["src"] = r["src"]
+        p["size"] = r.get("size") or p["size"]
+    for who, p in people.items():
+        if p["src"] is None:  # their first page today was before the window: where they came from is in the day's line
+            day = state["open"].get(p["first"].astimezone(TEHRAN).date().isoformat(), {})
+            p["src"] = day.get("visitors", {}).get(who, {}).get("src", "")
+    here = [p for p in people.values() if p["last"] >= here_since]
+    span = int(LIVE_WINDOW / timedelta(minutes=1))
+    minutes = [sum(1 for p in people.values()
+                   if any(now - timedelta(minutes=span - i) <= t < now - timedelta(minutes=span - i - 1) for t in p["times"]))
+               for i in range(span)]  # oldest first; the last is the minute just gone
+    reading: dict[str, int] = {}
+    pages: dict[str, int] = {}
+    sources: dict[str, int] = {}
+    countries: dict[str, int] = {}
+    devices: dict[str, int] = {}
+    for p in here:
+        _count(reading, p["pages"][-1])
+    for p in people.values():
+        for page in set(p["pages"]):
+            _count(pages, page)
+        _count(sources, p["src"] or "")
+        _count(countries, p["cc"])
+        _count(devices, p["dev"])
+    order = sorted(people.values(), key=lambda p: p["last"], reverse=True)
+    return {
+        "at": now.isoformat(timespec="seconds"),
+        "window_minutes": span,
+        "here_minutes": int(NOW_WINDOW / timedelta(minutes=1)),
+        "here": len(here),
+        "visitors": len(people),
+        "views": sum(len(p["pages"]) for p in people.values()),
+        "minutes": minutes,
+        "reading": _named(reading, PAGE_NAMES),
+        "pages": _named(pages, PAGE_NAMES),
+        "sources": _named(sources, SOURCE_NAMES),
+        "countries": _named(countries, COUNTRIES),
+        "devices": _named(devices, DEVICES),
+        "people": [{"last": p["last"].isoformat(timespec="seconds"), "here": p["last"] >= here_since,
+                    "pages": _trail(p["pages"]), "src": SOURCE_NAMES.get(p["src"] or "", p["src"]),
+                    "country": COUNTRIES.get(p["cc"], p["cc"]), "device": DEVICES.get(p["dev"], p["dev"]),
+                    "size": "{} vCPU, {} GB memory, {} GB disk".format(*p["size"].split("-")) if p["size"] else None}
+                   for p in order[:60]],
+        "previews": previews[::-1][:20],
+    }
+
+
+def write_live(base: Path, now: datetime) -> dict[str, Any]:
+    """stats/live.json: the state's last minutes, and whatever nginx has logged since the last count. The log is only
+    read, never taken, and nothing read here is saved: the ten-minute run counts it."""
+    state_file = base / "state" / "stats.json"
+    state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else new_state()
+    logs = base / "logs"
+    for f in (logs / "access.log.1", logs / "access.log"):  # the one a count is reading, if one is, then nginx's
+        try:
+            with f.open(encoding="utf-8", errors="replace") as fh:
+                ingest(state, fh)
+        except FileNotFoundError:
+            pass
+    out = live(state, now)
+    (base / "stats").mkdir(parents=True, exist_ok=True)
+    _write(base / "stats" / "live.json", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    return out
+
+
 # --------------------------------------------------------------------------- GitHub
 
 
@@ -308,10 +454,11 @@ RANGES = (("week.html", "Last 7 days", 7), ("index.html", "Last 30 days", 30), (
 
 STYLE = """
 :root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
-  --grid:#e1e0d9; --axis:#c3c2b7; --series:#2a78d6; --series-hover:#1c5cab; --ring:rgba(11,11,11,.10); }
+  --grid:#e1e0d9; --axis:#c3c2b7; --series:#2a78d6; --series-hover:#1c5cab; --ring:rgba(11,11,11,.10);
+  --good:#0f7b3f; --warn:#a15c07; }
 @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec;
   --ink2:#c3c2b7; --muted:#898781; --grid:#2c2c2a; --axis:#383835; --series:#3987e5; --series-hover:#6da7ec;
-  --ring:rgba(255,255,255,.10); } }
+  --ring:rgba(255,255,255,.10); --good:#4cc283; --warn:#f0a43a; } }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
 main { max-width:1040px; margin:0 auto; padding:24px 16px 56px; }
@@ -503,10 +650,11 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
                   ("Installer downloads", n(now_gh["installer"]), since("installer"))]
     tile_html = "".join(f'<div class="card tile"><span>{esc(a)}</span><b>{b}</b><span>{esc(c)}</span></div>'
                         for a, b, c in tiles)
-    daily = _table(["Day", "Visitors", "Price page", "Home page", "On a comparison", "Data reads", "Link previews",
-                    "Automated", "Your own"],
-                   [[day_name(d), n(c["visitors"]), n(c["views"].get("prices", 0)), n(c["views"].get("home", 0)),
-                     n(c["shared"]), n(c["data"]), n(sum(c["previews"].values())), n(c["automated"]), n(c["own"])]
+    daily = _table(["Day", "Visitors", "Price page", "Performance", "Home page", "On a comparison", "Data reads",
+                    "Link previews", "Automated", "Your own"],
+                   [[day_name(d), n(c["visitors"]), n(c["views"].get("prices", 0)), n(c["views"].get("performance", 0)),
+                     n(c["views"].get("home", 0)), n(c["shared"]), n(c["data"]), n(sum(c["previews"].values())),
+                     n(c["automated"]), n(c["own"])]
                     for d, c in reversed(days)])
     sizes = sorted(total["sizes"].items(), key=lambda kv: (-kv[1], kv[0]))[:10]
     size_rows = [["{} vCPU, {} GB memory, {} GB disk".format(*s.split("-")), n(v)] for s, v in sizes]
@@ -549,7 +697,9 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
         f"{plural(total['own'], 'page view')} of your own. Opening an admin page marks that device and network as you "
         "for the rest of the day.",
         "No cookie is set and no script runs on the public pages. Addresses are logged without their last part, and "
-        "the log is emptied every ten minutes.",
+        "the log is emptied every ten minutes. The last 30 minutes are kept, as the day's hashes, for Right now.",
+        "The performance page, the submission form and the documentation are counted from 19 December 2026; before, "
+        "only the home and price pages were.",
     ]
     if gh.get("error"):
         notes.append(f"GitHub could not be read last time ({esc(gh['error'])}); the figures are from the read before.")
@@ -558,7 +708,7 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
 <meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark">
 <title>Sarfeh visits</title><style>{STYLE}</style></head>
 <body><main>
-<nav class="admin-nav" aria-label="Admin"><a href="../">Price submissions</a><a href="./" aria-current="page">Visits</a></nav>
+<nav class="admin-nav" aria-label="Admin"><a href="../">Price submissions</a><a href="./" aria-current="page">Visits</a><a href="live.html">Right now</a></nav>
 <div class="top"><h1>Sarfeh visits</h1>
 <p class="muted">Updated {day_name(updated.date())}, {updated:%H:%M} Tehran time</p></div>
 <nav class="ranges" aria-label="Period">{links}</nav>
@@ -576,10 +726,204 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
 """
 
 
+LIVE_STYLE = """
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--good); margin-right:6px;
+  vertical-align:middle; }
+.here-now { color:var(--good); font-weight:600; }
+.stale { color:var(--warn); font-weight:600; }
+td.wrap, th.wrap { white-space:normal; text-align:left; min-width:16em; }
+.previews { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+"""
+
+LIVE_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark">
+<title>Sarfeh right now</title><style>{style}</style></head>
+<body><main>
+<nav class="admin-nav" aria-label="Admin"><a href="../">Price submissions</a><a href="./">Visits</a><a href="live.html" aria-current="page">Right now</a></nav>
+<div class="top"><h1>Right now</h1><p class="muted" id="updated" aria-live="polite">Loading&hellip;</p></div>
+<div class="lead" style="margin-top:16px">
+<div class="card hero"><span>On the site now</span><b id="here">&ndash;</b><span id="here-note">opened a page in the last 5 minutes</span></div>
+<div class="tiles">
+<div class="card tile"><span>Visitors</span><b id="visitors">&ndash;</b><span>in the last 30 minutes</span></div>
+<div class="card tile"><span>Pages opened</span><b id="views">&ndash;</b><span>in the last 30 minutes</span></div>
+<div class="card tile"><span>Link pasted somewhere</span><b id="pasted">&ndash;</b><span>previews drawn, last 30 minutes</span></div>
+</div></div>
+<section class="card" style="margin-top:12px"><h2>Visitors each minute, last 30 minutes</h2><div class="scroll" id="minutes"></div></section>
+<div class="grid">
+<section class="card"><h2>What they are on now</h2><div id="reading"></div></section>
+<section class="card"><h2>Where they came from</h2><div id="sources"></div></section>
+<section class="card"><h2>Countries</h2><div id="countries"></div></section>
+<section class="card"><h2>Devices</h2><div id="devices"></div></section>
+</div>
+<section class="card" style="margin-top:12px"><h2>Each visitor, last 30 minutes</h2><div class="scroll" id="people"></div></section>
+<section class="card" style="margin-top:12px"><h2>Link previews, last 30 minutes</h2><div id="previews"></div></section>
+<ul class="notes">
+<li>The pages run no script and set no cookie, so a visitor is seen only when they open a page. "On the site now" is
+everyone who opened one in the last 5 minutes; someone still reading a page they opened earlier isn't seen.</li>
+<li>Refreshed every 20 seconds while this page is open. A visitor is a row, nothing more: no address, nothing kept
+past 30 minutes but the day's counts. You are left out, as on Visits.</li>
+</ul>
+</main><script src="live.js" defer></script></body></html>
+"""
+
+# Draws stats/live.json, written every 20 seconds by `stats.py --live`, and reads it again while the page is shown.
+# Built with the DOM, never markup: a referrer's host name is the visitors' text, not the panel's.
+LIVE_SCRIPT = """
+(function () {
+  var data = null, failed = false, SVG = "http://www.w3.org/2000/svg";
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs) {
+    var e = document.createElementNS(SVG, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function n(v) { return Number(v).toLocaleString("en-US"); }
+  function ago(iso) {
+    var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+    if (s < 45) return "just now";
+    if (s < 90) return "a minute ago";
+    if (s < 3600) return Math.round(s / 60) + " min ago";
+    return Math.round(s / 3600) + " h ago";
+  }
+  function ranked(box, rows, none) {
+    box.textContent = "";
+    if (!rows.length) { box.appendChild(el("p", "muted", none)); return; }
+    var most = rows[0][1], ol = el("ol", "rank");
+    rows.slice(0, 8).forEach(function (r) {
+      var li = el("li"), name = el("span", "name", r[0]), track = el("span", "track"), fill = el("span", "fill");
+      name.title = r[0];
+      fill.style.width = "calc((100% - 5ch) * " + (r[1] / most).toFixed(4) + ")";
+      track.appendChild(fill);
+      track.appendChild(el("span", "val", n(r[1])));
+      li.appendChild(name);
+      li.appendChild(track);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  function ceiling(top) {
+    var steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * 4 >= Math.max(top, 1)) return [steps[i] * 4, steps[i]];
+    return [top, Math.max(1, Math.floor(top / 4))];
+  }
+  function chart(box, minutes) {
+    var W = 760, H = 200, L = 40, R = 12, T = 18, B = 26, pw = W - L - R, ph = H - T - B, base = T + ph;
+    var c = ceiling(Math.max.apply(null, minutes.concat([0]))), top = c[0], step = c[1];
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Visitors each minute" });
+    for (var tick = 0; tick <= top; tick += step) {
+      var y = base - ph * tick / top;
+      s.appendChild(svg("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: tick ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }));
+      var label = svg("text", { x: L - 8, y: y + 4, "text-anchor": "end" });
+      label.textContent = n(tick);
+      s.appendChild(label);
+    }
+    var band = pw / minutes.length, bw = Math.max(2, Math.min(24, band - 2));
+    minutes.forEach(function (v, i) {
+      var x = L + band * i + (band - bw) / 2, h = ph * v / top, y = base - h, r = Math.min(4, bw / 2, h);
+      var g = svg("g", { "class": "col" });
+      if (h) g.appendChild(svg("path", { "class": "bar", d: "M" + x + "," + base + " V" + (y + r) + " Q" + x + "," + y + " " +
+        (x + r) + "," + y + " H" + (x + bw - r) + " Q" + (x + bw) + "," + y + " " + (x + bw) + "," + (y + r) + " V" + base + " Z" }));
+      var back = minutes.length - i, hit = svg("rect", { "class": "hit", x: L + band * i, y: T, width: band, height: ph });
+      var title = svg("title", {});
+      title.textContent = (back === 1 ? "The last minute" : back + " to " + (back - 1) + " minutes ago") + ": " +
+        n(v) + (v === 1 ? " visitor" : " visitors");
+      hit.appendChild(title);
+      g.appendChild(hit);
+      s.appendChild(g);
+    });
+    [[0, "30 min ago"], [10, "20 min ago"], [20, "10 min ago"], [minutes.length - 1, "now"]].forEach(function (p) {
+      var t = svg("text", { x: L + band * p[0] + band / 2, y: H - 8, "text-anchor": "middle" });
+      t.textContent = p[1];
+      s.appendChild(t);
+    });
+    box.textContent = "";
+    box.appendChild(s);
+  }
+  function people(box, rows) {
+    box.textContent = "";
+    if (!rows.length) { box.appendChild(el("p", "muted", "Nobody in the last 30 minutes.")); return; }
+    var table = el("table"), head = el("tr"), body = el("tbody"), thead = el("thead");
+    ["Last page opened", "Pages, in order", "Came from", "Country", "Device", "Arrived on a comparison"].forEach(function (h, i) {
+      head.appendChild(el("th", i === 1 ? "wrap" : null, h));
+    });
+    thead.appendChild(head);
+    table.appendChild(thead);
+    rows.forEach(function (p) {
+      var tr = el("tr"), when = el("td");
+      if (p.here) { when.appendChild(el("span", "dot")); when.appendChild(el("span", "here-now", ago(p.last))); }
+      else when.textContent = ago(p.last);
+      tr.appendChild(when);
+      tr.appendChild(el("td", "wrap", p.pages.join(" \u2192 ")));
+      tr.appendChild(el("td", null, p.src));
+      tr.appendChild(el("td", null, p.country));
+      tr.appendChild(el("td", null, p.device));
+      tr.appendChild(el("td", null, p.size || "\u2013"));
+      body.appendChild(tr);
+    });
+    table.appendChild(body);
+    box.appendChild(table);
+  }
+  function previews(box, rows) {
+    box.textContent = "";
+    if (!rows.length) { box.appendChild(el("p", "muted", "None in the last 30 minutes.")); return; }
+    var ul = el("ul", "previews");
+    rows.forEach(function (p) {
+      ul.appendChild(el("li", null, p.app + " drew a preview of the " + p.page.toLowerCase() + " link, " + ago(p.t)));
+    });
+    box.appendChild(ul);
+  }
+  function render() {
+    var up = $("updated");
+    if (!data) { up.textContent = failed ? "The live figures could not be read." : "Loading\u2026"; return; }
+    var age = (Date.now() - Date.parse(data.at)) / 1000;
+    up.textContent = "";
+    if (failed || age > 120) {
+      up.appendChild(el("span", "stale", failed ? "Couldn't read the latest figures; showing those from " + ago(data.at) + "." :
+        "Not refreshed since " + ago(data.at) + ": is sarfeh-stats-live running?"));
+    } else {
+      up.appendChild(el("span", "dot"));
+      up.appendChild(document.createTextNode("Live, refreshed " + ago(data.at)));
+    }
+    $("here").textContent = n(data.here);
+    $("visitors").textContent = n(data.visitors);
+    $("views").textContent = n(data.views);
+    $("pasted").textContent = n(data.previews.length);
+    chart($("minutes"), data.minutes);
+    ranked($("reading"), data.reading, "Nobody right now.");
+    ranked($("sources"), data.sources, "Nobody in the last 30 minutes.");
+    ranked($("countries"), data.countries, "Nobody in the last 30 minutes.");
+    ranked($("devices"), data.devices, "Nobody in the last 30 minutes.");
+    people($("people"), data.people);
+    previews($("previews"), data.previews);
+  }
+  function load() {
+    if (document.hidden) return;
+    fetch("live.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { data = d; failed = false; render(); })
+      .catch(function () { failed = true; render(); });
+  }
+  load();
+  setInterval(load, 20000);
+  setInterval(function () { if (data && !document.hidden) render(); }, 10000);  // "2 min ago" keeps counting
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+})();
+"""
+
+
 def write_panel(state: dict[str, Any], now: datetime, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     files = {name: page(state, now, label, span) for name, label, span in RANGES}
     files["panel.js"] = SCRIPT
+    files["live.html"] = LIVE_PAGE.replace("{style}", STYLE + LIVE_STYLE)
+    files["live.js"] = LIVE_SCRIPT
     for name, text in files.items():
         _write(out / name, text)
 
@@ -617,7 +961,21 @@ def main() -> int:
     ap.add_argument("--keep-log", action="store_true", help="don't take the live log this run")
     ap.add_argument("--container", default=CONTAINER, help="the nginx container that writes the log")
     ap.add_argument("--no-github", action="store_true")
+    ap.add_argument("--live", action="store_true",
+                    help="write stats/live.json (who opened a page in the last minutes) instead, and nothing else")
+    ap.add_argument("--every", type=float, default=0,
+                    help="with --live: write it again every this many seconds, until stopped")
     args = ap.parse_args()
+
+    if args.live:
+        while True:
+            try:
+                write_live(args.dir, datetime.now(UTC))
+            except (OSError, ValueError) as exc:  # a state file being replaced, a full disk: try again next time
+                print(f"live view not written: {type(exc).__name__}: {exc}", flush=True)
+            if args.every <= 0:
+                return 0
+            time.sleep(args.every)
 
     state_file = args.dir / "state" / "stats.json"
     state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else new_state()
@@ -631,6 +989,7 @@ def main() -> int:
             counted += ingest(state, f)
     now = datetime.now(UTC)
     close_days(state, now.astimezone(TEHRAN).date())
+    prune_recent(state, now)
     if not args.no_github:
         token_file = args.dir / "state" / "github-token"
         read_github(state, now, token_file.read_text(encoding="utf-8").strip() if token_file.exists() else None)

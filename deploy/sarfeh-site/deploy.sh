@@ -22,5 +22,7 @@ if [ ! -s state/admin-secret ]; then (umask 077; head -c 48 /dev/urandom | base6
 docker compose up -d --build --quiet-pull
 docker compose restart submit >/dev/null  # it runs the code in ./src, pulled above
 docker exec sarfeh-site nginx -t -q && docker exec sarfeh-site nginx -s reload
+# the live view's reader runs stats.py all the time: start it on the copy just put in place
+if systemctl is-active -q sarfeh-stats-live; then sudo -n systemctl restart sarfeh-stats-live || echo "restart sarfeh-stats-live by hand"; fi
 REMOTE
 echo "deployed: https://pendarsolutions.ir/sarfeh/prices/"

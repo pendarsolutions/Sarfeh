@@ -9,6 +9,7 @@ visitor ─ Cloudflare ─ mn2-nginx (edge.conf: /sarfeh/) ─ sarfeh-site:80 (n
                         sarfeh-prices.timer, twice a day ─┘ rewrites ~/sarfeh/www/prices.json, and the plain pages
                                                             made from it (prices/<size>/, prices/<provider>/, sitemap.xml)
                  sarfeh-stats.timer, every ten minutes ─── counts visits from ~/sarfeh/logs, writes ~/sarfeh/stats
+     sarfeh-stats-live.service, every 20 seconds ─── who opened a page lately, writes ~/sarfeh/stats/live.json
          sarfeh-performance.timer, every hour ─── reads the test servers' results, rewrites ~/sarfeh/www/performance.json
 ```
 
@@ -75,6 +76,19 @@ To see what the last runs did, and to run one now:
 ```bash
 journalctl -u sarfeh-stats -n 20
 sudo systemctl start sarfeh-stats
+```
+
+**Right now** (`/sarfeh/admin/visits/live.html`) shows who opened a page in the last 30 minutes, and how many in the
+last 5: `sarfeh-stats-live.service` runs `stats.py --live --every 20`, which reads the log nginx is still writing
+(without taking it) on top of the last 30 minutes the state keeps, and writes `stats/live.json`. It keeps nothing of
+its own; the ten-minute run still does all the counting. Each visitor is a row with the pages they opened, where they
+came from, country and device: no address, and not the day's hash. The pages run no script, so someone still reading
+a page they opened earlier isn't seen. Install it once (`deploy.sh` restarts it after copying a new `stats.py`):
+
+```bash
+sudo cp ~/sarfeh/src/deploy/sarfeh-site/sarfeh-stats-live.service /etc/systemd/system/ \
+  && sudo systemctl daemon-reload && sudo systemctl enable --now sarfeh-stats-live
+journalctl -u sarfeh-stats-live -n 20
 ```
 
 ## Price changes
