@@ -128,7 +128,9 @@ provider's page can't be read, its last good rows stay, with the date they were 
 server in [performance-servers.json](performance-servers.json) over SSH (`fetch_from`, a host in `~/.ssh/config`),
 keeps the results in `~/sarfeh/state/bench/`, and rewrites `~/sarfeh/www/performance.json`. On each test server the
 site server's key belongs to the user `sarfeh-results`, and it may only send the results folder: no shell, no other
-command, no forwarding. The test servers hold no key to anything.
+command, no forwarding. The test servers hold no key to anything. A test app on a container platform
+(`deploy/paas-bench`) is read over HTTPS instead (`fetch_url`, its `/results.tgz`; `fetch_via` names an SSH host that
+fetches it, where this server can't reach the address), and its results are kept under its label.
 
 ```bash
 journalctl -u sarfeh-performance -n 40

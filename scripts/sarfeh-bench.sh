@@ -127,11 +127,31 @@ if wants steal; then
 fi
 
 # ------------------------------------------------------------------ CPU and memory
+# The cores this machine may use. On a server that is nproc. In a container (a PaaS plan such as "2000m") nproc counts
+# the host's cores while the plan's CPU limit (cgroup cpu.max, or cpu.cfs_quota_us on cgroup v1) allows fewer: all
+# cores then means the limit, rounded up, so the test isn't hundreds of threads sharing two cores.
+cores() {
+  local n q p
+  n=$(nproc)
+  if [ -r /sys/fs/cgroup/cpu.max ]; then
+    read -r q p < /sys/fs/cgroup/cpu.max
+  elif [ -r /sys/fs/cgroup/cpu/cpu.cfs_quota_us ] && [ -r /sys/fs/cgroup/cpu/cpu.cfs_period_us ]; then
+    q=$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us); p=$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us)
+  fi
+  case "${q:-max}" in max|-1|"") ;; *)
+    if [ "${p:-0}" -gt 0 ] && [ "$q" -gt 0 ]; then
+      q=$(( (q + p - 1) / p )); [ "$q" -lt "$n" ] && n=$q
+    fi ;;
+  esac
+  echo "$n"
+}
+
 if wants cpu; then
-  say "cpu: one core, then all $(nproc) cores, $T seconds each"
+  CORES=$(cores)
+  say "cpu: one core, then all $CORES cores, $T seconds each"
   sysbench cpu --cpu-max-prime=20000 --threads=1 --time=$T run > "$WORK/cpu1"
   # every second reported: a speed that drops in the middle of the work shows
-  sysbench cpu --cpu-max-prime=20000 --threads="$(nproc)" --time=$T --report-interval=1 run > "$WORK/cpuN"
+  sysbench cpu --cpu-max-prime=20000 --threads="$CORES" --time=$T --report-interval=1 run > "$WORK/cpuN"
 fi
 if wants memory; then
   say "memory: reading and writing 1 MB blocks"
@@ -268,7 +288,7 @@ fi
 # ------------------------------------------------------------------ the result
 FINISHED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 file="$OUT/$(date -u +%Y%m%dT%H%M%SZ)${LABEL:+-$(printf "%s" "$LABEL" | tr -c 'a-zA-Z0-9._-' _)}.json"
-python3 - "$WORK" "$file" "$VERSION" "$LABEL" "$STARTED" "$FINISHED" "$QUICK" "$DIR" "$ONLY" <<'PY'
+CORES=$(cores) python3 - "$WORK" "$file" "$VERSION" "$LABEL" "$STARTED" "$FINISHED" "$QUICK" "$DIR" "$ONLY" <<'PY'
 import json, os, platform, re, statistics, subprocess, sys
 work, out, version, label, started, finished, quick, testdir = sys.argv[1:9]
 
@@ -288,13 +308,28 @@ def cmd(*args):
 
 meminfo = open("/proc/meminfo").read()
 cpuinfo = open("/proc/cpuinfo").read()
+
+def memory_limit_mb():
+    """A container's memory limit (cgroup v2 memory.max, or v1's limit), when it is below the machine's memory."""
+    for path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            v = open(path).read().strip()
+        except OSError:
+            continue
+        if v.isdigit():
+            return int(v) // (1024 * 1024)
+    return None
+
+machine_mb = num(r"MemTotal:\s+(\d+)", meminfo, int) // 1024
+limit_mb = memory_limit_mb()
 r = {
     "schema": 1, "script_version": int(version), "label": label or None, "quick": quick == "1",
     "started": started, "finished": finished,
     "server": {
         "cpu_model": num(r"model name\s*:\s*(.+)", cpuinfo, str),
-        "cpus": os.cpu_count(),
-        "memory_mb": num(r"MemTotal:\s+(\d+)", meminfo, int) // 1024,
+        # the cores and memory this machine may use: a container's limits (sarfeh-bench.sh: cores) when lower
+        "cpus": int(os.environ.get("CORES") or 0) or os.cpu_count(),
+        "memory_mb": min(machine_mb, limit_mb) if limit_mb else machine_mb,
         "virtualization": cmd("systemd-detect-virt") or None,
         "kernel": platform.release(),
         "os": num(r'PRETTY_NAME="([^"]+)"', open("/etc/os-release").read(), str) if os.path.exists("/etc/os-release") else None,

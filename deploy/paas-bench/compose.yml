@@ -1,0 +1,13 @@
+# The test app as the platform deploys it (deploy/paas-bench/deploy.sh): one service, one persistent disk at /data.
+services:
+  bench:
+    build: .
+    environment:
+      SARFEH_LABEL: paasta-proplus-2-4
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    volumes:
+      - data:/data
+volumes:
+  data:

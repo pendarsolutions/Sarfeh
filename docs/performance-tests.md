@@ -63,6 +63,26 @@ A server whose SSH lets in only listed users (Mahan Cloud's image allows only `r
 Add the server to `deploy/sarfeh-site/performance-servers.json`, and the
 performance page picks it up within the hour (`sarfeh-performance.timer`, [deploy/sarfeh-site/README.md](../deploy/sarfeh-site/README.md#performance)).
 
+### On a container platform
+
+A provider that sells containers, not servers (PaastaCloud), is tested as an app:
+[`deploy/paas-bench`](../deploy/paas-bench/) is an image with the same script, fio and sysbench, whose `run.sh` keeps
+the same schedule in a loop (the light run every ten minutes, every test every third hour) and serves the results
+at the app's `/results.tgz` over HTTPS. Results and the disk test are on the app's persistent disk at `/data`: the
+disk a customer buys there (the container's own filesystem is an overlay, which the test refuses).
+
+```bash
+# after installing the provider's CLI and logging in (paasta login), at the repository root
+deploy/paas-bench/deploy.sh                 # PLAN, REGION, BILLING and NAME can be set; see the script
+```
+
+Its entry in `performance-servers.json` has `fetch_url` (the app's address + `/results.tgz`) instead of
+`fetch_from`; `fetch_via` names an SSH host that fetches it where the site server can't reach the address.
+Inside a container `nproc` counts the host's cores, so the script reads the plan's CPU limit (cgroup `cpu.max`) for
+the all-cores test and records it, and the memory limit, as the server's size. What a container can't show the
+same way: CPU steal comes from `/proc/stat`, which is the host's, and pings may be refused without the raw-socket
+permission; both are reported as measured, not hidden.
+
 To read a week's results on your own machine:
 
 ```bash

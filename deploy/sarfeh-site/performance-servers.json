@@ -1,5 +1,5 @@
 {
-  "note": "The servers shown on pendarsolutions.ir/sarfeh/performance/: each result label (sarfeh-bench.sh --label) and what the page says about it. scripts/build_performance_page.py reads this. fetch_from is the SSH host scripts/update_performance.sh reads the results from.",
+  "note": "The servers shown on pendarsolutions.ir/sarfeh/performance/: each result label (sarfeh-bench.sh --label) and what the page says about it. scripts/build_performance_page.py reads this. fetch_from is the SSH host scripts/update_performance.sh reads the results from; a test app on a container platform has fetch_url (its /results.tgz over HTTPS) instead, and fetch_via if another SSH host must fetch it.",
   "servers": [
     {
       "label": "parspack-iran-db",

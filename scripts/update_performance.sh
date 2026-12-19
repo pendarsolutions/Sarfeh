@@ -22,12 +22,32 @@ else
 fi
 mkdir -p "$CACHE"
 
-hosts=$("$PY" -c 'import json; print(" ".join(s["fetch_from"] for s in json.load(open("deploy/sarfeh-site/performance-servers.json", encoding="utf-8"))["servers"]))')
+# each server's results come over SSH (fetch_from, a host in ~/.ssh/config), or for a test app on a container
+# platform over HTTPS (fetch_url, the app's /results.tgz: deploy/paas-bench), optionally fetched by another host
+# (fetch_via, an SSH host that runs curl) where the site server can't reach the address. A fetch_url server's
+# results are kept under its label.
+servers=$("$PY" -c 'import json
+for s in json.load(open("deploy/sarfeh-site/performance-servers.json", encoding="utf-8"))["servers"]:
+    print(s.get("fetch_from") or s["label"], s.get("fetch_url") or "-", s.get("fetch_via") or "-")')
+hosts=$(printf '%s\n' "$servers" | awk '{print $1}' | tr '\n' ' ')
+fetch() {  # host url via: the results as a tar stream on stdout
+  if [ "$2" = - ]; then
+    # a key that may only hand over the results ignores the command sent; a full login runs it. Both give the same.
+    ssh -o BatchMode=yes -o ConnectTimeout=20 "$1" 'tar -C /var/lib/sarfeh-bench/results -czf - .'
+  elif [ "$3" = - ]; then
+    curl -fsS --max-time 120 "$2"
+  else
+    # the address goes into a command on the other host: letters, digits and ./:_- only
+    case "$2" in https://*[!A-Za-z0-9./:_-]*) echo "fetch_url: unexpected characters" >&2; return 1;; https://?*) ;;
+      *) echo "fetch_url: an https address only" >&2; return 1;; esac
+    ssh -o BatchMode=yes -o ConnectTimeout=20 "$3" "curl -fsS --max-time 120 '$2'"
+  fi
+}
 failed=0
-for host in $hosts; do
+while read -r host url via; do
+  [ -n "$host" ] || continue
   new="$work/new-$host"; mkdir -p "$new"
-  # a key that may only hand over the results ignores the command sent; a full login runs it. Both give the same.
-  if ssh -o BatchMode=yes -o ConnectTimeout=20 "$host" 'tar -C /var/lib/sarfeh-bench/results -czf - .' \
+  if fetch "$host" "$url" "$via" < /dev/null \
        | tar -C "$new" --no-same-owner --no-same-permissions -xzf - 2>"$work/tar-$host.log" \
      && [ -n "$(find "$new" -maxdepth 1 -type f -name '*.json' -print -quit)" ]; then
     find "$new" -mindepth 1 ! -type f ! -type d -delete  # the files are read, nothing else: no links out of here
@@ -39,7 +59,7 @@ for host in $hosts; do
     echo "$host: could not fetch the results; $( [ -d "$CACHE/$host" ] && echo 'kept the last ones' || echo 'none yet' )" >&2
     sed 's/^/  /' "$work/tar-$host.log" >&2 || true
   fi
-done
+done <<< "$servers"
 
 dirs=(); for host in $hosts; do [ -d "$CACHE/$host" ] && dirs+=("$CACHE/$host"); done
 [ ${#dirs[@]} -gt 0 ] || { echo "no results from any test server" >&2; exit 1; }
