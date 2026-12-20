@@ -66,6 +66,17 @@
       "how_fa": "پاستاکلود پلتفرم کانتینری است، نه سرور: تست داخل یک برنامه روی پلن ProPlus اجرا می‌شود (۲ هسته و ۴ گیگابایت حافظه، با ۵ گیگابایت دیسک پایدار در کلاستر ندا ۱ تهران) که مثل هر مشتری دیگری ساخته شد. اعتبار هزینه‌ی آن را خود پاستاکلود داده است. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. سرعت شبکه‌ی این پلن به اعلام پاستاکلود ۲۰ مگابیت بر ثانیه است. کانتینر اجازه‌ی پینگ ندارد، پس تأخیر شبکه برایش اندازه گرفته نمی‌شود، و سهم پردازنده‌ای که میزبان برمی‌دارد از آمار کل ماشین میزبان خوانده می‌شود، نه فقط این برنامه.",
       "how_en": "PaastaCloud is a container platform, not a server: the test runs inside an app on its ProPlus plan (2 vCPU and 4 GB of memory, with a 5 GB persistent disk in its Tehran Neda 1 cluster), created like any customer's. PaastaCloud gave the credit that paid for it. It runs the tests and nothing else. PaastaCloud states this plan's network speed as 20 Mbps. The container may not ping, so network latency isn't measured for it, and the CPU share the host takes is read from the whole host machine's figures, not this app's alone.",
       "fetch_url": "https://sarfeh-bench.neda1.paasta.app/results.tgz"
+    },
+    {
+      "label": "trusthost-2-4-80",
+      "provider_id": "trusthost",
+      "name_fa": "تراست‌هاست",
+      "name_en": "TrustHost",
+      "cpus": 2,
+      "memory_gb": 4,
+      "how_fa": "یک سرور ابری که مثل هر مشتری دیگری از تراست‌هاست سفارش داده شد، با ۲ هسته، ۴ گیگابایت حافظه و ۸۰ گیگابایت دیسک، هم‌اندازه‌ی پلن «آغاز». اعتبار هزینه‌ی آن را خود تراست‌هاست داده است. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند.",
+      "how_en": "A cloud server ordered from TrustHost like any customer's, with 2 vCPU, 4 GB of memory and 80 GB of disk, the size of its آغاز plan. TrustHost gave the credit that paid for it. It runs the tests and nothing else.",
+      "fetch_from": "trusthost-bench"
     }
   ]
 }

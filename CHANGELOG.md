@@ -7,6 +7,8 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **A TrustHost test server** on the performance page: 2 vCPU, 4 GB, 80 GB (the size of its آغاز plan), paid with
+  credit TrustHost gave, which the page says. The site server reaches it over SSH directly, without the relay.
 - **Container platforms (PaaS) on the price page, in a tab of their own** (`?view=paas`), never ranked against
   servers: an app there runs in a container, with no root and no IP of its own. Plans are grouped by vCPUs and not
   ranked, since plans with the same vCPUs differ in memory. The tab lists Liara's PaaS plans (Basic service level,
