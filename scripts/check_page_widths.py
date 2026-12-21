@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -204,10 +205,30 @@ def _sample_changes(now: datetime) -> str:
     return refresh_prices.price_feed.published(feed, names)
 
 
+def _remove(profile: Path) -> None:
+    """Remove the browser's profile folder. The browser's helper processes can still write in it for a moment after
+    the browser has exited, and a folder emptied as a file appears in it won't go ("Directory not empty"). An error
+    here used to end the check after every page was measured, before any result was reported: on CI, a failed run
+    with nothing said. So try again for a few seconds, then leave it; a temporary folder left behind fails nothing."""
+    for attempt in range(10):
+        try:
+            shutil.rmtree(profile)
+            return
+        except OSError as exc:
+            if not profile.exists():
+                return
+            if attempt == 0:
+                print(f"note: the browser's profile is still in use, trying again: {type(exc).__name__}: {exc}")
+            if attempt == 9:
+                _annotate("warning", "The browser's profile was left behind", f"{type(exc).__name__}: {exc}")
+                return
+            time.sleep(0.5)
+
+
 def main() -> int:
     if len(sys.argv) != 2 or not (Path(sys.argv[1]) / "index.html").exists():
         raise SystemExit("usage: check_page_widths.py DIR   (the built site, with index.html)")
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # a profile _remove() left: see there
         site_dir = Path(tmp) / "site"
         shutil.copytree(sys.argv[1], site_dir)
         # the widest table: the catalog as first read, so today every price is old
@@ -228,16 +249,14 @@ def main() -> int:
                                    stderr=subprocess.DEVNULL)
         try:
             failures, passing = asyncio.run(_check(_serve(site_dir), debug))
-        except (Exception, SystemExit) as exc:  # noqa: BLE001 - whatever stopped it, say so where it can be read
-            # the log needs a login; an annotation doesn't. A crash is the check failing, not a page being too wide.
-            _annotate("error", "The width check itself failed", f"{type(exc).__name__}: {exc}")
-            raise
         finally:
             browser.terminate()
             try:
                 browser.wait(10)  # before the profile folder is removed under it
             except subprocess.TimeoutExpired:
                 browser.kill()
+                browser.wait()
+            _remove(Path(tmp) / "profile")
     for p in passing:
         print("note", p.encode("ascii", "backslashreplace").decode())
         _annotate("warning", "Wider than a phone while loading", p)
@@ -248,4 +267,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BaseException as exc:
+        # whatever stopped the check, wherever, say so where it can be read: the log needs a login; an annotation
+        # doesn't. A crash is the check failing, not a page being too wide. (A plain exit with a code is no crash.)
+        if not isinstance(exc, SystemExit) or isinstance(exc.code, str):
+            _annotate("error", "The width check itself failed", f"{type(exc).__name__}: {exc}")
+        raise
