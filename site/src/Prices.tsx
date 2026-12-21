@@ -59,6 +59,9 @@ interface Condition {
   percent?: string;
   /** which terms a provider stated in writing: traffic, ip, cpu, disk, datacenter, tax */
   topics?: string[];
+  /** disk bought on top of the plan's own (plan_disk_gb), at the provider's stated price; `toman` is what it adds */
+  gb?: string;
+  plan_disk_gb?: string;
 }
 interface Missing {
   provider_id: string;
@@ -205,6 +208,11 @@ function conditionText(c: Condition, t: (k: Key) => string, lang: Lang): string 
   if (c.id === "vat_on_request" && c.percent) return fill(t("prCondVatOnRequest"), { percent: localizeDigits(c.percent, lang) });
   if (c.id === "submitted_by_provider" && c.date) return fill(t("prCondSubmitted"), { date: day(c.date, lang) });
   if (c.id === "ipv4_priced" && c.toman) return fill(t("prCondIpv4Priced"), { amount: formatWhole(c.toman, lang) });
+  if (c.id === "extra_disk" && c.gb && c.toman && c.plan_disk_gb) {
+    return fill(t("prCondExtraDisk"), {
+      amount: formatWhole(c.toman, lang), gb: localizeDigits(c.gb, lang), plan: localizeDigits(c.plan_disk_gb, lang),
+    });
+  }
   if (c.id === "thirty_day_plan") return t("prCondThirtyDay");
   if (c.id === "setup_fee" && c.days) return fill(t("prCondSetupFee"), { n: localizeDigits(String(c.days), lang) });
   return null;

@@ -109,6 +109,11 @@ def _conditions(priced: PriceBreakdown, row: CatalogItem | None, pol: dict[str, 
         if attrs.get("terms_stated_topics"):
             cond["topics"] = list(attrs["terms_stated_topics"])
         out.append(cond)
+    more = next((c for c in priced.components if c.code == "storage.extra" and c.status == LineStatus.PRICED), None)
+    if more is not None and row is not None:
+        # the plan's own disk is smaller than the size: the rest is bought per GB at the provider's stated price
+        out.append({"id": "extra_disk", "gb": _serialize(more.quantity), "toman": _serialize(more.subtotal_toman),
+                    "plan_disk_gb": _serialize(row.storage_gb)})
     if row is not None and row.billing_period == "30_days":
         out.append({"id": "thirty_day_plan"})
     if pol.get("setup_fee_days"):
@@ -120,6 +125,9 @@ def _offer(pid: str, kind: str, priced: PriceBreakdown, size: tuple[int, int, in
            row: CatalogItem | None = None, plan: str | None = None) -> dict[str, Any]:
     strategy = pol["strategy"]
     cpu, ram, disk = (row.cpu_cores, row.ram_gb, row.storage_gb) if row else map(Decimal, size)
+    # disk bought on top of the plan's is part of what the figure pays for (the extra_disk condition says how much)
+    disk += sum((c.quantity for c in priced.components if c.code == "storage.extra" and c.status == LineStatus.PRICED),
+                Decimal(0))
     attrs = row.attributes if row else {}
     policy = TRAFFIC_BY_STRATEGY.get(strategy) or attrs.get("traffic_policy") or "unknown"
     # a row whose storage type isn't set (it is part of the row's identity) may still say its disk class

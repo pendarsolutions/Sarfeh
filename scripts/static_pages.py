@@ -163,6 +163,9 @@ def condition_text(c: dict[str, Any]) -> str | None:
         return "مالیات بر ارزش افزوده به این قیمت اضافه می‌شود؛ نرخش را نگفته است"
     if cid == "vat_on_request" and c.get("percent"):
         return f"مالیات بر ارزش افزوده ({fa(c['percent'])}٪) فعلاً از حساب‌های حقیقی گرفته نمی‌شود، مگر خودتان بخواهید"
+    if cid == "extra_disk" and c.get("gb") and c.get("toman") and c.get("plan_disk_gb"):
+        return (f"شامل {money(c['toman'])} تومان برای {fa(c['gb'])} گیگ دیسک اضافه؛ خود پلن {fa(c['plan_disk_gb'])} "
+                "گیگ دیسک دارد")
     if cid == "thirty_day_plan":
         return "قیمت برای ۳۰ روز است، نه ماه تقویمی"
     if cid == "setup_fee" and c.get("days"):

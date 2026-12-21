@@ -192,6 +192,10 @@ const S = {
   prListComma: ["، ", ", "],
   prListAnd: [" و ", " and "],
   prCondIpv4Priced: ["شامل {amount} تومان برای یک IPv4", "Includes {amount} Toman for one IPv4"],
+  prCondExtraDisk: [
+    "شامل {amount} تومان برای {gb} گیگ دیسک اضافه؛ خود پلن {plan} گیگ دیسک دارد",
+    "Includes {amount} Toman for {gb} GB of extra disk; the plan itself has {plan} GB",
+  ],
   prCondThirtyDay: ["قیمت برای ۳۰ روز است، نه ماه تقویمی", "The price is for 30 days, not a calendar month"],
   prCondSetupFee: [
     "فهرست قیمت از هزینه راه‌اندازی معادل {n} روز می‌گوید؛ در این رقم ماهانه نیست",

@@ -410,10 +410,31 @@ def _price_fixed_sku(b: _Builder, ctx: BillingContext, pol: dict[str, Any]) -> N
         b.assume(f"{row.provider_id} {row.sku}: no hourly rate in the seed; priced at the monthly plan price.")
     b.priced("plan", f"{row.name} monthly", row, q, row.price_toman, "plan_month")
     if r.storage_gb is not None and row.storage_gb is not None and r.storage_gb > row.storage_gb:
-        b.missing("storage.extra", "price_toman", f"{r.storage_gb} GB requested > {row.storage_gb} GB in plan; "
-                  "extra-disk price is not in the seed")
+        rate = row.attributes.get("extra_disk_toman_per_gb")
+        if rate is None:
+            b.missing("storage.extra", "price_toman", f"{r.storage_gb} GB requested > {row.storage_gb} GB in plan; "
+                      "extra-disk price is not in the seed")
+        elif r.storage_gb > plan_disk_reach(row):
+            b.missing("storage.extra", "price_toman", f"{r.storage_gb} GB requested; {row.provider_id} sells "
+                      f"{row.sku} with at most {plan_disk_reach(row)} GB of disk")
+        else:
+            b.priced("storage.extra", f"Disk beyond the plan's {row.storage_gb} GB", row,
+                     (r.storage_gb - row.storage_gb) * q, Decimal(str(rate)), "gb_month",
+                     note=f"{row.provider_id}'s stated price for each GB of disk added to the plan")
     _fixed_traffic(b, row, pol, ctx)
     _fixed_ipv4(b, row)
+
+
+def plan_disk_reach(row: CatalogItem) -> Decimal | None:
+    """The most disk a plan can have: its own, plus what the provider sells on top at a stated price a GB (attribute
+    ``extra_disk_toman_per_gb``, up to ``extra_disk_max_gb`` where the provider gives a limit; a rate with no limit
+    stated adds nothing here, since how far it goes isn't known)."""
+    if row.storage_gb is None:
+        return None
+    most = row.attributes.get("extra_disk_max_gb")
+    if row.attributes.get("extra_disk_toman_per_gb") is None or most is None:
+        return row.storage_gb
+    return row.storage_gb + Decimal(str(most))
 
 
 def _fixed_ipv4(b: _Builder, row: CatalogItem) -> None:

@@ -22,7 +22,7 @@ from .models import (
     PriceStatus,
     Resource,
 )
-from .pricing import price_resource
+from .pricing import plan_disk_reach, price_resource
 
 PCT = Decimal("0.01")
 
@@ -77,7 +77,11 @@ def _cpu_class_verdict(src_shared: bool | None, cand_shared: bool | None) -> str
 
 def _candidate_specs(snapshot: CatalogSnapshot, cand: Resource, row: CatalogItem | None) -> dict[str, Any]:
     if row is not None:
-        return {"cpu_cores": row.cpu_cores, "ram_gb": row.ram_gb, "storage_gb": row.storage_gb,
+        # a plan whose disk the provider sells more of at a stated price holds what is asked for, up to its limit
+        disk, reach = row.storage_gb, plan_disk_reach(row)
+        if disk is not None and cand.storage_gb is not None and reach is not None and cand.storage_gb > disk:
+            disk = min(cand.storage_gb, reach)
+        return {"cpu_cores": row.cpu_cores, "ram_gb": row.ram_gb, "storage_gb": disk,
                 "cpu_shared": row.cpu_shared, "datacenter": row.datacenter, "availability": row.availability,
                 "pricing_model": row.pricing_model, "region_country": row.region_country or "IR",
                 "storage_type": row.storage_type, "included_traffic_gb": row.included_traffic_gb,
