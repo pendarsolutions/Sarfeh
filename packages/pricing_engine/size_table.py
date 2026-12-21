@@ -228,7 +228,7 @@ def paas_table(snapshot: CatalogSnapshot) -> dict[str, Any]:
     ctx = BillingContext(include_tax=True)
     plans: list[dict[str, Any]] = []
     disks: list[dict[str, Any]] = []
-    for pid, pol in snapshot.policy["providers"].items():
+    for pid in snapshot.policy["providers"]:
         for row in snapshot.provider_items(pid):
             if row.availability != "available" or row.price_toman is None:
                 continue
