@@ -46,9 +46,9 @@ def test_an_offer_covers_the_size_and_the_cheapest_comes_first(table):
 def test_two_cores_four_gb_and_fifty_gb_of_disk(snapshot):
     offers, missing = offers_for(snapshot, 2, 4, 50)
     by = {o["provider_id"]: o for o in offers}
-    assert [o["provider_id"] for o in offers] == ["trusthost", "mobinhost", "mahancloud", "chabokan", "asiatech",
-                                                  "serverir", "aviato", "hostiran", "parspack", "arvancloud", "ferdowsi",
-                                                  "liara", "iranserver"]
+    assert [o["provider_id"] for o in offers] == ["trusthost", "mobinhost", "mahancloud", "sepehrsabz", "chabokan",
+                                                  "asiatech", "serverir", "aviato", "hostiran", "parspack",
+                                                  "arvancloud", "ferdowsi", "liara", "iranserver"]
     # Ferdowsi Cloud's 2-core 4 GB plan has 25 GB of disk, so this size is CI-2; one IP comes with it, and its
     # traffic is unlimited under fair use with no limit stated
     assert (by["ferdowsi"]["plan"], by["ferdowsi"]["cpu"], by["ferdowsi"]["monthly_toman"]) == ("CI-2", "4", "2286000")
@@ -97,10 +97,12 @@ def test_two_cores_four_gb_and_fifty_gb_of_disk(snapshot):
 def test_vat_is_beside_the_price_never_inside_it(snapshot):
     offers, _ = offers_for(snapshot, 2, 4, 50)
     by = {o["provider_id"]: o for o in offers}
-    # Server.ir and TrustHost are the providers whose sources state their VAT: 10% of 1,690,000 and of 737,280
+    # Server.ir, TrustHost and Sepehr Sabz are the providers whose sources state their VAT: 10% of 1,690,000, of
+    # 737,280 and of 1,177,500
     assert (by["serverir"]["monthly_toman"], by["serverir"]["vat_toman"]) == ("1690000", "169000")
     assert (by["trusthost"]["monthly_toman"], by["trusthost"]["vat_toman"]) == ("737280", "73728")
-    assert all(o["vat_toman"] is None for pid, o in by.items() if pid not in ("serverir", "trusthost"))
+    assert (by["sepehrsabz"]["monthly_toman"], by["sepehrsabz"]["vat_toman"]) == ("1177500", "117750")
+    assert all(o["vat_toman"] is None for pid, o in by.items() if pid not in ("serverir", "trusthost", "sepehrsabz"))
 
 
 def test_vat_charged_only_on_request_is_said_not_added(snapshot):

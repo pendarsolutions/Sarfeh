@@ -27,6 +27,7 @@ PROVIDERS = {
     "mahancloud": ["ابر ماهان", "کلود ماهان", "ماهان نت", "mahan cloud", "mahannet"],
     "ferdowsi": ["ابر فردوسی", "ابرفردوسی", "فردوسی کلود", "ferdowsi cloud", "ferdowsi.cloud"],
     "paasta": ["پاستاکلود", "پاستا کلود", "paastacloud", "paasta.cloud"],
+    "sepehrsabz": ["سپهر سبز", "سپهرسبز", "sepehr sabz", "sepehrsabz"],
     "abrha": ["ابرها", "abrha"],
 }
 ENVIRONMENTS = {

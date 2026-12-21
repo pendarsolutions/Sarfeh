@@ -32,6 +32,7 @@ PROVIDER_HINTS = {
     "mahancloud": ["mahannet", "mahan cloud", "ابر ماهان", "کلود ماهان", "ماهان نت"],
     "ferdowsi": ["ferdowsi.cloud", "ferdowsi cloud", "ابر فردوسی", "ابرفردوسی", "فردوسی کلود"],
     "paasta": ["paasta.cloud", "paastacloud", "پاستاکلود", "پاستا کلود"],
+    "sepehrsabz": ["sepehrsabz", "sepehr sabz", "سپهر سبز", "سپهرسبز"],
     "abrha": ["abrha", "ابرها"],
 }
 

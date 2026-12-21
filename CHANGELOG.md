@@ -7,6 +7,14 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **Sepehr Sabz** (سپهر سبز), which asked to be listed: its six Iran VPS plans, sold over three uplinks (TIC,
+  Asiatech, Respina), read from its store's plan pages. Its plans come with 10 or 20 GB of disk and more is bought
+  per GB on the order form, so the reader asks that form for its summary: the price of a GB of disk (5,000 Toman),
+  the 10% VAT and the IPv4 at no cost come from there. Shared resources are as Sepehr Sabz stated them in writing;
+  which direction its 50 GB of traffic counts isn't stated.
+- **Disk added to a plan at the provider's stated price.** A plan whose disk is smaller than the size asked for is
+  no longer left out when the provider sells more disk for it at a stated price a GB: the extra is a priced line,
+  the offer shows the disk it then has, and the price page says how much of the figure is extra disk.
 - **A TrustHost test server** on the performance page: 2 vCPU, 4 GB, 80 GB (the size of its آغاز plan), paid with
   credit TrustHost gave, which the page says. The site server reaches it over SSH directly, without the relay.
 - **Container platforms (PaaS) on the price page, in a tab of their own** (`?view=paas`), never ranked against

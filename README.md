@@ -163,6 +163,7 @@ flowchart LR
 | Mahan Cloud | ✅ Exact within the plan's traffic; its direction and the price beyond it aren't published | ✅ Scraper |
 | Ferdowsi Cloud | ✅ Exact, with unlimited fair-use traffic (no limit stated); VAT isn't stated | ✅ The public plans API its price page reads |
 | PaastaCloud (PaaS) | ✅ Exact per app plan, traffic not charged; disk per GiB by region; VAT isn't stated. Container plans, listed apart from servers | ✅ The data in its pricing page |
+| Sepehr Sabz | ✅ Exact within the plan's 50 GB of traffic, with disk added to the plan at its stated price a GB | ✅ Scraper (its store's plan pages and order form) |
 | Abrha | ℹ️ Starting price only, never used for savings | ❌ |
 
 Scrapers check official pages twice a day. If a page can't be read, or prices move too sharply, nothing is

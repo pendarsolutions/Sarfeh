@@ -46,9 +46,12 @@ Line statuses: `priced`, `included` (catalog explicitly says 0 / unlimited), `as
 - 720 h/month: Liara publishes both rates and only 720 h reconciles them
   (2,048 × 720 = 1,474,560 ≈ 1,475,000; 277 × 720 = 199,440 ≈ 200,000).
 
-### `fixed_sku` — Server.ir, IranServer, MobinHost, Chabokan, HostIran, TrustHost, Aviato, Mahan Cloud, Asiatech, Ferdowsi Cloud
+### `fixed_sku` — Server.ir, IranServer, MobinHost, Chabokan, HostIran, TrustHost, Aviato, Mahan Cloud, Asiatech, Ferdowsi Cloud, Sepehr Sabz
 - Base = plan monthly price × quantity. Chabokan 30-day plans = monthly (assumption recorded).
-- Disk above the plan's disk → `PRICE_UNAVAILABLE` (extra-disk prices not in seed).
+- Disk above the plan's disk → `PRICE_UNAVAILABLE` (extra-disk prices not in seed), unless the provider sells more
+  disk for the plan at a stated price a GB (row attributes `extra_disk_toman_per_gb` and `extra_disk_max_gb`: Sepehr
+  Sabz). Then the extra GB are a priced line (`storage.extra`), the plan counts as holding the disk asked for, and
+  past the stated limit the price is unavailable again.
 - Traffic by `traffic_policy` (derived at normalization from structured fields + official notes):
   `included_quota` (Server.ir counts download only; TrustHost and Aviato upload only, since their quota is traffic
   entering the server; others download+upload, conservative) — overage is priced at the row's `overage_toman_per_gb`

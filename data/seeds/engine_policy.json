@@ -142,6 +142,16 @@
       "tax_rule": null,
       "tax_note": "No page or term of Ferdowsi Cloud mentions VAT; the API's prices are used as they are and tax stays unknown."
     },
+    "sepehrsabz": {
+      "strategy": "fixed_sku",
+      "exact_eligible": true,
+      "included_traffic_direction": "unspecified",
+      "included_traffic_note": "Each plan card states 50 GB of traffic for the 30-day service without saying which direction it counts. Sepehr Sabz wrote (2026-12-21) that more is bought at 910,000 Toman a terabyte: a price for a terabyte, not a rate per GB, so it is kept on the rows (extra_traffic_toman_per_tb) and not applied.",
+      "overage_price_known": false,
+      "ipv4_included": "stated_in_catalog",
+      "extra_disk_note": "Plans come with 10 or 20 GB of disk; the order form sells more per GB (rows carry extra_disk_toman_per_gb and extra_disk_max_gb), which a quote needing more disk is priced with.",
+      "tax_rule": "sepehrsabz-vat"
+    },
     "paasta": {
       "strategy": "paas_plan",
       "exact_eligible": true,
