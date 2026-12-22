@@ -113,6 +113,11 @@ function useJson<T>(url: string): T | null {
  * same vCPUs and memory and none is a bigger plan standing in for a size the provider doesn't sell. */
 const SIZE = { cpu: 2, ram: 4, disk: 25 };
 
+/** How many providers a card shows, and how many test servers. Each card is pinned inside one screen, so it can't grow
+ * with the list: past these, the rest are counted in one line, and the price and performance pages have them all. */
+const SHOWN = 6;
+const SERVERS_SHOWN = 4;
+
 /** Sets --p (0 to 1) on every .st-scene inside `root`: how far the reader has scrolled through it while it is pinned. */
 function useSceneProgress(root: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
@@ -203,12 +208,29 @@ export function Story() {
     const order = Object.keys(prices.providers);
     const asRead = [...size.offers].sort((a, b) => order.indexOf(a.provider_id) - order.indexOf(b.provider_id));
     const sorted = [...size.offers].sort((a, b) => Number(a.monthly_toman) - Number(b.monthly_toman));
+    // laid side by side: the cheapest ones and the dearest, so the gap the card names is the one it shows
+    const laid = sorted.length > SHOWN ? [...sorted.slice(0, SHOWN - 1), sorted[sorted.length - 1]] : sorted;
     return {
       asRead,
       sorted,
+      laid,
+      laidAsRead: asRead.filter((o) => laid.includes(o)),
+      between: sorted.length - laid.length,
       max: Number(sorted[sorted.length - 1].monthly_toman),
     };
   }, [prices]);
+
+  // the reads the card shows: the first providers in their own order; if one is behind and isn't among them, it
+  // takes the last place, since the scene says a read that falls behind shows
+  const reads = (() => {
+    const all = offers?.asRead ?? [];
+    let shown = all.slice(0, SHOWN);
+    if (!shown.some((o) => behind(o.provider_id))) {
+      const late = all.slice(SHOWN).find((o) => behind(o.provider_id));
+      if (late) shown = [...shown.slice(0, SHOWN - 1), late];
+    }
+    return { shown, more: all.length - shown.length };
+  })();
 
   const tags = (o: Offer): string[] => {
     const out: string[] = [];
@@ -244,11 +266,16 @@ export function Story() {
   const tested = useMemo(() => {
     if (!perf) return [];
     const now = Date.parse(perf.generated_at);
-    return perf.servers.map((s) => ({
-      ...s,
-      day: Math.min(7, Math.max(1, Math.floor((now - Date.parse(s.first)) / 86_400_000) + 1)),
-    }));
+    // the newest tests, in the page's order
+    const newest = [...perf.servers].sort((a, b) => b.first.localeCompare(a.first)).slice(0, SERVERS_SHOWN);
+    return perf.servers
+      .filter((s) => newest.includes(s))
+      .map((s) => ({
+        ...s,
+        day: Math.min(7, Math.max(1, Math.floor((now - Date.parse(s.first)) / 86_400_000) + 1)),
+      }));
   }, [perf]);
+  const moreServers = (perf?.servers.length ?? 0) - tested.length;
 
   return (
     <>
@@ -348,7 +375,7 @@ export function Story() {
         <Scene title="stS2T" body="stS2B">
           <p className="st-card-label">{t("stReadCard")}</p>
           <ul className="st-read">
-            {(offers?.asRead ?? []).map((o, i) => (
+            {reads.shown.map((o, i) => (
               <li key={o.provider_id} className="st-item" data-behind={behind(o.provider_id) || undefined} style={at(0.04 + i * 0.075)}>
                 <span className="st-tick">
                   <Icon name={behind(o.provider_id) ? "clock" : "check"} />
@@ -359,6 +386,11 @@ export function Story() {
               </li>
             ))}
           </ul>
+          {reads.more > 0 && (
+            <a className="st-item st-more" href={PRICES} style={at(0.04 + reads.shown.length * 0.075)}>
+              {fill(t("stMore"), { n: n(reads.more) })} <Icon name="arrow-forward" />
+            </a>
+          )}
         </Scene>
 
         <Scene title="stS3T" body="stS3B">
@@ -371,8 +403,8 @@ export function Story() {
           </p>
           {offers && (
             <>
-              <div className="st-sort" style={{ "--rows": offers.sorted.length } as CSSProperties}>
-                {offers.asRead.map((o, i) => (
+              <div className="st-sort" data-more={offers.between > 0 || undefined} style={{ "--rows": offers.laid.length } as CSSProperties}>
+                {offers.laidAsRead.map((o, i) => (
                   <div
                     key={o.provider_id}
                     className="st-row"
@@ -381,7 +413,9 @@ export function Story() {
                     style={
                       {
                         "--from": i,
-                        "--to": offers.sorted.indexOf(o),
+                        "--to": offers.laid.indexOf(o),
+                        // the dearest sits under the line that counts the providers left out
+                        "--skip": offers.between > 0 && o === offers.laid[offers.laid.length - 1] ? 1 : 0,
                         "--w": ((Number(o.monthly_toman) / offers.max) * 100).toFixed(2),
                       } as CSSProperties
                     }
@@ -411,6 +445,7 @@ export function Story() {
                     </span>
                   </div>
                 ))}
+                {offers.between > 0 && <p className="st-sort-more">{fill(t("stBetween"), { n: n(offers.between) })}</p>}
               </div>
               <p className="st-item st-gap" style={at(0.7)}>
                 {fill(t("stTimes"), {
@@ -475,6 +510,11 @@ export function Story() {
               </li>
             ))}
           </ul>
+          {moreServers > 0 && (
+            <a className="st-item st-more" href={PERFORMANCE} style={at(Math.min(0.9, 0.52 + tested.length * 0.12))}>
+              {fill(t("stMoreServers"), { n: n(moreServers) })} <Icon name="arrow-forward" />
+            </a>
+          )}
         </Scene>
 
         <Scene title="stS6T" body="stS6B">

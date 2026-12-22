@@ -37,6 +37,7 @@ const S = {
     "Twice a day, from each provider's price page or API, not from guesses or estimates. Every price carries its date; when one falls behind, it shows.",
   ],
   stReadCard: ["آخرین بار که قیمت‌های هر کدام خوانده شد", "When each provider's prices were last read"],
+  stMore: ["و {n} ارائه‌دهنده‌ی دیگر، در صفحه‌ی قیمت‌ها", "and {n} more, on the price page"],
   stS3T: ["و کنار هم می‌چیند، ارزان‌ترین اول", "And lays them side by side, cheapest first"],
   stS3B: [
     "برای هر اندازه سرور، همه‌ی قیمت‌ها در یک نگاه. فاصله‌ی ارزان‌ترین تا گران‌ترین گاهی چند برابر است.",
@@ -48,6 +49,7 @@ const S = {
   ],
   stPlanSize: ["{cpu} هسته، {ram} گیگ رم، {disk} گیگ دیسک", "{cpu} vCPU, {ram} GB memory, {disk} GB disk"],
   stBigger: ["پلن بزرگ‌تر", "a bigger plan"],
+  stBetween: ["{n} ارائه‌دهنده‌ی دیگر بین این دو", "{n} more in between"],
   stTimes: ["گران‌ترین، {x} برابر ارزان‌ترین", "The dearest: {x} times the cheapest"],
   stS4T: ["با شرایط هر کدام", "With each one's terms"],
   stS4B: [
@@ -73,6 +75,7 @@ const S = {
     "CPU, memory, disk and network, every three hours on each server. The results are published unedited.",
   ],
   stTestCard: ["هر سه ساعت، روی هر سرور", "Every three hours, on every server"],
+  stMoreServers: ["و {n} سرور دیگر، در صفحه‌ی عملکرد", "and {n} more, on the performance page"],
   stStepCpu: ["پردازنده، یک هسته و همه‌ی هسته‌ها", "CPU, one core and all cores"],
   stStepMem: ["حافظه", "Memory"],
   stStepDisk: ["دیسک، پراکنده و پشت‌سرهم", "Disk, random and sequential"],

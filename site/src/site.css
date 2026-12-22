@@ -2807,8 +2807,50 @@ ul.plain {
   --row: 52px;
   --k: clamp(0, calc((var(--p, 1) - 0.32) / 0.34), 1);
   --g: clamp(0, calc((var(--p, 1) - 0.02) / 0.24), 1);
+  --more: 0px;
   position: relative;
-  block-size: calc(var(--row) * var(--rows));
+  block-size: calc(var(--row) * var(--rows) + var(--more));
+}
+/* when providers are left out, a line counts them, between the cheapest ones and the dearest */
+.st-sort[data-more] {
+  --more: 30px;
+}
+.st-sort-more {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--row) * (var(--rows) - 1) - 4px);
+  block-size: var(--more);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  font: var(--type-body-small);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  opacity: var(--k);
+}
+.st-sort-more::before,
+.st-sort-more::after {
+  content: "";
+  flex: 1;
+  border-block-start: 1px dashed var(--color-neutral-700);
+}
+/* the line under a card's list that counts what it leaves out, and leads to the page that has them all */
+.st-more {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-block-start: var(--spacing-3);
+  font: var(--type-body-small);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+}
+.st-more:hover {
+  color: var(--color-glaze-300);
+}
+.st-more .icon {
+  inline-size: 14px;
+  block-size: 14px;
 }
 .st-row {
   position: absolute;
@@ -2821,7 +2863,7 @@ ul.plain {
   align-items: center;
   column-gap: var(--spacing-3);
   row-gap: 3px;
-  transform: translateY(calc(var(--row) * (var(--from) + (var(--to) - var(--from)) * var(--k))));
+  transform: translateY(calc(var(--row) * (var(--from) + (var(--to) - var(--from)) * var(--k)) + var(--more) * var(--skip, 0) * var(--k)));
 }
 /* what the price buys, under the bar: the plan and its own size */
 .st-row-plan {
@@ -3109,7 +3151,8 @@ ul.plain {
     font-size: 13px;
   }
   .st-servers li {
-    grid-template-columns: 104px minmax(0, 1fr) auto;
+    grid-template-columns: 118px minmax(0, 1fr) auto;
+    gap: var(--spacing-2);
   }
   .st-changes li {
     grid-template-columns: 22px auto minmax(0, 1fr);
