@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **A score for each test server, and a ranking at the top of the performance page**: out of 100, from every measure
+  (`scripts/performance_score.py`), with the points of each section one tap away. A server gets a place after its first
+  week; container platforms get a score but no place. The formula and weights are in the test policy.
 - **Sepehr Sabz** (سپهر سبز), which asked to be listed: its six Iran VPS plans, sold over three uplinks (TIC,
   Asiatech, Respina), read from its store's plan pages. Its plans come with 10 or 20 GB of disk and more is bought
   per GB on the order form, so the reader asks that form for its summary: the price of a GB of disk (5,000 Toman),

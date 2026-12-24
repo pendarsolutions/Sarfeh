@@ -2030,6 +2030,96 @@ ul.plain {
   background: var(--color-info-surface);
   color: var(--color-info-text);
 }
+/* the servers in order of score; each opens to its points by section */
+.pf-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+}
+.pf-ranking h2 {
+  margin: 0;
+  font: var(--type-heading-small);
+}
+.pf-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-rank {
+  --brick-w: var(--spacing-2);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+}
+.pf-rank summary {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 15rem) minmax(0, 1fr) 6.5rem;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  list-style: none;
+}
+.pf-rank summary::-webkit-details-marker {
+  display: none;
+}
+.pf-rank summary:hover {
+  background: var(--color-surface-sunken);
+}
+.pf-rank-place {
+  font: var(--type-heading-small);
+  text-align: center;
+}
+.pf-rank-who {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+}
+.pf-rank-who .note {
+  display: block;
+}
+.pf-rank-score {
+  text-align: end;
+  white-space: nowrap;
+}
+.pf-rank-score strong {
+  font: var(--type-heading-small);
+}
+.pf-rank-tag {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+}
+.pf-rank-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--spacing-2) var(--spacing-6);
+  margin: 0;
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-4);
+  border-block-start: 1px solid var(--color-line-default);
+  list-style: none;
+}
+.pf-rank-parts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+@media (max-width: 40rem) {
+  .pf-rank summary {
+    grid-template-columns: 2ch minmax(0, 1fr) max-content;
+  }
+  .pf-rank-track {
+    grid-column: 2 / -1;
+    grid-row: 3;
+  }
+}
 .pf-servers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
