@@ -32,8 +32,8 @@ def rows(adapter, content=None):
 def test_serverir_reads_the_price_from_data_price_values():
     # the price moved from data-price (HTML strings) to data-price-values (numbers): every read failed from 2026-12-06
     by = rows(ServerIrAdapter())
-    assert len(by) == 10
-    assert {s: i.price_toman for s, i in by.items()} == {
+    assert len(by) == 71  # the ten in sight and the 61 the page keeps for «مشاهده سایر پلن‌ها» (test_serverir_other_plans)
+    assert {s: i.price_toman for s, i in list(by.items())[:10]} == {
         "IRFH2011": D(810000), "IRRB2011": D(990000), "IRFH2022": D(1150000), "IRRB2022": D(1390000),
         "IRFH3024": D(1590000), "IRAF2-4024": D(1590000), "IRRB6023": D(1605000), "IRRB3024": D(1890000),
         "IRFH4044": D(1890000), "IRTP20011-5": D(1900000)}

@@ -2,8 +2,12 @@
 
 Two layouts are read. Until December 2026 each card's price was `data-price`, an object of HTML strings, and the
 traffic notes were under «توضیحات». By 2026-12-16 it was `data-price-values`, an object of plain numbers, with the
-notes under «توضیحات ترافیک» and the traffic cell split into an upload and a download part. On the same day the page
-went from 36 plans to 10: the Asiatech and Pars Online plans and the bigger Pardis plans left it."""
+notes under «توضیحات ترافیک» and the traffic cell split into an upload and a download part.
+
+Since that layout the page shows its ten cheapest plans and keeps the others in a template
+(`<script type="text/html" data-sric-other-plans>`) that it opens on «مشاهده سایر پلن‌ها». Both are read: with only
+the ten in sight, a plan came and went between reads whenever a cheaper one joined or left the page. A plan's name
+is read without its badge («پرفروش»), which can move to another plan."""
 
 from __future__ import annotations
 
@@ -31,21 +35,34 @@ class ServerIrAdapter(HttpAdapterMixin):
     provider_id = "serverir"
     source_url = "https://server.ir/vps/iran/"
     scope = {("compute_vm", "iran_vps")}
-    # the IRAT plans left the page in November 2026; IRAF3024, IRFH5024 and IRAF2011 in December
-    key_skus = {"IRFH2011", "IRFH3024", "IRRB3024"}
+    # the Pardis plans (IRFH) left the page between 2026-12-16 and 2026-12-26
+    key_skus = {"IRRB2011", "IRRB3024", "IRAF2-4024"}
 
     def normalize_catalog(self, raw: RawCatalog) -> list[CatalogItem]:
         soup = BeautifulSoup(raw.content, "lxml")
         cards = soup.select("div.isotope-item")
         if not cards:
             raise ParseError("no div.isotope-item product cards found")
+        for more in soup.select("script[data-sric-other-plans]"):
+            rest = BeautifulSoup(more.string or "", "lxml").select("div.isotope-item")
+            if not rest:
+                raise ParseError("the template of the other plans has no product cards")
+            cards += rest
         items: list[CatalogItem] = []
+        seen: dict[str, tuple] = {}
         for card in cards:
             cells = card.select(":scope > span.item-data")
             price_el = card.select_one("span.item-data.price[data-price-values], span.item-data.price[data-price]")
             if len(cells) < 7 or price_el is None:
                 continue  # header row
-            sku = cells[0].get_text(" ", strip=True)
+            name_el = cells[0].select_one(".sric-plan-name bdi")
+            sku = (name_el or cells[0]).get_text(" ", strip=True)
+            said = tuple(c.get_text(" ", strip=True) for c in cells[1:6]) + (price_el.get("data-price-values"),)
+            if sku in seen:
+                if seen[sku] != said:
+                    raise ParseError(f"{sku}: listed twice with different terms")
+                continue
+            seen[sku] = said
             cpu_text = cells[1].get_text(" ", strip=True)
             extra = {}
             for attr in card.select(".extra-attr"):
@@ -101,4 +118,7 @@ class ServerIrAdapter(HttpAdapterMixin):
                     parse_number(m_q.group(1)))
         if traffic_fa.strip() == "نامحدود":
             return {"traffic_policy": "unlimited"}, "traffic shown as unlimited on catalog", None
+        if "منصفانه" in traffic_fa:  # the Mashhad and Ahvaz plans (2026-12): «نامحدود منصفانه», no limit stated
+            return ({"traffic_policy": "fair_use"},
+                    "upload unlimited; download unlimited under fair use, no limit stated", None)
         return {"traffic_policy": "unknown"}, "traffic terms not recognised by parser", None
