@@ -235,7 +235,7 @@ export function Story() {
   const tags = (o: Offer): string[] => {
     const out: string[] = [];
     out.push(t(o.cpu_shared === true ? "stTagShared" : o.cpu_shared === false ? "stTagDedicated" : "stTagCpuUnknown"));
-    const disk = { ssd: "SSD", hot_ssd: "SSD", nvme: "NVMe", hdd: "HDD" }[o.disk_type ?? ""];
+    const disk = { ssd: "SSD", hot_ssd: "SSD", nvme: "NVMe", hdd: "HDD", sas: "SAS" }[o.disk_type ?? ""];
     if (disk) out.push(fill(t("stTagDisk"), { type: disk }));
     if (o.traffic === "included_quota" && o.included_traffic_gb) out.push(fill(t("stTagQuota"), { gb: n(o.included_traffic_gb) }));
     else if (o.traffic === "unlimited") out.push(t("stTagUnlimited"));

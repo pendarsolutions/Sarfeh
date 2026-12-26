@@ -139,3 +139,9 @@ def test_vat_conditions_are_worded():
     # Asiatech adds VAT at a rate it doesn't give; Aviato charges it only on request: neither is in the figure
     assert sp.condition_text({"id": "vat_rate_not_stated"}) == "مالیات بر ارزش افزوده به این قیمت اضافه می‌شود؛ نرخش را نگفته است"
     assert "۱۰٪" in sp.condition_text({"id": "vat_on_request", "percent": "10"})
+
+
+def test_a_sas_disk_is_named():
+    # TrustHost's feed has said SAS since 2026-12-24; until the type was known here its disk read as just «دیسک»
+    assert sp.specs_text(offer("alpha", "1000000", disk_type="sas")).endswith("گیگ SAS")
+    assert sp.specs_text(offer("alpha", "1000000", disk_type="something new")).endswith("گیگ دیسک")

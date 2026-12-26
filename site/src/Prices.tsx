@@ -27,7 +27,7 @@ interface Offer {
   ram_gb: string;
   disk_gb: string;
   cpu_shared: boolean | null;
-  /** ssd, hot_ssd, nvme, hdd or hybrid (HDD + SSD) */
+  /** ssd, hot_ssd, nvme, hdd, sas or hybrid (HDD + SSD) */
   disk_type: string | null;
   traffic: string;
   included_traffic_gb: string | null;
@@ -177,7 +177,7 @@ const TRAFFIC: Record<string, Key> = {
   metered: "prTrafficMetered",
   metered_download: "prTrafficMetered",
 };
-const DISK_TYPE: Record<string, string> = { ssd: "SSD", hot_ssd: "SSD", nvme: "NVMe", hdd: "HDD" };
+const DISK_TYPE: Record<string, string> = { ssd: "SSD", hot_ssd: "SSD", nvme: "NVMe", hdd: "HDD", sas: "SAS" };
 /** a disk type that a Latin label alone doesn't explain, in the reader's language */
 const DISK_TYPE_WORDS: Partial<Record<string, Key>> = { hybrid: "prDiskHybrid", ssd_or_nvme: "prDiskSsdOrNvme" };
 const TOPIC_WORDS: Partial<Record<string, Key>> = {

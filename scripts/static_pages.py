@@ -56,7 +56,8 @@ TRAFFIC = {
 TRAFFIC_IN = "{n} گیگابایت ترافیک دریافتی در ماه"
 TRAFFIC_IN_OUT_FREE = "{n} گیگابایت ترافیک دریافتی در ماه؛ ترافیک ارسالی رایگان"
 TRAFFIC_UNKNOWN = "شرایط ترافیک منتشر نشده"
-DISK_TYPE = {"ssd": "SSD", "hot_ssd": "SSD", "nvme": "NVMe", "hdd": "HDD", "hybrid": "هیبرید (HDD + SSD)"}
+DISK_TYPE = {"ssd": "SSD", "hot_ssd": "SSD", "nvme": "NVMe", "hdd": "HDD", "sas": "SAS",
+             "hybrid": "هیبرید (HDD + SSD)"}
 MISSING = {
     "starting_price_only": "فقط «شروع قیمت» را منتشر می‌کند، پس قیمت دقیقی برای مقایسه نیست.",
     "nothing_this_size": "پلنی که این اندازه را پوشش دهد ندارد، یا قیمتش دقیق به دست نمی‌آید.",
