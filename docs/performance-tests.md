@@ -99,7 +99,7 @@ unreliable shows both. A failed download counts as zero speed, and an unanswered
 - It is **one server, in one week**. Another server of the same plan may sit on a quieter or a busier host. Each
   round is repeated, so the history shows how consistent a provider is.
 - It is **the plan as sold**, at list price, with nothing tuned.
-- It is **not a ranking of providers**. Support, uptime over months and the control panel matter too, and aren't
+- The score ranks **the servers tested, not their providers**. Support, uptime over months and the control panel matter too, and aren't
   measured here.
 
 ## Policy

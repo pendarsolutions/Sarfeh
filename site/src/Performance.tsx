@@ -4,8 +4,9 @@
  * The rules for testing and publishing are in docs/performance-policy.md.
  *
  * Each measure is drawn on its own: a bar per server, in the same order on every one, so a provider is found in the
- * same place all down the page; the order is the data's, never the result's (the results are not a ranking). A table
- * of the same figures is one switch away, and the servers shown can be narrowed to the ones being weighed.
+ * same place all down the page; the order is the data's, never the result's. Only the list at the top is in order of
+ * score (scripts/performance_score.py). A table of the same figures is one switch away, and the servers shown can be
+ * narrowed to the ones being weighed.
  */
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Shell } from "./Shell";
@@ -41,6 +42,15 @@ interface Site {
   median: number | null;
   bad_end: number | null;
 }
+/** Out of 100, worked out by scripts/performance_score.py; only a "ranked" server has a place. */
+interface Score {
+  total: number | null;
+  /** how much of the total's weight was measured, out of 100 */
+  coverage: number;
+  status: "ranked" | "first_week" | "container";
+  rank: number | null;
+  groups: Record<string, number>;
+}
 interface Server {
   label: string;
   provider_id: string;
@@ -56,9 +66,11 @@ interface Server {
   groups: string[];
   figures: Figure[];
   sites?: Site[];
+  score?: Score;
 }
 interface Data {
   generated_at: string;
+  score_weights?: Record<string, number>;
   servers: Server[];
 }
 
@@ -489,6 +501,77 @@ function Jump({ groups }: { groups: [string, Key, Key][] }) {
   );
 }
 
+/** A server's place in the list: ranked ones by score, then those without a place, by score too. */
+function byScore(servers: Server[]): (Server & { score: Score })[] {
+  return servers
+    .filter((s): s is Server & { score: Score } => s.score != null && s.score.total !== null)
+    .sort((a, b) => (a.score.rank ?? Infinity) - (b.score.rank ?? Infinity) || b.score.total! - a.score.total! || 0);
+}
+
+/** The servers in order of score, each opening to the points it got in every section. */
+function Ranking({ data }: { data: Data }) {
+  const { t, lang } = useT();
+  const fa = lang === "fa";
+  const rows = byScore(data.servers);
+  const weights = data.score_weights ?? {};
+  const whole = (v: number) => localizeDigits(String(Math.round(v)), lang);
+  if (!rows.length) return null;
+  return (
+    <section className="pf-ranking" aria-labelledby="pf-ranking">
+      <h2 id="pf-ranking">{t("pfRankTitle")}</h2>
+      <p className="note pf-why">{t("pfRankWhy")}</p>
+      <ol className="pf-rank-list">
+        {rows.map((s, i) => (
+          <li key={s.label} style={at(i)}>
+            <details className="pf-rank">
+              <summary>
+                <span className="pf-rank-place">
+                  {s.score.rank === null ? (
+                    <span aria-hidden>—</span>
+                  ) : (
+                    <>
+                      <span className="sr-only">{t("pfRankPlace")} </span>
+                      {whole(s.score.rank)}
+                    </>
+                  )}
+                </span>
+                <span className="pf-rank-who">
+                  <ProviderLogo id={s.provider_id} size={28} />
+                  <span>
+                    <strong>{fa ? s.name_fa : s.name_en}</strong>
+                    <span className="note">
+                      {fill(t("pfSize"), { cpus: localizeDigits(String(s.cpus), lang), memory: localizeDigits(String(s.memory_gb), lang) })}
+                    </span>
+                  </span>
+                </span>
+                {s.score.status !== "ranked" && (
+                  <span className="pf-rank-tag">{t(s.score.status === "container" ? "pfRankContainer" : "pfRankFirstWeek")}</span>
+                )}
+                <span className="pf-track pf-rank-track" aria-hidden>
+                  <span className="pf-fill bricks" style={{ "--w": `${s.score.total}%` } as CSSProperties} />
+                </span>
+                <span className="pf-rank-score">
+                  <strong>{whole(s.score.total!)}</strong> <span className="note">{t("pfRankOf")}</span>
+                </span>
+              </summary>
+              <ul className="pf-rank-parts">
+                {GROUPS.filter(([g]) => weights[g]).map(([g, , short]) => (
+                  <li key={g}>
+                    <span>
+                      {t(short)} <span className="note">{fill(t("pfRankWeight"), { v: whole(weights[g]) })}</span>
+                    </span>
+                    <strong>{g in s.score.groups ? whole(s.score.groups[g]) : t("pfNotMeasured")}</strong>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Results({ data }: { data: Data }) {
   const { t, lang } = useT();
   const fa = lang === "fa";
@@ -520,6 +603,8 @@ function Results({ data }: { data: Data }) {
   useReveal();
   return (
     <>
+      <Ranking data={data} />
+
       <section className="pf-servers">
         {all.map((s, i) => (
           <article key={s.label} className="pf-server" style={at(i)}>
@@ -666,7 +751,7 @@ export function Performance() {
           {t("pfHowTitle")}
         </h2>
         <ul className="reveal" style={at(1)}>
-          {(["pfHow1", "pfHow2", "pfHow3", "pfHow4"] as Key[]).map((k) => (
+          {(["pfHow1", "pfHow2", "pfHow3", "pfHow4", "pfHowScore"] as Key[]).map((k) => (
             <li key={k}>{t(k)}</li>
           ))}
         </ul>

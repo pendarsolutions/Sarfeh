@@ -56,7 +56,25 @@ unreliable shows both. A failed download counts as no speed, and an unanswered p
 ## What the results don't measure
 
 Support, uptime over months, the control panel, backups and billing matter too, and aren't measured here. The
-results are not a ranking of providers: they show what one plan delivered, so you can weigh it against its price.
+ranking is of the servers tested, not of everything their providers sell: it shows what one plan delivered, so you can
+weigh it against its price.
+
+## How the score is worked out
+
+Each server gets a score out of 100, and the performance page lists the servers by it. The code is
+[`scripts/performance_score.py`](../scripts/performance_score.py).
+
+- In each measure the best server on the page gets 100, and each halving of speed (or doubling of time) takes 20
+  points. The typical value counts for 70% and the bad end of the week for 30%.
+- All-cores CPU speed is compared per core, because the servers aren't the same size. Times under 1 ms count as equal.
+  Each percentage point of CPU the host takes costs 10 points. Developer services score the share of checks that worked.
+- A section's score is the average of its measures. The total is their weighted average: disk 25%, CPU 20%, latency
+  inside Iran 10%, developer services 10%, and 5% each for CPU taken by the host, memory, encryption, latency outside
+  Iran, DNS, download and upload. A section that couldn't be measured is left out and the others share its weight.
+- The total is a whole number, and equal totals share a place. A few points' difference means little.
+- A server gets a place after a full week of tests; until then its score is shown without one. An app on a container
+  platform isn't a server, so it never gets a place.
+- Price isn't part of the score. A score can change when another server is added, since the best may change.
 
 ## Questions and replies
 
@@ -66,3 +84,4 @@ Providers and readers can write to Pendar about a result through
 - **2 December 2026:** rule 2 now covers credit a provider gives to pay for a test server.
 - **14 December 2026:** six more measures: CPU steadiness, encryption, a database-like disk mix, DNS speed, reaching
   developer services and upload speed.
+- **24 December 2026:** servers get a score, and the page lists them by it.

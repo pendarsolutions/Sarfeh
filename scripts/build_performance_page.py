@@ -5,7 +5,7 @@
 Each RESULTS_DIR holds sarfeh-bench.sh results (any number of servers). Only servers listed in
 deploy/sarfeh-site/performance-servers.json are shown, with what that file says about how each was obtained. Every
 figure is the median of all runs and its bad end (scripts/bench_summary.py), in Persian and English, so the page
-does no arithmetic. A place that never answered a ping gets a figure with no_answer: true and no numbers.
+does no arithmetic. Each server also gets a score out of 100 (scripts/performance_score.py). A place that never answered a ping gets a figure with no_answer: true and no numbers.
 scripts/update_performance.sh fetches the results from the test servers and runs this.
 """
 
@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from bench_summary import load, summarize  # noqa: E402
+from performance_score import WEIGHTS, add_scores  # noqa: E402
 
 SERVERS = ROOT / "deploy" / "sarfeh-site" / "performance-servers.json"
 
@@ -112,7 +113,9 @@ def build(paths: list[Path], servers_file: Path = SERVERS, now: datetime | None 
                                              "how_fa", "how_en")},
                     "first": s["first"], "last": s["last"], "runs": s["runs"],
                     "groups": sorted(groups), "figures": figures, "sites": sites})
-    return {"schema": 1, "generated_at": (now or datetime.now(UTC)).isoformat(timespec="seconds"), "servers": out}
+    now = now or datetime.now(UTC)
+    add_scores(out, now, {label for label, about in known.items() if about.get("container")})
+    return {"schema": 1, "generated_at": now.isoformat(timespec="seconds"), "score_weights": WEIGHTS, "servers": out}
 
 
 def main(argv: list[str] | None = None) -> int:
