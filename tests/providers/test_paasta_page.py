@@ -1,6 +1,8 @@
-"""PaastaCloud's app plans and disk rates, read from its pricing page as the price reader got it on 2026-12-19."""
+"""PaastaCloud's app plans and disk rates, read from its pricing page as the price reader got it on 2026-12-19, and
+again on 2026-12-26, when the same page came in more pieces."""
 
 import gzip
+import json
 from datetime import UTC, datetime
 from decimal import Decimal as D
 from pathlib import Path
@@ -12,6 +14,7 @@ from pricing_engine.models import LineStatus, PriceStatus
 from pricing_engine.pricing import price_resource
 from pricing_engine.size_table import offers_for, paas_table
 from provider_adapters import PaastaAdapter, ParseError, RawCatalog, plan_sync
+from provider_adapters.paasta import flight_text
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "providers"
 NOW = datetime(2026, 12, 19, tzinfo=UTC)
@@ -89,6 +92,37 @@ def test_the_paas_table_has_both_platforms_smallest_first(snapshot):
     assert {d["provider_id"] for d in t["disks"]} == {"paasta"} and len(t["disks"]) == 7
     cpus = [D(p["cpu"]) for p in t["plans"]]
     assert cpus == sorted(cpus)
+
+
+# On 2026-12-25 the page began to send ProPlus's traffic alert, and each disk's prices a second time, as pieces of
+# their own: a place holder in the card, and the piece in a later row of the payload. The read failed twice
+# ("its card lacks the network speed or traffic alert") although nothing on the page had changed.
+PAGE_IN_PIECES = gzip.decompress((FIX / "paasta-2026-12-26.html.gz").read_bytes()).decode("utf-8")
+
+
+def test_a_page_sent_in_pieces_reads_the_same():
+    assert '\\"آستانه هشدار ترافیک\\",\\"$L' in PAGE_IN_PIECES and ':props:plan:prices' in PAGE_IN_PIECES
+    then, now = rows(), rows(PAGE_IN_PIECES)
+    assert set(now) == set(then) and len(now) == 12
+    for sku, item in now.items():
+        assert item == then[sku], sku
+
+
+def test_pieces_go_back_where_they_belong_once():
+    def page(*rows_):
+        return "".join(f"<script>self.__next_f.push({json.dumps([1, r])})</script>" for r in rows_)
+
+    text = flight_text(page(
+        '1:["$","div",null,{"children":["حافظه","$L2","$L9"]}]\n',
+        '3:["$","$L7",null,{"plan":{"plan":"pro","prices":{"1":5}}}]\n4:["$","$L7",null,{"plan":{"plan":"pro",',
+        '"prices":"$3:props:plan:prices","other":"$3:props:none"}}]\n',
+        '2:["$","bdi",null,{"children":"۵۱۲ MiB"}]\n7:I[1,["a"],"Price"]\n',
+    ))
+    # the later row is in its place and not left as a row; a component's code and an unknown row stay as they were
+    assert '{"children":["حافظه",["$","bdi",null,{"children":"۵۱۲ MiB"}],"$L9"]}' in text
+    assert text.count("۵۱۲ MiB") == 1 and "\n2:" not in text and '7:I[1,["a"],"Price"]' in text and '"$L7"' in text
+    # a value sent once is filled in where the page points back at it; a path that leads nowhere stays
+    assert text.count('"prices":{"1":5}') == 2 and '"other":"$3:props:none"' in text
 
 
 def _without(text: str, old: str, new: str) -> str:

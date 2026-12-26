@@ -53,8 +53,25 @@ FACT_LABELS = {"پردازنده": "cpu", "حافظه": "memory", "سرعت شب
 FACT = re.compile(r'"(پردازنده|حافظه|سرعت شبکه|آستانه هشدار ترافیک)",\["\$","bdi",null,\{"dir":"ltr","children":"([^"]*)"\}\]')
 
 
+ROW = re.compile(r"([0-9a-f]+):(\[.*)")
+LATER = re.compile(r'"\$L([0-9a-f]+)"')
+SAME_AS = re.compile(r'"\$([0-9a-f]+):([A-Za-z0-9_:]+)"')
+
+
 def flight_text(page: str) -> str:
-    """The page's server-rendered payload: every `self.__next_f.push([1, "..."])` string, joined."""
+    """The page's server-rendered payload: every `self.__next_f.push([1, "..."])` string, joined, with each piece
+    the page sends later put back where it belongs.
+
+    The payload is rows, `id:value`, one a line. Where Next.js streams part of the page later, the place holds
+    `"$L<id>"` and the part is the row with that id. Which parts are sent later changes from one build of the page to
+    the next: on 2026-12-25 one card's traffic alert moved to a row of its own, and the card read as if it had none.
+    So every such row that is an element (`[...]`; a component's code is `I[...]` and stays) goes back into its
+    place, and is left out as a row, so nothing is read twice.
+
+    A value the page has already sent is not sent again either: its place holds `"$<id>:props:plan:prices"`, the
+    path to it inside that row's element. Those are filled in too; one that can't be followed stays as it is, and
+    whoever reads it fails on it.
+    """
     parts = []
     for chunk in re.findall(r"self\.__next_f\.push\((\[[\s\S]*?\])\)</script>", page):
         try:
@@ -63,7 +80,34 @@ def flight_text(page: str) -> str:
             continue
         if len(data) > 1 and isinstance(data[1], str):
             parts.append(data[1])
-    return "".join(parts)
+    lines = "".join(parts).split("\n")
+    rows = {m.group(1): m.group(2) for m in map(ROW.fullmatch, lines) if m}
+    placed: set[str] = set()
+
+    def whole(value: str, inside: tuple[str, ...]) -> str:
+        def put(m: re.Match[str]) -> str:
+            rid = m.group(1)
+            if rid not in rows or rid in inside:  # not an element's row, or a row that names itself
+                return m.group(0)
+            placed.add(rid)
+            return whole(rows[rid], inside + (rid,))
+
+        def same(m: re.Match[str]) -> str:
+            try:
+                at: Any = json.loads(rows[m.group(1)])
+                for key in m.group(2).split(":"):
+                    # an element is ["$", type, key, props]
+                    at = at[3] if key == "props" and isinstance(at, list) else at[key]
+            except (KeyError, IndexError, TypeError, json.JSONDecodeError):
+                return m.group(0)
+            return json.dumps(at, ensure_ascii=False, separators=(",", ":"))
+        return SAME_AS.sub(same, LATER.sub(put, value))
+
+    out = []
+    for line in lines:
+        m = ROW.fullmatch(line)
+        out.append((m.group(1), whole(m.group(2), (m.group(1),))) if m else (None, whole(line, ())))
+    return "\n".join(f"{rid}:{text}" if rid else text for rid, text in out if rid not in placed)
 
 
 def _object_at(text: str, start: int) -> Any:
