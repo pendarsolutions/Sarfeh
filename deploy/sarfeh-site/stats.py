@@ -68,7 +68,8 @@ SOURCE_NAMES = {"": "Direct, or not told", "linkedin.com": "LinkedIn", "github.c
                 SITE_HOST: "pendarsolutions.ir (other pages)"}
 COUNTRIES = {"IR": "Iran", "DE": "Germany", "US": "United States", "NL": "Netherlands", "GB": "United Kingdom",
              "FR": "France", "TR": "Turkey", "AE": "United Arab Emirates", "CA": "Canada", "FI": "Finland",
-             "AT": "Austria", "SE": "Sweden", "T1": "Tor", "": "Not recorded"}
+             "AT": "Austria", "SE": "Sweden", "SG": "Singapore", "AZ": "Azerbaijan", "BE": "Belgium", "BG": "Bulgaria",
+             "JP": "Japan", "PL": "Poland", "CH": "Switzerland", "T1": "Tor", "": "Not recorded"}
 SIZE = "{cpu} vCPU, {ram} GB memory, {disk} GB disk"
 DEVICES = {"phone": "Phone", "desktop": "Computer", "tablet": "Tablet"}
 
@@ -571,10 +572,12 @@ FA_LIVE = {
     "Price comparison": "مقایسه قیمت‌ها", "Home page": "صفحه اصلی", "Performance": "عملکرد",
     "Price submission form": "فرم ثبت قیمت", "Documentation": "راهنما",
     "Direct, or not told": "مستقیم یا نامشخص",
-    "pendarsolutions.ir (other pages)": "صفحه‌های دیگر \u2068pendarsolutions.ir\u2069",
+    "pendarsolutions.ir (other pages)": "صفحه‌های دیگر پندار",
     "Iran": "ایران", "Germany": "آلمان", "United States": "آمریکا", "Netherlands": "هلند",
     "United Kingdom": "بریتانیا", "France": "فرانسه", "Turkey": "ترکیه", "United Arab Emirates": "امارات",
-    "Canada": "کانادا", "Finland": "فنلاند", "Austria": "اتریش", "Sweden": "سوئد", "Not recorded": "ثبت‌نشده",
+    "Canada": "کانادا", "Finland": "فنلاند", "Austria": "اتریش", "Sweden": "سوئد", "Singapore": "سنگاپور",
+    "Azerbaijan": "آذربایجان", "Belgium": "بلژیک", "Bulgaria": "بلغارستان", "Japan": "ژاپن", "Poland": "لهستان",
+    "Switzerland": "سوئیس", "Not recorded": "ثبت‌نشده",
     "Phone": "موبایل", "Computer": "کامپیوتر", "Tablet": "تبلت", "Apple apps": "اپ‌های اپل",
     "{cpu} vCPU, {ram} GB memory, {disk} GB disk": "{cpu} هسته، {ram} گیگ رم، {disk} گیگ دیسک",
     "{page} ×{n}": "{page} ({n} بار)",
