@@ -78,6 +78,8 @@ journalctl -u sarfeh-stats -n 20
 sudo systemctl start sarfeh-stats
 ```
 
+Every page is written in Persian and English at once, and `lang.js` shows the one chosen on the site (Persian until then).
+
 **Right now** (`/sarfeh/admin/visits/live.html`) shows who opened a page in the last 30 minutes, and how many in the
 last 5: `sarfeh-stats-live.service` runs `stats.py --live --every 20`, which reads the log nginx is still writing
 (without taking it) on top of the last 30 minutes the state keeps, and writes `stats/live.json`. It keeps nothing of

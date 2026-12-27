@@ -143,8 +143,8 @@ def test_the_panel_shows_the_counts_and_carries_no_inline_script(tmp_path):
     state["github"] = {"now": {"stars": 7, "forks": 1, "issues": 2, "installer": 12, "bundle": 3},
                        "releases": [{"tag": "v0.4.0", "installer": 12, "bundle": 3}]}
     stats.write_panel(state, now, tmp_path)
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["all.html", "index.html", "live.html", "live.js", "panel.js",
-                                                          "week.html"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["all.html", "index.html", "lang.js", "live.html", "live.js",
+                                                          "panel.js", "week.html"]
     page = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert "<b>3</b>" in page and "1 visitor today" in page  # three in the period, one of them today
     assert "LinkedIn" in page and "evil.example" in page and "4 vCPU, 8 GB memory, 100 GB disk" in page
@@ -154,7 +154,7 @@ def test_the_panel_shows_the_counts_and_carries_no_inline_script(tmp_path):
     assert 'href="index.html" aria-current="page"' in page
     # served at /sarfeh/admin/visits/, with the admin bar back to the price submissions at /sarfeh/admin/
     assert '<a href="../">Price submissions</a><a href="./" aria-current="page">Visits</a>' in page
-    assert '<a href="live.html">Right now<span class="badge" id="now" hidden></span></a>' in page
+    assert '<a href="live.html">Right now<span class="badge"' in page
     live = (tmp_path / "live.html").read_text(encoding="utf-8")
     assert '<a href="live.html" aria-current="page">Right now<span class="badge"' in live and '<script src="live.js" defer>' in live
     assert re.findall(r"<script(?![^>]*\bsrc=)", live) == []
@@ -287,11 +287,65 @@ def test_the_pages_font_is_the_file_deploy_puts_beside_them(tmp_path):
         assert f"location = /sarfeh/admin/visits/{font} {{" in (site / "site.conf").read_text(encoding="utf-8")
 
 
-def test_every_page_has_the_sites_bar_and_footer(tmp_path):
+PAGES = ("index.html", "week.html", "all.html", "live.html")
+
+
+def pane(text, lang):
+    """A page's part in one language."""
+    return re.search(rf'<div class="pane" lang="{lang}".*?</footer></div>', text, re.S).group(0)
+
+
+def test_every_page_has_the_sites_bar_and_footer_in_both_languages(tmp_path):
     stats.write_panel(stats.new_state(), NOW, tmp_path)
     logo = (ROOT / "apps/web/src/pendar/logo.ts").read_text(encoding="utf-8")
-    assert f'"brick": "{stats.WORDMARK}"' in logo  # Pendar's own mark, as the site's bar draws it
-    for name in ("index.html", "week.html", "all.html", "live.html"):
+    for _, brick, glaze in stats.MARKS.values():  # Pendar's own marks, as the site's bar draws them
+        assert f'"brick": "{brick}"' in logo and all(f'"{d}"' in logo for d in glaze)
+    for name in PAGES:
         page = (tmp_path / name).read_text(encoding="utf-8")
-        assert stats.HEADER in page and stats.FOOTER in page and page.count('aria-label="Admin"') == 1, name
-        assert "{header}" not in page and "{nav}" not in page and "{footer}" not in page
+        # Persian until lang.js, which comes before anything is drawn, says otherwise
+        assert '<html lang="fa" dir="rtl">' in page and page.index('src="lang.js"') < page.index("<body>"), name
+        for lang, direction in (("fa", "rtl"), ("en", "ltr")):
+            part, w = pane(page, lang), stats.Words(lang)
+            assert part.startswith(f'<div class="pane" lang="{lang}" dir="{direction}">')
+            assert stats.site_bar(w) in part and stats.site_foot(w) in part, name
+
+
+def test_the_words_shared_with_the_site_are_the_sites():
+    site = (ROOT / "site/src/strings.ts").read_text(encoding="utf-8")
+    for en, fa in stats.FA_SITE.items():
+        assert f'["{fa}", "{en}"]' in site, en
+    assert 'const KEY = "finops-site-lang"' in (ROOT / "site/src/lang.tsx").read_text(encoding="utf-8")
+    assert 'KEY = "finops-site-lang"' in stats.LANG_SCRIPT
+
+
+def test_nothing_on_the_persian_pages_is_left_in_english(tmp_path):
+    state = stats.new_state()
+    stats.ingest(state, [line(t=at(60 * 24)), line(ref="https://pendarsolutions.ir/"), line(ua=IMESSAGE, cc="DE"),
+                         line(PRICES + "?cpu=4&ram=8&disk=1000", ua=PHONE, cc="", ref="https://www.linkedin.com/")])
+    state["github"] = {"now": {"stars": 7, "forks": 1, "issues": 2, "installer": 12, "bundle": 3},
+                       "releases": [{"tag": "v0.4.0", "installer": 1200, "bundle": 3}],
+                       "traffic": {"2026-11-21": {"views": 3, "views_unique": 2, "clones_unique": 1}},
+                       "by_day": {"2026-10-22": {"stars": 2, "installer": 13}}, "error": "TimeoutError: x"}
+    stats.write_panel(state, NOW, tmp_path)
+    names = (r"GitHub|LinkedIn|Apache 2\.0|pendarsolutions\.ir|prices\.json|install\.sh|iMessage|v0\.4\.0|TimeoutError: x"
+             r"|&ndash;|\bEN\b")
+    for name in PAGES:
+        part = pane((tmp_path / name).read_text(encoding="utf-8"), "fa")
+        said = " ".join(map("".join, re.findall(r'(?:title|aria-label|data-tip|data-title)="([^"]*)"|>([^<]+)', part)))
+        assert re.findall(r"[A-Za-z0-9]+", re.sub(names, "", said).replace("{n}", "")) == [], name
+    index = pane((tmp_path / "index.html").read_text(encoding="utf-8"), "fa")
+    assert "۴ هسته، ۸ گیگ رم، ۱۰۰۰ گیگ دیسک" in index and "۱٬۲۰۰" in index
+    assert "شنبه ۳۰ آبان|۲ بازدیدکننده|۲ بازدید صفحه" in index
+    assert "\u2066+۵\u2069 در این بازه" in index and "\u2066-۱\u2069 در این بازه" in index
+    # what live.js writes: every phrase it asks for, and every name live.json can carry
+    asked = set(re.findall(r'\bw\("([^"]+)"', stats.LIVE_SCRIPT)) | set(re.findall(r'data\.\w+, "([^"]+)"', stats.LIVE_SCRIPT))
+    listed = {*stats.PAGE_NAMES.values(), *stats.COUNTRIES.values(), *stats.DEVICES.values(), *stats.SOURCE_NAMES.values(), stats.APPLE}
+    assert len(asked) > 15 and asked | listed <= set(stats.FA_LIVE) | {"LinkedIn", "GitHub", "X", "Telegram", "Google", "Gmail", "Tor"}
+
+
+@pytest.mark.parametrize(("day", "expected"), [
+    (date(2026, 12, 27), "یکشنبه ۶ دی ۱۴۰۵"), (date(2026, 12, 19), "شنبه ۲۸ آذر ۱۴۰۵"),
+    (date(2026, 3, 21), "شنبه ۱ فروردین ۱۴۰۵"), (date(2025, 3, 20), "پنجشنبه ۳۰ اسفند ۱۴۰۳"),  # a leap year's last day
+])
+def test_persian_dates_are_in_the_solar_calendar(day, expected):
+    assert stats.Words("fa").day(day, year=True) == expected

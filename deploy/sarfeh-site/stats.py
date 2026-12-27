@@ -33,7 +33,7 @@ import urllib.error
 import urllib.request
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 from urllib.parse import parse_qs, urlsplit
 
 TEHRAN = timezone(timedelta(hours=3, minutes=30))  # days are counted as visitors live them
@@ -69,6 +69,7 @@ SOURCE_NAMES = {"": "Direct, or not told", "linkedin.com": "LinkedIn", "github.c
 COUNTRIES = {"IR": "Iran", "DE": "Germany", "US": "United States", "NL": "Netherlands", "GB": "United Kingdom",
              "FR": "France", "TR": "Turkey", "AE": "United Arab Emirates", "CA": "Canada", "FI": "Finland",
              "AT": "Austria", "SE": "Sweden", "T1": "Tor", "": "Not recorded"}
+SIZE = "{cpu} vCPU, {ram} GB memory, {disk} GB disk"
 DEVICES = {"phone": "Phone", "desktop": "Computer", "tablet": "Tablet"}
 
 # nginx's stock "main" line (what the container wrote before this log existed), and the JSON line site.conf writes now
@@ -384,7 +385,8 @@ def live(state: dict[str, Any], now: datetime) -> dict[str, Any]:
         "people": [{"last": p["last"].isoformat(timespec="seconds"), "here": p["last"] >= here_since,
                     "pages": _trail(p["pages"]), "src": SOURCE_NAMES.get(p["src"] or "", p["src"]),
                     "country": COUNTRIES.get(p["cc"], p["cc"]), "device": DEVICES.get(p["dev"], p["dev"]),
-                    "size": "{} vCPU, {} GB memory, {} GB disk".format(*p["size"].split("-")) if p["size"] else None}
+                    "size": Words("en")(SIZE, **dict(zip(("cpu", "ram", "disk"), p["size"].split("-"), strict=True)))
+                    if p["size"] else None}
                    for p in order[:60]],
         "previews": previews[::-1][:20],
     }
@@ -460,7 +462,7 @@ RANGES = (("week.html", "Last 7 days", 7), ("index.html", "Last 30 days", 30), (
 #   ink ink-default                             ink2 ink-muted              grid line-default
 #   axis line-control                           action action-default       on-action ink-on-action
 #   series --series-1, brick-600 / brick-400    series-hover brick-700 / brick-300
-#   focus focus                                 tip, tip-ink surface-inverse, ink-inverse
+#   focus focus (and logo-glaze)                            tip, tip-ink surface-inverse, ink-inverse
 #   good success-text                           dot success-line            warn warning-text
 #   bar surface-plaster                         logo logo-brick             hover ink-action
 #   link ink-link, and accent-strong on hover   badge success-surface
@@ -478,6 +480,7 @@ STYLE = """
   --tip-ink:#2b1d17; --good:#a0cca5; --dot:#7bb282; --warn:#e0bb95; --bar:#392720; --logo:#eceae4; --hover:#e6ae9d;
   --link:#81cfc5; --badge:#073c16; } }
 * { box-sizing: border-box; }
+:root[lang="fa"] .pane[lang="en"], :root[lang="en"] .pane[lang="fa"] { display:none; }
 html { -webkit-text-size-adjust:100%; scrollbar-color:var(--axis) var(--sunken); }
 body { margin:0; background:var(--page); color:var(--ink); font:16px/1.8 "Estedad","Tahoma","Arial",sans-serif; }
 main { max-width:960px; margin:0 auto; padding:40px 24px 64px; display:flex; flex-direction:column; gap:24px; }
@@ -490,16 +493,16 @@ p { margin:0; }
   background:var(--bar); }
 .lockup { display:inline-flex; align-items:center; gap:9px; padding:8px; color:var(--logo); text-decoration:none;
   font-size:19.2px; font-weight:800; line-height:1; white-space:nowrap; }
-.wordmark { flex:none; min-width:0; width:auto; height:60px; fill:currentColor; }
+.wordmark { flex:none; min-width:0; width:auto; height:60px; fill:currentColor; } .wordmark .glaze { fill:var(--focus); }
 .lockup-rule { width:1.2px; height:24px; background:currentColor; opacity:.35; }
 .site-links { display:flex; flex-wrap:wrap; gap:20px; }
 .site-links a { padding:4px 0; color:var(--ink); text-decoration:none; }
 .site-links a:hover { color:var(--hover); box-shadow:inset 0 -1px; }
-.site-repo { display:inline-flex; align-items:center; min-height:44px; padding:0 13px; border-radius:2px; color:var(--ink);
-  font-weight:700; line-height:1.5; text-decoration:none; }
-.site-repo:hover { background:var(--sunken); }
-/* the room of the language button these pages don't have, so the links stand where the site's do */
-@media (min-width:961px) { .site-repo { margin-left:46px; } }
+.site-actions { display:flex; align-items:center; gap:8px; }
+.ghost { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; border:1px solid transparent;
+  border-radius:2px; background:transparent; color:var(--ink); font:inherit; font-weight:700; line-height:1.5;
+  text-decoration:none; cursor:pointer; }
+.ghost:hover { background:var(--sunken); }
 .site-foot { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 20px; padding:24px;
   color:var(--ink2); font-size:14px; line-height:1.75; }
 .site-foot a { color:var(--link); text-underline-offset:4px; }
@@ -534,20 +537,22 @@ svg text.value { fill:var(--ink); font-weight:700; }
 .hit { fill:transparent; outline:none; } .hit:focus-visible { stroke:var(--focus); stroke-width:2; }
 .rank { list-style:none; margin:0; padding:0; display:grid; gap:8px; font-size:14px; line-height:1.75; }
 .rank li { display:grid; grid-template-columns:minmax(0,11em) 1fr; gap:12px; align-items:center; }
+[dir="rtl"] .rank .name { text-align:right; }
 .rank .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .rank .track { display:flex; align-items:center; gap:8px; min-width:0; }
-.rank .fill { height:12px; min-width:2px; background:var(--series); border-radius:0 2px 2px 0; }
+.rank .fill { height:12px; min-width:2px; background:var(--series); border-start-end-radius:2px;
+  border-end-end-radius:2px; }
 .rank .val { font-weight:700; }
 .scroll:has(> table) { border:1px solid var(--grid); border-radius:2px; }
 table { border-collapse:collapse; width:100%; font-size:14px; line-height:1.75; }
-th, td { text-align:right; padding:8px 12px; border-bottom:1px solid var(--grid); white-space:nowrap; }
-th:first-child, td:first-child { text-align:left; white-space:normal; }
+th, td { text-align:end; padding:8px 12px; border-bottom:1px solid var(--grid); white-space:nowrap; }
+th:first-child, td:first-child { text-align:start; white-space:normal; }
 th { color:var(--ink2); background:var(--sunken); font-weight:500; line-height:1.5; }
 tbody tr:last-child td { border-bottom:0; }
 details { margin-top:16px; } details[open] summary { margin-bottom:12px; }
 details td:first-child { white-space:nowrap; } details th { white-space:normal; vertical-align:bottom; }
 summary { cursor:pointer; color:var(--ink2); font-size:14px; font-weight:500; line-height:1.5; }
-.notes { margin:0; padding-left:20px; } .notes li { margin:4px 0; color:var(--ink2); font-size:13px; line-height:1.6; }
+.notes { margin:0; padding-inline-start:20px; } .notes li { margin:4px 0; color:var(--ink2); font-size:13px; line-height:1.6; }
 #tip { position:fixed; z-index:9; pointer-events:none; background:var(--tip); color:var(--tip-ink); padding:8px 12px;
   border-radius:2px; font-size:13px; line-height:1.6; box-shadow:0 1px 3px #2b1d171f,0 8px 24px #2b1d172e; }
 #tip b { display:block; font-size:16px; }
@@ -557,32 +562,269 @@ summary { cursor:pointer; color:var(--ink2); font-size:14px; font-weight:500; li
   .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 """
 
-# The bar and the footer of the site's other pages (Shell.tsx), in English and without the language button. On a narrow
-# screen the site hides the links, then GitHub, and so do these. The mark is wordmarkEn in apps/web/src/pendar/logo.ts.
-WORDMARK = ("M250 20H260V30H270V40H260V70H250ZM80 20V30H60V20ZM150 30H160V60H150ZM160 70V60H180V30H160V20H180V0H1"
-            "90V70ZM30 20V30H10V60H30V70H10V90H0V20ZM230 30H240V70H210V60H230V50H210V40H230ZM230 30H200V20H230ZM6"
-            "0 60H50V30H60V40H80V30H90V50H60ZM60 60H90V70H60ZM130 30H110V70H100V20H130ZM130 30H140V70H130ZM270 30"
-            "V20H290V30ZM40 60H30V30H40ZM210 60H200V50H210Z")
-HEADER = f"""<header class="site-bar">
-<a class="lockup" href="{BASE}" aria-label="Sarfeh"><svg class="wordmark" viewBox="0 0 290 90" aria-hidden="true"><path d="{WORDMARK}"/></svg>
-<span class="lockup-rule"></span><span>Sarfeh</span></a>
-<nav class="site-links" aria-label="Pages"><a href="{BASE}prices/">Prices</a><a href="{BASE}performance/">Performance</a>
-<a href="{BASE}submit/">Submit prices</a><a href="{BASE}">The tool</a><a href="{BASE}docs/">Docs</a></nav>
-<a class="site-repo" href="https://github.com/{REPO}">GitHub</a>
-</header>"""
-FOOTER = f"""<footer class="site-foot"><span>Sarfeh — infrastructure cost transparency for Iran</span>
-<a href="https://github.com/{REPO}">GitHub</a><a href="{BASE}docs/">Docs</a>
-<a href="https://github.com/{REPO}/blob/main/LICENSE">Apache 2.0 license</a><span>© 2026</span><p>Powered by Pendar</p></footer>"""
+# --------------------------------------------------------------------------- the panel's words
+
+# The panel is in Persian and English, like the admin page beside it. The English is written where it is used and is
+# the key here; what isn't here (names: GitHub, a site's domain, a release) reads the same in both. The names in
+# live.json and the words live.js writes come first: live.js carries those itself.
+FA_LIVE = {
+    "Price comparison": "مقایسه قیمت‌ها", "Home page": "صفحه اصلی", "Performance": "عملکرد",
+    "Price submission form": "فرم ثبت قیمت", "Documentation": "راهنما",
+    "Direct, or not told": "مستقیم یا نامشخص",
+    "pendarsolutions.ir (other pages)": "صفحه‌های دیگر \u2068pendarsolutions.ir\u2069",
+    "Iran": "ایران", "Germany": "آلمان", "United States": "آمریکا", "Netherlands": "هلند",
+    "United Kingdom": "بریتانیا", "France": "فرانسه", "Turkey": "ترکیه", "United Arab Emirates": "امارات",
+    "Canada": "کانادا", "Finland": "فنلاند", "Austria": "اتریش", "Sweden": "سوئد", "Not recorded": "ثبت‌نشده",
+    "Phone": "موبایل", "Computer": "کامپیوتر", "Tablet": "تبلت", "Apple apps": "اپ‌های اپل",
+    "{cpu} vCPU, {ram} GB memory, {disk} GB disk": "{cpu} هسته، {ram} گیگ رم، {disk} گیگ دیسک",
+    "{page} ×{n}": "{page} ({n} بار)",
+    "just now": "همین الان", "a minute ago": "یک دقیقه پیش", "{n} min ago": "{n} دقیقه پیش",
+    "{n} h ago": "{n} ساعت پیش", "now": "الان",
+    "Visitors each minute": "بازدیدکننده‌های هر دقیقه", "{n} visitor": "{n} بازدیدکننده",
+    "The last minute: {v}": "دقیقه آخر: {v}", "{a} to {b} minutes ago: {v}": "{a} تا {b} دقیقه پیش: {v}",
+    "Last page opened": "آخرین بازدید", "Pages, in order": "صفحه‌ها، به ترتیب", "Came from": "از کجا آمد",
+    "Country": "کشور", "Device": "دستگاه", "Arrived on a comparison": "ورود با لینک مقایسه",
+    "Nobody right now.": "الان کسی در سایت نیست.",
+    "Nobody in the last 30 minutes.": "در ۳۰ دقیقه گذشته کسی نیامده.",
+    "None in the last 30 minutes.": "در ۳۰ دقیقه گذشته پیش‌نمایشی ساخته نشده.",
+    "{app} drew a preview of the {page} link, {ago}": "{app} برای لینک «{page}» پیش‌نمایش ساخت، {ago}",
+    "Loading…": "در حال بارگیری…", "The live figures could not be read.": "آمار زنده خوانده نشد.",
+    "Couldn't read the latest figures; showing those from {ago}.": "آمار تازه خوانده نشد؛ این آمار برای {ago} است.",
+    "Not refreshed since {ago}: is sarfeh-stats-live running?":
+        "آخرین به‌روزرسانی {ago} بود؛ سرویس \u2068sarfeh-stats-live\u2069 روشن است؟",
+    "Live, refreshed {ago}": "زنده، به‌روزشده {ago}",
+}
+#: said in site/src/strings.ts too, with these same words (a test compares them)
+FA_SITE = {
+    "Sarfeh": "صرفه", "Prices": "قیمت‌ها", "Performance": "عملکرد", "Submit prices": "ثبت قیمت",
+    "The tool": "معرفی ابزار", "Docs": "راهنما", "Apache 2.0 license": "مجوز Apache 2.0",
+    "Sarfeh — infrastructure cost transparency for Iran": "صرفه — شفافیت هزینه زیرساخت در ایران",
+    "Powered by Pendar": "قدرت‌گرفته از پندار", "Admin": "بخش مدیریت", "Price submissions": "درخواست‌های ثبت قیمت",
+    "Visits": "بازدیدها", "Right now": "الان در سایت", "{n} in the last 5 minutes": "{n} نفر در ۵ دقیقه گذشته",
+}
+FA = FA_LIVE | FA_SITE | {
+    "Pages": "صفحه‌ها", "© 2026": "© ۲۰۲۶",
+    # the visits pages
+    "Sarfeh visits": "بازدیدهای صرفه", "Period": "بازه زمانی",
+    "Last 7 days": "۷ روز گذشته", "Last 30 days": "۳۰ روز گذشته", "All time": "از ابتدا",
+    "Updated {day}, {time} Tehran time": "به‌روزشده {day}، ساعت {time} به وقت تهران",
+    "Visitors, {period}": "بازدیدکننده‌ها، {period}", "{v} today": "امروز {v}", "{n} today": "امروز: {n}",
+    "Page views": "بازدید صفحه‌ها", "by a link that names a server size": "با لینکی که اندازه سرور در آن هست",
+    "Link pasted somewhere": "اشتراک‌گذاری لینک",
+    "posts and chats that drew a preview": "پست‌ها و چت‌هایی که پیش‌نمایش ساختند",
+    "Price data read directly": "خواندن مستقیم قیمت‌ها",
+    "prices.json, not through the page": "از فایل prices.json، نه از خود صفحه",
+    "GitHub stars": "ستاره‌های GitHub", "Installer downloads": "دانلود نصب‌کننده",
+    "{n} in this period": "{n} در این بازه", "since the first release": "از اولین نسخه",
+    "{n} page view": "{n} بازدید صفحه", "Visitors per day": "بازدیدکننده‌های هر روز",
+    "Every day as a table": "جدول روز به روز",
+    "Day": "روز", "Visitors": "بازدیدکننده", "Price page": "صفحه قیمت", "On a comparison": "با لینک مقایسه",
+    "Data reads": "خواندن داده", "Link previews": "پیش‌نمایش لینک", "Automated": "خودکار", "Your own": "خودتان",
+    "Where visitors came from": "بازدیدکننده‌ها از کجا آمدند", "Countries": "کشورها", "Devices": "دستگاه‌ها",
+    "Pages viewed": "صفحه‌های دیده‌شده", "Link pasted into": "لینک کجا فرستاده شد", "Other": "بقیه",
+    "Comparisons people arrived on": "با لینک کدام مقایسه‌ها آمدند", "Server size": "اندازه سرور",
+    "Nothing yet.": "هنوز چیزی نیست.", "Nobody yet.": "هنوز کسی نیامده.",
+    "When someone pastes the link into a post or a chat, that app fetches the page once to draw its preview. Apple "
+    "apps are iMessage and other apps on an iPhone or a Mac.":
+        "وقتی کسی لینک را در پست یا چتی می‌گذارد، آن اپ یک بار صفحه را باز می‌کند تا پیش‌نمایشش را بسازد. منظور از "
+        "اپ‌های اپل، iMessage و اپ‌های دیگر آیفون و مک است.",
+    "A visit that starts on a link naming a server size: a comparison someone shared, or one the visitor came back to.":
+        "بازدیدی که با لینک یک اندازه سرور شروع شده: مقایسه‌ای که کسی فرستاده، یا خود بازدیدکننده به آن برگشته.",
+    "The country was not recorded for the first days of counting.": "در روزهای اول شمارش، کشور ثبت نمی‌شد.",
+    "GitHub releases": "نسخه‌ها در GitHub", "Release": "نسخه", "Installer": "نصب‌کننده",
+    "Offline bundle": "بسته آفلاین", "{n} fork": "{n} فورک", "{n} open issue": "{n} ایشوی باز",
+    "{forks}, {issues}. A download of install.sh is someone starting an install; what happens on their server "
+    "afterwards is never reported back.":
+        "{forks}، {issues}. هر دانلود install.sh یعنی کسی نصب را شروع کرده؛ بعد از آن از سرورش هیچ خبری به ما نمی‌رسد.",
+    "GitHub repository": "مخزن GitHub", "People": "افراد", "Views": "بازدید",
+    "People who cloned": "کسانی که کلون کردند",
+    "Counting started on {day}. Days are Tehran days.": "شمارش از {day} شروع شده. روزها به وقت تهران‌اند.",
+    "A visitor is counted once a day. Someone who comes back another day is counted again, because nothing is kept "
+    "that could recognise them.":
+        "هر بازدیدکننده روزی یک بار شمرده می‌شود. اگر روز دیگری برگردد دوباره شمرده می‌شود، چون چیزی که با آن "
+        "شناخته شود نگه نمی‌داریم.",
+    "{n} automated request": "{n} درخواست خودکار",
+    "Left out: {automated} (crawlers and scripts), and {own} of your own. Opening an admin page marks that device and "
+    "network as you for the rest of the day.":
+        "شمرده نشده: {automated} (خزنده‌ها و اسکریپت‌ها) و {own} از خودتان. هر دستگاه و شبکه‌ای که صفحه مدیریت را "
+        "باز کند، تا آخر آن روز «خودتان» حساب می‌شود.",
+    "No cookie is set and no script runs on the public pages. Addresses are logged without their last part, and the "
+    "log is emptied every ten minutes. The last 30 minutes are kept, as the day's hashes, for Right now.":
+        "در صفحه‌های عمومی برای شمارش نه کوکی گذاشته می‌شود و نه اسکریپتی اجرا می‌شود. آدرس‌ها بدون بخش آخرشان ثبت "
+        "می‌شوند و لاگ هر ده دقیقه خالی می‌شود. فقط ۳۰ دقیقه آخر، به شکل هشِ همان روز، برای «الان در سایت» می‌ماند.",
+    "The performance page, the submission form and the documentation are counted from 19 December 2026; before, only "
+    "the home and price pages were.":
+        "صفحه عملکرد، فرم ثبت قیمت و راهنما از ۲۸ آذر ۱۴۰۵ شمرده می‌شوند؛ پیش از آن فقط صفحه اصلی و صفحه قیمت "
+        "شمرده می‌شد.",
+    "GitHub could not be read last time ({error}); the figures are from the read before.":
+        "آخرین بار GitHub خوانده نشد (<bdi>{error}</bdi>)؛ این اعداد برای دفعه قبل است.",
+    # the live page
+    "Sarfeh right now": "الان در سایت صرفه", "On the site now": "الان در سایت",
+    "opened a page in the last 5 minutes": "در ۵ دقیقه گذشته صفحه‌ای باز کرده‌اند",
+    "in the last 30 minutes": "در ۳۰ دقیقه گذشته", "Pages opened": "صفحه‌های بازشده",
+    "previews drawn, last 30 minutes": "پیش‌نمایش ساخته‌شده در ۳۰ دقیقه گذشته",
+    "Visitors each minute, last 30 minutes": "بازدیدکننده‌های هر دقیقه، ۳۰ دقیقه گذشته",
+    "What they are on now": "الان کدام صفحه‌اند", "Where they came from": "از کجا آمدند",
+    "Each visitor, last 30 minutes": "تک‌تک بازدیدکننده‌ها، ۳۰ دقیقه گذشته",
+    "Link previews, last 30 minutes": "پیش‌نمایش‌های لینک، ۳۰ دقیقه گذشته",
+    'The pages run no script and set no cookie, so a visitor is seen only when they open a page. "On the site now" is\n'
+    "everyone who opened one in the last 5 minutes; someone still reading a page they opened earlier isn't seen.":
+        "صفحه‌ها برای شمارش نه اسکریپتی اجرا می‌کنند و نه کوکی می‌گذارند؛ پس هر کس فقط وقتی دیده می‌شود که صفحه‌ای باز "
+        "کند. «الان در سایت» یعنی همه کسانی که در ۵ دقیقه گذشته صفحه‌ای باز کرده‌اند؛ کسی که هنوز مشغول خواندن "
+        "صفحه‌ای قدیمی‌تر است دیده نمی‌شود.",
+    "Refreshed every 20 seconds while this page is open. A visitor is a row, nothing more: no address, nothing kept\n"
+    "past 30 minutes but the day's counts. You are left out, as on Visits.":
+        "تا این صفحه باز است هر ۲۰ ثانیه به‌روز می‌شود. هر بازدیدکننده فقط یک ردیف است: نه آدرسی ثبت می‌شود و نه بعد از "
+        "۳۰ دقیقه چیزی جز آمار روز می‌ماند. خودتان، مثل صفحه بازدیدها، شمرده نمی‌شوید.",
+}
+WEEKDAYS = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")
+MONTHS = ("فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
+FA_DIGITS = str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬")
+
+esc = html.escape
+
+
+def jalali(d: date) -> tuple[int, int, int]:
+    """A date's year, month and day in the Solar Hijri calendar (as scripts/static_pages.py works it out)."""
+    before = (0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)
+    y = d.year + 1 if d.month > 2 else d.year
+    days = 355666 + 365 * d.year + (y + 3) // 4 - (y + 99) // 100 + (y + 399) // 400 + d.day + before[d.month - 1]
+    year = -1595 + 33 * (days // 12053)
+    days %= 12053
+    year += 4 * (days // 1461)
+    days %= 1461
+    if days > 365:
+        year += (days - 1) // 365
+        days = (days - 1) % 365
+    if days < 186:
+        return year, 1 + days // 31, 1 + days % 31
+    return year, 7 + (days - 186) // 30, 1 + (days - 186) % 30
+
+
+class Words:
+    """The panel's words, numbers and dates in one language."""
+
+    def __init__(self, lang: str) -> None:
+        self.lang, self.fa = lang, lang == "fa"
+        self.dir = "rtl" if self.fa else "ltr"
+
+    def __call__(self, text: str, **values: Any) -> str:
+        text = FA.get(text, text) if self.fa else text
+        return text.format(**{k: self.n(v) if isinstance(v, int) else v for k, v in values.items()}) if values else text
+
+    def digits(self, text: str) -> str:
+        return text.translate(FA_DIGITS) if self.fa else text
+
+    def n(self, value: int, spec: str = ",") -> str:
+        text = self.digits(format(value, spec))
+        return f"\u2066{text}\u2069" if self.fa and text[0] in "+-" else text  # the sign stays before its number
+
+    def plural(self, value: int, one: str) -> str:
+        """1 visitor, 2 visitors; Persian keeps the noun as it is after a number."""
+        return self("{n} " + one, n=value) + ("" if self.fa or value == 1 else "s")
+
+    def day(self, d: date, weekday: bool = True, year: bool = False) -> str:
+        """Sat 21 Nov, شنبه ۳۰ آبان. Written out: strftime's day without a leading zero differs between systems."""
+        if self.fa:
+            y, m, day = jalali(d)
+            return self.digits(f"{WEEKDAYS[d.weekday()] + ' ' if weekday else ''}{day} {MONTHS[m - 1]}{f' {y}' if year else ''}")
+        if year:
+            return f"{d.day} {d:%B %Y}"
+        return f"{d:%a} {d.day} {d:%b}" if weekday else f"{d.day} {d:%b}"
+
+
+# --------------------------------------------------------------------------- the panel's pages
+
+# Both languages are in every page, built by the same code, and the root's lang shows one: no address to redirect to,
+# so no flash, and Persian without a script. The choice is the site's (site/src/lang.tsx: same key, same order), made in
+# the head before anything is drawn.
+LANG_SCRIPT = """
+(function () {
+  var KEY = "finops-site-lang", root = document.documentElement, title = document.querySelector("title");
+  var names = { fa: title.textContent, en: title.getAttribute("data-en") };
+  function known(l) { return l === "fa" || l === "en" ? l : null; }
+  function saved() { try { return known(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function set(l) { root.lang = l; root.dir = l === "fa" ? "rtl" : "ltr"; document.title = names[l]; }
+  set(known(new URLSearchParams(location.search).get("lang")) || saved() || "fa");
+  document.addEventListener("click", function (e) {
+    var button = e.target.closest("[data-lang]");
+    if (!button) return;
+    var l = button.getAttribute("data-lang");
+    set(l);
+    try { localStorage.setItem(KEY, l); } catch (err) { /* the page still changes */ }
+    document.querySelector('.pane[lang="' + l + '"] [data-lang]').focus();
+    document.dispatchEvent(new Event("langchange"));
+  });
+})();
+"""
+
+# The bar and the footer of the site's other pages (Shell.tsx). On a narrow screen the site hides the links, then
+# GitHub, and so do these. The marks are wordmarkFa and wordmarkEn in apps/web/src/pendar/logo.ts.
+MARKS = {
+    "fa": ("0 0 140 100", "M60 70V40H50V30H70V60H80V40H90V60H120V40H130V70ZM90 30H80V20H90ZM10 80V60H20V90H0V80ZM40 70H30V0H40Z",
+           ("M120 90H110V80H120Z", "M120 90H130V100H120Z", "M140 90H130V80H140Z")),
+    "en": ("0 0 290 90", ("M250 20H260V30H270V40H260V70H250ZM80 20V30H60V20ZM150 30H160V60H150ZM160 70V60H180V30H160V20H180V0H1"
+                         "90V70ZM30 20V30H10V60H30V70H10V90H0V20ZM230 30H240V70H210V60H230V50H210V40H230ZM230 30H200V20H230ZM6"
+                         "0 60H50V30H60V40H80V30H90V50H60ZM60 60H90V70H60ZM130 30H110V70H100V20H130ZM130 30H140V70H130ZM270 30"
+                         "V20H290V30ZM40 60H30V30H40ZM210 60H200V50H210Z"), ()),
+}
 CURRENT = ' aria-current="page"'
 
 
-def admin_nav(current: str) -> str:
-    """The admin pages' tabs. The badge says how many are on the site now; it stays hidden until a script knows."""
-    tabs = (("../", "Price submissions", ""), ("./", "Visits", ""),
-            ("live.html", "Right now", '<span class="badge" id="now" hidden></span>'))
-    return '<nav class="admin-nav" aria-label="Admin">' + "".join(
-        f'<a href="{href}"{CURRENT if name == current else ""}>{name}{badge}</a>' for href, name, badge in tabs) + "</nav>"
+def site_bar(w: Words) -> str:
+    view, brick, glaze = MARKS[w.lang]
+    mark = f'<path d="{brick}"/>' + "".join(f'<path class="glaze" d="{d}"/>' for d in glaze)
+    links = "".join(f'<a href="{BASE}{path}">{w(name)}</a>' for path, name in (
+        ("prices/", "Prices"), ("performance/", "Performance"), ("submit/", "Submit prices"), ("", "The tool"),
+        ("docs/fa/" if w.fa else "docs/", "Docs")))
+    other, label = ("en", "EN") if w.fa else ("fa", "فا")
+    return f"""<header class="site-bar">
+<a class="lockup" href="{BASE}" aria-label="{w("Sarfeh")}"><svg class="wordmark" viewBox="{view}" aria-hidden="true">{mark}</svg>
+<span class="lockup-rule"></span><span>{w("Sarfeh")}</span></a>
+<nav class="site-links" aria-label="{w("Pages")}">{links}</nav>
+<div class="site-actions"><button type="button" class="ghost" data-lang="{other}" lang="{other}">{label}</button>
+<a class="ghost site-repo" href="https://github.com/{REPO}">GitHub</a></div>
+</header>"""
 
+
+def site_foot(w: Words) -> str:
+    return f"""<footer class="site-foot"><span>{w("Sarfeh — infrastructure cost transparency for Iran")}</span>
+<a href="https://github.com/{REPO}">GitHub</a><a href="{BASE}docs/{"fa/" if w.fa else ""}">{w("Docs")}</a>
+<a href="https://github.com/{REPO}/blob/main/LICENSE">{w("Apache 2.0 license")}</a><span>{w("© 2026")}</span><p>{w("Powered by Pendar")}</p></footer>"""
+
+
+def admin_nav(w: Words, current: str) -> str:
+    """The admin pages' tabs. The badge says how many are on the site now; it stays hidden until a script knows."""
+    badge = f'<span class="badge" data-title="{w("{n} in the last 5 minutes", n="{n}")}" hidden></span>'
+    tabs = (("../", "Price submissions", ""), ("./", "Visits", ""), ("live.html", "Right now", badge))
+    return f'<nav class="admin-nav" aria-label="{w("Admin")}">' + "".join(
+        f'<a href="{href}"{CURRENT if name == current else ""}>{w(name)}{extra}</a>' for href, name, extra in tabs) + "</nav>"
+
+
+def document(title: str, tab: str, main: Callable[[Words], str], script: str, style: str = "") -> str:
+    """A whole page: what `main` makes in Persian and in English, inside the site's bar, the admin tabs and the footer."""
+    panes = "".join(f'<div class="pane" lang="{w.lang}" dir="{w.dir}">{site_bar(w)}<main>\n{admin_nav(w, tab)}\n{main(w)}\n'
+                    f'</main>{site_foot(w)}</div>\n' for w in (Words("fa"), Words("en")))
+    return f"""<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark">
+<title data-en="{title}">{FA[title]}</title><script src="lang.js"></script><style>{STYLE}{style}</style></head>
+<body>{panes}<script src="{script}" defer></script></body></html>
+"""
+
+
+# How many are on the site now, beside its tab, as on the admin page; nothing when that can't be read. Both scripts.
+BADGE_SCRIPT = """
+  function badge(here) {
+    document.querySelectorAll(".badge").forEach(function (b) {
+      b.hidden = typeof here !== "number";
+      if (b.hidden) return;
+      b.textContent = here.toLocaleString(b.closest(".pane").lang === "fa" ? "fa-IR" : "en-US");
+      b.title = b.getAttribute("data-title").replace("{n}", b.textContent);
+      b.className = here > 0 ? "badge some" : "badge";
+    });
+  }
+"""
 
 # The hover layer: the same figures are in the table under each chart, so this only saves a click.
 SCRIPT = """
@@ -608,20 +850,15 @@ SCRIPT = """
     el.addEventListener("focus", function () { var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top + 24); });
     el.addEventListener("blur", hide);
   });
-  // on a narrow screen the chart scrolls sideways: start at its newest day
-  document.querySelectorAll(".scroll").forEach(function (el) {
-    if (el.querySelector("svg")) el.scrollLeft = el.scrollWidth;
-  });
-  // how many are on the site now, beside its tab, as on the admin page; nothing when that can't be read
-  function badge(here) {
-    var b = document.getElementById("now");
-    b.hidden = typeof here !== "number";
-    if (b.hidden) return;
-    b.textContent = here.toLocaleString("en-US");
-    b.title = b.textContent + " in the last 5 minutes";
-    b.className = here > 0 ? "badge some" : "badge";
+  // on a narrow screen the chart scrolls sideways: start at its newest day, which is on the left in Persian
+  function newest() {
+    document.querySelectorAll(".scroll").forEach(function (el) {
+      if (el.querySelector("svg")) el.scrollLeft = document.documentElement.dir === "rtl" ? -el.scrollWidth : el.scrollWidth;
+    });
   }
-  function count() {
+  newest();
+  document.addEventListener("langchange", newest);
+@@BADGE@@  function count() {
     if (document.hidden) return;
     fetch("live.json", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : {}; })
@@ -631,23 +868,7 @@ SCRIPT = """
   count();
   setInterval(count, 30000);
 })();
-"""
-
-esc = html.escape
-
-
-def n(value: int) -> str:
-    return f"{value:,}"
-
-
-def plural(value: int, one: str, many: str | None = None) -> str:
-    return f"{n(value)} {one if value == 1 else many or one + 's'}"
-
-
-def day_name(d: date, weekday: bool = True) -> str:
-    """Sat 21 Nov. Written out, because strftime's day without a leading zero differs between systems."""
-    return f"{d:%a} {d.day} {d:%b}" if weekday else f"{d.day} {d:%b}"
-
+""".replace("@@BADGE@@", BADGE_SCRIPT.lstrip("\n"))
 
 def _ceiling(top: int) -> tuple[int, int]:
     """A round axis top at or above the largest value, and the step between its gridlines."""
@@ -657,68 +878,75 @@ def _ceiling(top: int) -> tuple[int, int]:
     return top, max(top // 4, 1)
 
 
-def column_chart(days: list[tuple[date, dict[str, Any]]]) -> str:
-    """Visitors per day: one thin column a day on a single baseline, and the two columns worth naming labelled."""
-    width, height, left, right, top, bottom = 760, 230, 40, 12, 18, 26
-    plot_w, plot_h = width - left - right, height - top - bottom
+def column_chart(days: list[tuple[date, dict[str, Any]]], w: Words) -> str:
+    """Visitors per day: one thin column a day on a single baseline, and the two columns worth naming labelled. In
+    Persian it is mirrored: the scale on the right, and the days running from there to the left."""
+    width, height, start, end, top, bottom = 760, 230, 40, 12, 18, 26
+    plot_w, plot_h = width - start - end, height - top - bottom
     base = top + plot_h
     values = [c["visitors"] for _, c in days]
     axis_top, step = _ceiling(max(values, default=0))
     band = plot_w / max(len(days), 1)
     bar_w = max(2.0, min(24.0, band - 2))  # never thicker than 24, and always a gap between neighbours
-    out = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="Visitors per day">']
+
+    def at(x: float, wide: float = 0) -> float:
+        """Where something `wide` that starts x from the starting side has its left edge."""
+        return width - x - wide if w.fa else x
+
+    out = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{w("Visitors per day")}">']
     for tick in range(0, axis_top + 1, step):
         y = base - plot_h * tick / axis_top
-        out.append(f'<line x1="{left}" x2="{width - right}" y1="{y:.1f}" y2="{y:.1f}" '
+        out.append(f'<line x1="{at(start)}" x2="{at(width - end)}" y1="{y:.1f}" y2="{y:.1f}" '
                    f'stroke="var(--{"axis" if tick == 0 else "grid"})" stroke-width="1"/>'
-                   f'<text x="{left - 8}" y="{y + 4:.1f}" text-anchor="end">{n(tick)}</text>')
+                   f'<text x="{at(start - 8)}" y="{y + 4:.1f}" text-anchor="end">{w.n(tick)}</text>')
     every = max(1, -(-len(days) // 7))
     peak = max(range(len(values)), key=values.__getitem__) if any(values) else None
     for i, (d, c) in enumerate(days):
-        x = left + band * i + (band - bar_w) / 2
+        x = at(start + band * i + (band - bar_w) / 2, bar_w)
         h = plot_h * c["visitors"] / axis_top
         r = min(2.0, bar_w / 2, h)
         y = base - h
-        tip = f'{day_name(d)}|{plural(c["visitors"], "visitor")}|{plural(sum(c["views"].values()), "page view")}'
+        tip = f'{w.day(d)}|{w.plural(c["visitors"], "visitor")}|{w.plural(sum(c["views"].values()), "page view")}'
         mark = (f'<path class="bar" d="M{x:.1f},{base} V{y + r:.1f} Q{x:.1f},{y:.1f} {x + r:.1f},{y:.1f} '
                 f'H{x + bar_w - r:.1f} Q{x + bar_w:.1f},{y:.1f} {x + bar_w:.1f},{y + r:.1f} V{base} Z"/>') if h else ""
-        out.append(f'<g class="col">{mark}<rect class="hit" x="{left + band * i:.1f}" y="{top}" width="{band:.1f}" '
-                   f'height="{plot_h}" tabindex="0" data-tip="{esc(tip)}"><title>{esc(tip.replace("|", ", "))}</title>'
-                   f'</rect></g>')
+        title = tip.replace("|", "، " if w.fa else ", ")
+        out.append(f'<g class="col">{mark}<rect class="hit" x="{at(start + band * i, band):.1f}" y="{top}" width="{band:.1f}" '
+                   f'height="{plot_h}" tabindex="0" data-tip="{esc(tip)}"><title>{esc(title)}</title></rect></g>')
         if i % every == 0 or i == len(days) - 1:
             out.append(f'<text x="{x + bar_w / 2:.1f}" y="{height - 8}" text-anchor="middle">'
-                       f'{day_name(d, weekday=False)}</text>')
+                       f'{w.day(d, weekday=False)}</text>')
         if c["visitors"] and i in (peak, len(days) - 1):
             out.append(f'<text class="value" x="{x + bar_w / 2:.1f}" y="{y - 5:.1f}" text-anchor="middle">'
-                       f'{n(c["visitors"])}</text>')
+                       f'{w.n(c["visitors"])}</text>')
     return "".join(out) + "</svg>"
 
 
-def ranked(rows: dict[str, int], names: dict[str, str] | None = None, limit: int = 8) -> str:
+def ranked(w: Words, rows: dict[str, int], names: dict[str, str] | None = None, limit: int = 8) -> str:
     """One bar per row on a shared baseline, largest first, the figure at the bar's tip; the tail folds into Other."""
     names = names or {}
     order = sorted(rows.items(), key=lambda kv: (-kv[1], kv[0]))
     if len(order) > limit:
         order = order[:limit - 1] + [("\0other", sum(v for _, v in order[limit - 1:]))]
     if not order:
-        return '<p class="muted">Nothing yet.</p>'
+        return f'<p class="muted">{w("Nothing yet.")}</p>'
     most = max(v for _, v in order)
     items = []
     for key, value in order:
-        name = "Other" if key == "\0other" else names.get(key, key)
-        items.append(f'<li><span class="name" title="{esc(name)}">{esc(name)}</span><span class="track">'
+        name = w("Other" if key == "\0other" else names.get(key, key))
+        items.append(f'<li><span class="name" dir="auto" title="{esc(name)}">{esc(name)}</span><span class="track">'
                      f'<span class="fill" style="width:calc((100% - 5ch) * {value / most:.4f})"></span>'
-                     f'<span class="val">{n(value)}</span></span></li>')
+                     f'<span class="val">{w.n(value)}</span></span></li>')
     return f'<ol class="rank">{"".join(items)}</ol>'
 
 
-def _table(head: list[str], rows: list[list[str]]) -> str:
+def _table(w: Words, head: list[str], rows: list[list[str]]) -> str:
     cells = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
-    return (f'<div class="scroll"><table><thead><tr>{"".join(f"<th>{h}</th>" for h in head)}</tr></thead>'
+    return (f'<div class="scroll"><table><thead><tr>{"".join(f"<th>{w(h)}</th>" for h in head)}</tr></thead>'
             f'<tbody>{cells}</tbody></table></div>')
 
 
-def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> str:
+def visits(state: dict[str, Any], now: datetime, label: str, span: int | None, w: Words) -> str:
+    """The counts of one period, in one language."""
     today = now.astimezone(TEHRAN).date()
     known = sorted([*state["days"], *state["open"]])
     started = date.fromisoformat(known[0]) if known else today
@@ -736,140 +964,150 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
     def since(key: str) -> str:
         if not now_gh:
             return ""
-        return f"{now_gh[key] - before[key]:+,} in this period" if before else "since the first release"
+        if not before:
+            return w("since the first release")
+        return w("{n} in this period", n=w.n(now_gh[key] - before[key], "+,"))
 
-    tiles = [("Page views", n(views), f"{n(sum(here['views'].values()))} today"),
-             ("Arrived on a comparison", n(total["shared"]), "by a link that names a server size"),
-             ("Link pasted somewhere", n(sum(total["previews"].values())), "posts and chats that drew a preview"),
-             ("Price data read directly", n(total["data"]), "prices.json, not through the page")]
+    tiles = [("Page views", w.n(views), w("{n} today", n=sum(here["views"].values()))),
+             ("Arrived on a comparison", w.n(total["shared"]), w("by a link that names a server size")),
+             ("Link pasted somewhere", w.n(sum(total["previews"].values())), w("posts and chats that drew a preview")),
+             ("Price data read directly", w.n(total["data"]), w("prices.json, not through the page"))]
     if now_gh:
-        tiles += [("GitHub stars", n(now_gh["stars"]), since("stars")),
-                  ("Installer downloads", n(now_gh["installer"]), since("installer"))]
-    tile_html = "".join(f'<div class="card tile"><span>{esc(a)}</span><b>{b}</b><span>{esc(c)}</span></div>'
+        tiles += [("GitHub stars", w.n(now_gh["stars"]), since("stars")),
+                  ("Installer downloads", w.n(now_gh["installer"]), since("installer"))]
+    tile_html = "".join(f'<div class="card tile"><span>{w(a)}</span><b>{b}</b><span>{esc(c)}</span></div>'
                         for a, b, c in tiles)
-    daily = _table(["Day", "Visitors", "Price page", "Performance", "Home page", "On a comparison", "Data reads",
-                    "Link previews", "Automated", "Your own"],
-                   [[day_name(d), n(c["visitors"]), n(c["views"].get("prices", 0)), n(c["views"].get("performance", 0)),
-                     n(c["views"].get("home", 0)), n(c["shared"]), n(c["data"]), n(sum(c["previews"].values())),
-                     n(c["automated"]), n(c["own"])]
+    daily = _table(w, ["Day", "Visitors", "Price page", "Performance", "Home page", "On a comparison", "Data reads",
+                       "Link previews", "Automated", "Your own"],
+                   [[w.day(d), *map(w.n, (c["visitors"], c["views"].get("prices", 0), c["views"].get("performance", 0),
+                                          c["views"].get("home", 0), c["shared"], c["data"], sum(c["previews"].values()),
+                                          c["automated"], c["own"]))]
                     for d, c in reversed(days)])
+
+    def muted(text: str, **values: Any) -> str:
+        return f'<p class="muted" style="margin-top:12px">{w(text, **values)}</p>'
+
     sizes = sorted(total["sizes"].items(), key=lambda kv: (-kv[1], kv[0]))[:10]
-    size_rows = [["{} vCPU, {} GB memory, {} GB disk".format(*s.split("-")), n(v)] for s, v in sizes]
+    size_rows = [[w(SIZE, **dict(zip(("cpu", "ram", "disk"), w.digits(s).split("-"), strict=True))), w.n(v)] for s, v in sizes]
     cards = [
-        ("Where visitors came from", ranked(total["sources"], SOURCE_NAMES)),
-        ("Countries", ranked(total["countries"], COUNTRIES)),
-        ("Devices", ranked(total["devices"], DEVICES)),
-        ("Pages viewed", ranked(total["views"], PAGE_NAMES)),
-        ("Link pasted into", ranked(total["previews"]) + '<p class="muted" style="margin-top:12px">When someone '
-         "pastes the link into a post or a chat, that app fetches the page once to draw its preview. Apple apps are "
-         "iMessage and other apps on an iPhone or a Mac.</p>"),
-        ("Comparisons people arrived on", (_table(["Server size", "Visitors"], size_rows) if size_rows
-                                           else '<p class="muted">Nobody yet.</p>')
-         + '<p class="muted" style="margin-top:12px">A visit that starts on a link naming a server size: a comparison '
-         "someone shared, or one the visitor came back to.</p>"),
+        ("Where visitors came from", ranked(w, total["sources"], SOURCE_NAMES)),
+        ("Countries", ranked(w, total["countries"], COUNTRIES)),
+        ("Devices", ranked(w, total["devices"], DEVICES)),
+        ("Pages viewed", ranked(w, total["views"], PAGE_NAMES)),
+        ("Link pasted into", ranked(w, total["previews"]) + muted(
+            "When someone pastes the link into a post or a chat, that app fetches the page once to draw its preview. "
+            "Apple apps are iMessage and other apps on an iPhone or a Mac.")),
+        ("Comparisons people arrived on",
+         (_table(w, ["Server size", "Visitors"], size_rows) if size_rows else f'<p class="muted">{w("Nobody yet.")}</p>')
+         + muted("A visit that starts on a link naming a server size: a comparison someone shared, or one the visitor "
+                 "came back to.")),
     ]
     if total["countries"].get(""):
-        cards[1] = (cards[1][0], cards[1][1] + '<p class="muted" style="margin-top:12px">The country was not '
-                    "recorded for the first days of counting.</p>")
+        cards[1] = (cards[1][0], cards[1][1] + muted("The country was not recorded for the first days of counting."))
     if gh.get("releases"):
-        rows = [[esc(r["tag"]), n(r["installer"]), n(r["bundle"])] for r in gh["releases"]]
-        note = (f'<p class="muted" style="margin-top:12px">{plural(now_gh["forks"], "fork")}, '
-                f'{plural(now_gh["issues"], "open issue")}. A download of install.sh is someone starting an install; '
-                "what happens on their server afterwards is never reported back.</p>")
-        cards.append(("GitHub releases", _table(["Release", "Installer", "Offline bundle"], rows) + note))
+        rows = [[esc(r["tag"]), w.n(r["installer"]), w.n(r["bundle"])] for r in gh["releases"]]
+        cards.append(("GitHub releases", _table(w, ["Release", "Installer", "Offline bundle"], rows) + muted(
+            "{forks}, {issues}. A download of install.sh is someone starting an install; what happens on their server "
+            "afterwards is never reported back.",
+            forks=w.plural(now_gh["forks"], "fork"), issues=w.plural(now_gh["issues"], "open issue"))))
     traffic = {k: v for k, v in gh.get("traffic", {}).items() if first.isoformat() <= k <= today.isoformat()}
     if traffic:
-        rows = [[day_name(date.fromisoformat(k)), n(v.get("views_unique", 0)), n(v.get("views", 0)),
-                 n(v.get("clones_unique", 0))] for k, v in sorted(traffic.items(), reverse=True)]
-        cards.append(("GitHub repository", _table(["Day", "People", "Views", "People who cloned"], rows)))
-    card_html = "".join(f'<section class="card"><h2>{esc(t)}</h2>{body}</section>' for t, body in cards)
-    links = "".join(f'<a href="{f}"{CURRENT if s == span else ""}>{esc(text)}</a>' for f, text, s in RANGES)
+        rows = [[w.day(date.fromisoformat(k)), w.n(v.get("views_unique", 0)), w.n(v.get("views", 0)),
+                 w.n(v.get("clones_unique", 0))] for k, v in sorted(traffic.items(), reverse=True)]
+        cards.append(("GitHub repository", _table(w, ["Day", "People", "Views", "People who cloned"], rows)))
+    card_html = "".join(f'<section class="card"><h2>{w(t)}</h2>{body}</section>' for t, body in cards)
+    links = "".join(f'<a href="{f}"{CURRENT if s == span else ""}>{w(text)}</a>' for f, text, s in RANGES)
     updated = now.astimezone(TEHRAN)
     notes = [
-        f"Counting started on {started.day} {started:%B %Y}. Days are Tehran days.",
-        "A visitor is counted once a day. Someone who comes back another day is counted again, because nothing is "
-        "kept that could recognise them.",
-        f"Left out: {plural(total['automated'], 'automated request')} (crawlers and scripts), and "
-        f"{plural(total['own'], 'page view')} of your own. Opening an admin page marks that device and network as you "
-        "for the rest of the day.",
-        "No cookie is set and no script runs on the public pages. Addresses are logged without their last part, and "
-        "the log is emptied every ten minutes. The last 30 minutes are kept, as the day's hashes, for Right now.",
-        "The performance page, the submission form and the documentation are counted from 19 December 2026; before, "
-        "only the home and price pages were.",
+        w("Counting started on {day}. Days are Tehran days.", day=w.day(started, year=True, weekday=False)),
+        w("A visitor is counted once a day. Someone who comes back another day is counted again, because nothing is "
+          "kept that could recognise them."),
+        w("Left out: {automated} (crawlers and scripts), and {own} of your own. Opening an admin page marks that device "
+          "and network as you for the rest of the day.",
+          automated=w.plural(total["automated"], "automated request"), own=w.plural(total["own"], "page view")),
+        w("No cookie is set and no script runs on the public pages. Addresses are logged without their last part, and "
+          "the log is emptied every ten minutes. The last 30 minutes are kept, as the day's hashes, for Right now."),
+        w("The performance page, the submission form and the documentation are counted from 19 December 2026; before, "
+          "only the home and price pages were."),
     ]
     if gh.get("error"):
-        notes.append(f"GitHub could not be read last time ({esc(gh['error'])}); the figures are from the read before.")
-    return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark">
-<title>Sarfeh visits</title><style>{STYLE}</style></head>
-<body>{HEADER}<main>
-{admin_nav("Visits")}
-<div class="top"><h1>Sarfeh visits</h1>
-<p class="muted">Updated {day_name(updated.date())}, {updated:%H:%M} Tehran time</p></div>
-<nav class="ranges" aria-label="Period">{links}</nav>
+        notes.append(w("GitHub could not be read last time ({error}); the figures are from the read before.",
+                       error=esc(gh["error"])))
+    period = w(label) if w.fa else label.lower()
+    return f"""<div class="top"><h1>{w("Sarfeh visits")}</h1>
+<p class="muted">{w("Updated {day}, {time} Tehran time", day=w.day(updated.date()), time=w.digits(f"{updated:%H:%M}"))}</p></div>
+<nav class="ranges" aria-label="{w("Period")}">{links}</nav>
 <div class="lead">
-<div class="card hero"><span>Visitors, {esc(label.lower())}</span><b>{n(total["visitors"])}</b>
-<span>{plural(here["visitors"], "visitor")} today</span></div>
+<div class="card hero"><span>{w("Visitors, {period}", period=period)}</span><b>{w.n(total["visitors"])}</b>
+<span>{w("{v} today", v=w.plural(here["visitors"], "visitor"))}</span></div>
 <div class="tiles">{tile_html}</div>
 </div>
-<section class="card"><h2>Visitors per day</h2>
-<div class="scroll">{column_chart(days)}</div>
-<details><summary>Every day as a table</summary><div class="scroll">{daily}</div></details></section>
+<section class="card"><h2>{w("Visitors per day")}</h2>
+<div class="scroll">{column_chart(days, w)}</div>
+<details><summary>{w("Every day as a table")}</summary><div class="scroll">{daily}</div></details></section>
 <div class="grid">{card_html}</div>
-<ul class="notes">{"".join(f"<li>{x}</li>" for x in notes)}</ul>
-</main>{FOOTER}<script src="panel.js" defer></script></body></html>
-"""
+<ul class="notes">{"".join(f"<li>{x}</li>" for x in notes)}</ul>"""
 
 
 LIVE_STYLE = """
-.dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--dot); margin-right:8px;
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--dot); margin-inline-end:8px;
   vertical-align:middle; }
 .here-now { color:var(--good); font-weight:700; }
 .stale { color:var(--warn); font-weight:700; }
-#people th, #people td { text-align:left; } #people td:first-child { white-space:nowrap; }
+.people th, .people td { text-align:start; } .people td:first-child { white-space:nowrap; }
 td.wrap, th.wrap { white-space:normal; min-width:12em; }
 .previews { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
 """
 
-LIVE_PAGE = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark">
-<title>Sarfeh right now</title><style>{style}</style></head>
-<body>{header}<main>
-{nav}
-<div class="top"><h1>Right now</h1><p class="muted" id="updated" aria-live="polite">Loading&hellip;</p></div>
+LIVE_NOTES = (
+    """The pages run no script and set no cookie, so a visitor is seen only when they open a page. "On the site now" is
+everyone who opened one in the last 5 minutes; someone still reading a page they opened earlier isn't seen.""",
+    """Refreshed every 20 seconds while this page is open. A visitor is a row, nothing more: no address, nothing kept
+past 30 minutes but the day's counts. You are left out, as on Visits.""",
+)
+
+
+def right_now(w: Words) -> str:
+    """The live page's frame in one language; live.js fills the one on show."""
+    def tile(name: str, key: str, note: str) -> str:
+        return f'<div class="card tile"><span>{w(name)}</span><b data-id="{key}">&ndash;</b><span>{w(note)}</span></div>'
+
+    def card(name: str, key: str, cls: str = "") -> str:
+        return f'<section class="card"><h2>{w(name)}</h2><div class="{cls}" data-id="{key}"></div></section>'
+
+    notes = "".join(f"<li>{w(note)}</li>" for note in LIVE_NOTES)
+    return f"""<div class="top"><h1>{w("Right now")}</h1><p class="muted" data-id="updated" aria-live="polite">{w("Loading…")}</p></div>
 <div class="lead">
-<div class="card hero"><span>On the site now</span><b id="here">&ndash;</b><span id="here-note">opened a page in the last 5 minutes</span></div>
+<div class="card hero"><span>{w("On the site now")}</span><b data-id="here">&ndash;</b><span>{w("opened a page in the last 5 minutes")}</span></div>
 <div class="tiles">
-<div class="card tile"><span>Visitors</span><b id="visitors">&ndash;</b><span>in the last 30 minutes</span></div>
-<div class="card tile"><span>Pages opened</span><b id="views">&ndash;</b><span>in the last 30 minutes</span></div>
-<div class="card tile"><span>Link pasted somewhere</span><b id="pasted">&ndash;</b><span>previews drawn, last 30 minutes</span></div>
+{tile("Visitors", "visitors", "in the last 30 minutes")}
+{tile("Pages opened", "views", "in the last 30 minutes")}
+{tile("Link pasted somewhere", "pasted", "previews drawn, last 30 minutes")}
 </div></div>
-<section class="card"><h2>Visitors each minute, last 30 minutes</h2><div class="scroll" id="minutes"></div></section>
+{card("Visitors each minute, last 30 minutes", "minutes", "scroll")}
 <div class="grid">
-<section class="card"><h2>What they are on now</h2><div id="reading"></div></section>
-<section class="card"><h2>Where they came from</h2><div id="sources"></div></section>
-<section class="card"><h2>Countries</h2><div id="countries"></div></section>
-<section class="card"><h2>Devices</h2><div id="devices"></div></section>
+{card("What they are on now", "reading")}
+{card("Where they came from", "sources")}
+{card("Countries", "countries")}
+{card("Devices", "devices")}
 </div>
-<section class="card"><h2>Each visitor, last 30 minutes</h2><div class="scroll" id="people"></div></section>
-<section class="card"><h2>Link previews, last 30 minutes</h2><div id="previews"></div></section>
-<ul class="notes">
-<li>The pages run no script and set no cookie, so a visitor is seen only when they open a page. "On the site now" is
-everyone who opened one in the last 5 minutes; someone still reading a page they opened earlier isn't seen.</li>
-<li>Refreshed every 20 seconds while this page is open. A visitor is a row, nothing more: no address, nothing kept
-past 30 minutes but the day's counts. You are left out, as on Visits.</li>
-</ul>
-</main>{footer}<script src="live.js" defer></script></body></html>
-"""
+{card("Each visitor, last 30 minutes", "people", "scroll people")}
+{card("Link previews, last 30 minutes", "previews")}
+<ul class="notes">{notes}</ul>"""
+
 
 # Draws stats/live.json, written every 20 seconds by `stats.py --live`, and reads it again while the page is shown.
 # Built with the DOM, never markup: a referrer's host name is the visitors' text, not the panel's.
 LIVE_SCRIPT = """
 (function () {
   var data = null, failed = false, SVG = "http://www.w3.org/2000/svg";
-  function $(id) { return document.getElementById(id); }
+  var FA = @@FA@@;
+  function fa() { return document.documentElement.lang === "fa"; }
+  function w(text, values) {
+    if (fa() && Object.prototype.hasOwnProperty.call(FA, text)) text = FA[text];
+    return values ? text.replace(/\\{(\\w+)\\}/g, function (_, k) { return values[k]; }) : text;
+  }
+  function $(id) { return document.querySelector('.pane[lang="' + (fa() ? "fa" : "en") + '"] [data-id="' + id + '"]'); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -881,21 +1119,31 @@ LIVE_SCRIPT = """
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     return e;
   }
-  function n(v) { return Number(v).toLocaleString("en-US"); }
+  function n(v) { return Number(v).toLocaleString(fa() ? "fa-IR" : "en-US"); }
+  function visitors(v) { return w("{n} visitor", { n: n(v) }) + (fa() || v === 1 ? "" : "s"); }
+  // a name as live.json has it: a server size, a page opened more than once, or a name FA may know
+  function named(text) {
+    var size = /^(\\d+) vCPU, (\\d+) GB memory, (\\d+) GB disk$/.exec(text), times = /^(.+) ×(\\d+)$/.exec(text);
+    if (!fa() || !size && !times) return w(text);
+    if (times) return w("{page} ×{n}", { page: w(times[1]), n: n(times[2]) });
+    return w("{cpu} vCPU, {ram} GB memory, {disk} GB disk", { cpu: digits(size[1]), ram: digits(size[2]), disk: digits(size[3]) });
+  }
+  function digits(v) { return Number(v).toLocaleString("fa-IR", { useGrouping: false }); }
   function ago(iso) {
     var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
-    if (s < 45) return "just now";
-    if (s < 90) return "a minute ago";
-    if (s < 3600) return Math.round(s / 60) + " min ago";
-    return Math.round(s / 3600) + " h ago";
+    if (s < 45) return w("just now");
+    if (s < 90) return w("a minute ago");
+    if (s < 3600) return w("{n} min ago", { n: n(Math.round(s / 60)) });
+    return w("{n} h ago", { n: n(Math.round(s / 3600)) });
   }
   function ranked(box, rows, none) {
     box.textContent = "";
-    if (!rows.length) { box.appendChild(el("p", "muted", none)); return; }
+    if (!rows.length) { box.appendChild(el("p", "muted", w(none))); return; }
     var most = rows[0][1], ol = el("ol", "rank");
     rows.slice(0, 8).forEach(function (r) {
-      var li = el("li"), name = el("span", "name", r[0]), track = el("span", "track"), fill = el("span", "fill");
-      name.title = r[0];
+      var li = el("li"), name = el("span", "name", named(r[0])), track = el("span", "track"), fill = el("span", "fill");
+      name.title = name.textContent;
+      name.dir = "auto";
       fill.style.width = "calc((100% - 5ch) * " + (r[1] / most).toFixed(4) + ")";
       track.appendChild(fill);
       track.appendChild(el("span", "val", n(r[1])));
@@ -913,31 +1161,32 @@ LIVE_SCRIPT = """
   function chart(box, minutes) {
     var W = 760, H = 200, L = 40, R = 12, T = 18, B = 26, pw = W - L - R, ph = H - T - B, base = T + ph;
     var c = ceiling(Math.max.apply(null, minutes.concat([0]))), top = c[0], step = c[1];
-    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Visitors each minute" });
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": w("Visitors each minute") });
+    function at(x, wide) { return fa() ? W - x - (wide || 0) : x; }  // mirrored in Persian, as on Visits
     for (var tick = 0; tick <= top; tick += step) {
       var y = base - ph * tick / top;
-      s.appendChild(svg("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: tick ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }));
-      var label = svg("text", { x: L - 8, y: y + 4, "text-anchor": "end" });
+      s.appendChild(svg("line", { x1: at(L), x2: at(W - R), y1: y, y2: y, stroke: tick ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }));
+      var label = svg("text", { x: at(L - 8), y: y + 4, "text-anchor": "end" });
       label.textContent = n(tick);
       s.appendChild(label);
     }
     var band = pw / minutes.length, bw = Math.max(2, Math.min(24, band - 2));
     minutes.forEach(function (v, i) {
-      var x = L + band * i + (band - bw) / 2, h = ph * v / top, y = base - h, r = Math.min(2, bw / 2, h);
+      var x = at(L + band * i + (band - bw) / 2, bw), h = ph * v / top, y = base - h, r = Math.min(2, bw / 2, h);
       var g = svg("g", { "class": "col" });
       if (h) g.appendChild(svg("path", { "class": "bar", d: "M" + x + "," + base + " V" + (y + r) + " Q" + x + "," + y + " " +
         (x + r) + "," + y + " H" + (x + bw - r) + " Q" + (x + bw) + "," + y + " " + (x + bw) + "," + (y + r) + " V" + base + " Z" }));
-      var back = minutes.length - i, hit = svg("rect", { "class": "hit", x: L + band * i, y: T, width: band, height: ph });
+      var back = minutes.length - i, hit = svg("rect", { "class": "hit", x: at(L + band * i, band), y: T, width: band, height: ph });
       var title = svg("title", {});
-      title.textContent = (back === 1 ? "The last minute" : back + " to " + (back - 1) + " minutes ago") + ": " +
-        n(v) + (v === 1 ? " visitor" : " visitors");
+      title.textContent = back === 1 ? w("The last minute: {v}", { v: visitors(v) }) :
+        w("{a} to {b} minutes ago: {v}", { a: n(fa() ? back - 1 : back), b: n(fa() ? back : back - 1), v: visitors(v) });
       hit.appendChild(title);
       g.appendChild(hit);
       s.appendChild(g);
     });
-    [[0, "30 min ago"], [10, "20 min ago"], [20, "10 min ago"], [minutes.length - 1, "now"]].forEach(function (p) {
-      var t = svg("text", { x: L + band * p[0] + band / 2, y: H - 8, "text-anchor": "middle" });
-      t.textContent = p[1];
+    [[0, 30], [10, 20], [20, 10], [minutes.length - 1, 0]].forEach(function (p) {
+      var t = svg("text", { x: at(L + band * p[0] + band / 2), y: H - 8, "text-anchor": "middle" });
+      t.textContent = p[1] ? w("{n} min ago", { n: n(p[1]) }) : w("now");
       s.appendChild(t);
     });
     box.textContent = "";
@@ -945,10 +1194,10 @@ LIVE_SCRIPT = """
   }
   function people(box, rows) {
     box.textContent = "";
-    if (!rows.length) { box.appendChild(el("p", "muted", "Nobody in the last 30 minutes.")); return; }
+    if (!rows.length) { box.appendChild(el("p", "muted", w("Nobody in the last 30 minutes."))); return; }
     var table = el("table"), head = el("tr"), body = el("tbody"), thead = el("thead");
     ["Last page opened", "Pages, in order", "Came from", "Country", "Device", "Arrived on a comparison"].forEach(function (h, i) {
-      head.appendChild(el("th", i === 1 ? "wrap" : null, h));
+      head.appendChild(el("th", i === 1 ? "wrap" : null, w(h)));
     });
     thead.appendChild(head);
     table.appendChild(thead);
@@ -957,11 +1206,11 @@ LIVE_SCRIPT = """
       if (p.here) { when.appendChild(el("span", "dot")); when.appendChild(el("span", "here-now", ago(p.last))); }
       else when.textContent = ago(p.last);
       tr.appendChild(when);
-      tr.appendChild(el("td", "wrap", p.pages.join(" \u2192 ")));
-      tr.appendChild(el("td", null, p.src));
-      tr.appendChild(el("td", null, p.country));
-      tr.appendChild(el("td", null, p.device));
-      tr.appendChild(el("td", null, p.size || "\u2013"));
+      tr.appendChild(el("td", "wrap", p.pages.map(named).join(fa() ? " \u2190 " : " \u2192 ")));
+      tr.appendChild(el("td", null, named(p.src)));
+      tr.appendChild(el("td", null, named(p.country)));
+      tr.appendChild(el("td", null, named(p.device)));
+      tr.appendChild(el("td", null, p.size ? named(p.size) : "\u2013"));
       body.appendChild(tr);
     });
     table.appendChild(body);
@@ -969,34 +1218,27 @@ LIVE_SCRIPT = """
   }
   function previews(box, rows) {
     box.textContent = "";
-    if (!rows.length) { box.appendChild(el("p", "muted", "None in the last 30 minutes.")); return; }
+    if (!rows.length) { box.appendChild(el("p", "muted", w("None in the last 30 minutes."))); return; }
     var ul = el("ul", "previews");
     rows.forEach(function (p) {
-      ul.appendChild(el("li", null, p.app + " drew a preview of the " + p.page.toLowerCase() + " link, " + ago(p.t)));
+      ul.appendChild(el("li", null, w("{app} drew a preview of the {page} link, {ago}",
+        { app: w(p.app), page: fa() ? w(p.page) : p.page.toLowerCase(), ago: ago(p.t) })));
     });
     box.appendChild(ul);
   }
-  // how many are on the site now, beside its tab, as on the admin page; nothing when that can't be read
-  function badge(here) {
-    var b = document.getElementById("now");
-    b.hidden = typeof here !== "number";
-    if (b.hidden) return;
-    b.textContent = here.toLocaleString("en-US");
-    b.title = b.textContent + " in the last 5 minutes";
-    b.className = here > 0 ? "badge some" : "badge";
-  }
-  function render() {
+@@BADGE@@  function render() {
     var up = $("updated");
     badge(data && !failed ? data.here : null);
-    if (!data) { up.textContent = failed ? "The live figures could not be read." : "Loading\u2026"; return; }
+    if (!data) { up.textContent = w(failed ? "The live figures could not be read." : "Loading…"); return; }
     var age = (Date.now() - Date.parse(data.at)) / 1000;
     up.textContent = "";
     if (failed || age > 120) {
-      up.appendChild(el("span", "stale", failed ? "Couldn't read the latest figures; showing those from " + ago(data.at) + "." :
-        "Not refreshed since " + ago(data.at) + ": is sarfeh-stats-live running?"));
+      up.appendChild(el("span", "stale", w(failed ?
+        "Couldn't read the latest figures; showing those from {ago}." :
+        "Not refreshed since {ago}: is sarfeh-stats-live running?", { ago: ago(data.at) })));
     } else {
       up.appendChild(el("span", "dot"));
-      up.appendChild(document.createTextNode("Live, refreshed " + ago(data.at)));
+      up.appendChild(document.createTextNode(w("Live, refreshed {ago}", { ago: ago(data.at) })));
     }
     $("here").textContent = n(data.here);
     $("visitors").textContent = n(data.visitors);
@@ -1017,21 +1259,21 @@ LIVE_SCRIPT = """
       .then(function (d) { data = d; failed = false; render(); })
       .catch(function () { failed = true; render(); });
   }
+  document.addEventListener("langchange", render);
   load();
   setInterval(load, 20000);
   setInterval(function () { if (data && !document.hidden) render(); }, 10000);  // "2 min ago" keeps counting
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();
-"""
+""".replace("@@FA@@", json.dumps(FA_LIVE, ensure_ascii=False)).replace("@@BADGE@@", BADGE_SCRIPT.lstrip("\n"))
 
 
 def write_panel(state: dict[str, Any], now: datetime, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    files = {name: page(state, now, label, span) for name, label, span in RANGES}
-    files["panel.js"] = SCRIPT
-    files["live.html"] = (LIVE_PAGE.replace("{style}", STYLE + LIVE_STYLE).replace("{header}", HEADER)
-                          .replace("{nav}", admin_nav("Right now")).replace("{footer}", FOOTER))
-    files["live.js"] = LIVE_SCRIPT
+    files = {name: document("Sarfeh visits", "Visits", lambda w, label=label, span=span: visits(state, now, label, span, w), "panel.js")
+             for name, label, span in RANGES}
+    files["live.html"] = document("Sarfeh right now", "Right now", right_now, "live.js", LIVE_STYLE)
+    files |= {"lang.js": LANG_SCRIPT, "panel.js": SCRIPT, "live.js": LIVE_SCRIPT}
     for name, text in files.items():
         _write(out / name, text)
 
