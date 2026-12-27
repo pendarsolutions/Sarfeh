@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -138,9 +139,14 @@ def test_a_source_saved_from_a_browser_is_read_by_its_own_adapter(refresh_prices
     saved = tmp_path / "cloud-info.json"
     saved.write_text(gzip.open(ROOT / "tests" / "fixtures" / "providers" / "hostiran-2026-11-25.json.gz", "rt",
                                encoding="utf-8").read(), encoding="utf-8")
+    # the copy counts as read on the day it was saved, so the test gives the file that day: its prices carry the date
+    # 2026-11-11, and a copy "saved today" would rightly be warned about once that is more than 45 days back
+    taken = datetime(2026, 11, 25, 12, tzinfo=UTC).timestamp()
+    os.utime(saved, (taken, taken))
     state = {"schema": 1, "providers": {}}
     reports = refresh_prices.refresh(state, only=set(), approve=set(), timeout_s=1, saved={"hostiran": saved})
     assert [(r["provider_id"], r["status"], r["applied"]) for r in reports] == [("hostiran", "ok", True)]
+    assert state["providers"]["hostiran"]["read_on"].startswith("2026-11-25")
     assert len(state["providers"]["hostiran"]["items"]) == 124 and set(state["providers"]) == {"hostiran"}
     assert reports[0].get("event") is None  # the catalog already holds what the API says: nothing moved
 
