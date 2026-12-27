@@ -462,6 +462,8 @@ RANGES = (("week.html", "Last 7 days", 7), ("index.html", "Last 30 days", 30), (
 #   series --series-1, brick-600 / brick-400    series-hover brick-700 / brick-300
 #   focus focus                                 tip, tip-ink surface-inverse, ink-inverse
 #   good success-text                           dot success-line            warn warning-text
+#   bar surface-plaster                         logo logo-brick             hover ink-action
+#   link ink-link, and accent-strong on hover   badge success-surface
 # Type is type-body-default, -body-small, -label, -caption, -heading-large and -small, and -display; corners are
 # radius-card (4px) and radius-control (2px). deploy.sh puts the font file beside the pages.
 STYLE = """
@@ -469,10 +471,12 @@ STYLE = """
   font-display:swap; }
 :root { color-scheme: light dark; --page:#ffffff; --raised:#ffffff; --sunken:#f7f7f5; --ink:#2b1d17; --ink2:#5d473c;
   --grid:#d9cfc1; --axis:#8c7a6d; --action:#a5472a; --on-action:#ffffff; --series:#a5472a; --series-hover:#86371f;
-  --focus:#15847a; --tip:#2b1d17; --tip-ink:#f7f7f5; --good:#1c662e; --dot:#287f3d; --warn:#814e00; }
+  --focus:#15847a; --tip:#2b1d17; --tip-ink:#f7f7f5; --good:#1c662e; --dot:#287f3d; --warn:#814e00;
+  --bar:#eceae4; --logo:#a5472a; --hover:#a5472a; --link:#066960; --badge:#e9fdeb; }
 @media (prefers-color-scheme: dark) { :root { --page:#2b1d17; --raised:#392720; --sunken:#1d1512; --ink:#eceae4;
   --ink2:#c1b4a6; --grid:#4a332a; --series:#d18c76; --series-hover:#e6ae9d; --focus:#3fb7aa; --tip:#eceae4;
-  --tip-ink:#2b1d17; --good:#a0cca5; --dot:#7bb282; --warn:#e0bb95; } }
+  --tip-ink:#2b1d17; --good:#a0cca5; --dot:#7bb282; --warn:#e0bb95; --bar:#392720; --logo:#eceae4; --hover:#e6ae9d;
+  --link:#81cfc5; --badge:#073c16; } }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust:100%; scrollbar-color:var(--axis) var(--sunken); }
 body { margin:0; background:var(--page); color:var(--ink); font:16px/1.8 "Estedad","Tahoma","Arial",sans-serif; }
@@ -482,14 +486,34 @@ h1 { font-size:36px; font-weight:800; line-height:1.3; margin:0; }
 h2 { font-size:20px; font-weight:700; line-height:1.5; margin:0 0 16px; }
 p { margin:0; }
 :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.site-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:12px 24px;
+  background:var(--bar); }
+.lockup { display:inline-flex; align-items:center; gap:9px; padding:8px; color:var(--logo); text-decoration:none;
+  font-size:19.2px; font-weight:800; line-height:1; white-space:nowrap; }
+.wordmark { flex:none; min-width:0; width:auto; height:60px; fill:currentColor; }
+.lockup-rule { width:1.2px; height:24px; background:currentColor; opacity:.35; }
+.site-links { display:flex; flex-wrap:wrap; gap:20px; }
+.site-links a { padding:4px 0; color:var(--ink); text-decoration:none; }
+.site-links a:hover { color:var(--hover); box-shadow:inset 0 -1px; }
+.site-repo { display:inline-flex; align-items:center; min-height:44px; padding:0 13px; border-radius:2px; color:var(--ink);
+  font-weight:700; line-height:1.5; text-decoration:none; }
+.site-repo:hover { background:var(--sunken); }
+/* the room of the language button these pages don't have, so the links stand where the site's do */
+@media (min-width:961px) { .site-repo { margin-left:46px; } }
+.site-foot { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 20px; padding:24px;
+  color:var(--ink2); font-size:14px; line-height:1.75; }
+.site-foot a { color:var(--link); text-underline-offset:4px; }
+.site-foot p { margin:0 0 8px; font-size:13px; line-height:1.6; }
 .top { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; justify-content:space-between; }
 .muted { color:var(--ink2); font-size:13px; line-height:1.6; }
 .admin-nav { display:flex; gap:8px; border-bottom:1px solid var(--grid); }
-.admin-nav a { display:inline-flex; align-items:center; padding:12px 16px; margin-bottom:-1px;
+.admin-nav a { display:inline-flex; align-items:center; gap:8px; padding:12px 16px; margin-bottom:-1px;
   border-bottom:2px solid transparent; text-decoration:none; color:var(--ink2); font-size:14px; font-weight:500;
   line-height:1.5; }
 .admin-nav a:hover { color:var(--ink); }
 .admin-nav a[aria-current] { color:var(--ink); border-bottom-color:var(--action); }
+.badge { border-radius:2px; padding:0 8px; background:var(--bar); color:var(--ink); white-space:nowrap; }
+.badge.some { background:var(--badge); color:var(--good); }
 .ranges { display:flex; flex-wrap:wrap; gap:8px; }
 .ranges a { display:inline-flex; align-items:center; min-height:44px; padding:0 12px; border:1px solid var(--axis);
   border-radius:2px; text-decoration:none; color:var(--ink); font-weight:700; line-height:1.5; }
@@ -527,9 +551,38 @@ summary { cursor:pointer; color:var(--ink2); font-size:14px; font-weight:500; li
 #tip { position:fixed; z-index:9; pointer-events:none; background:var(--tip); color:var(--tip-ink); padding:8px 12px;
   border-radius:2px; font-size:13px; line-height:1.6; box-shadow:0 1px 3px #2b1d171f,0 8px 24px #2b1d172e; }
 #tip b { display:block; font-size:16px; }
+@media (max-width:960px) { .site-links { display:none; } }
+@media (max-width:600px) { .site-bar { padding:12px 16px; } .site-repo { display:none; } }
 @media (max-width:720px) { main { padding:32px 16px 48px; } .lead { grid-template-columns:1fr; } .card { padding:16px; }
   .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 """
+
+# The bar and the footer of the site's other pages (Shell.tsx), in English and without the language button. On a narrow
+# screen the site hides the links, then GitHub, and so do these. The mark is wordmarkEn in apps/web/src/pendar/logo.ts.
+WORDMARK = ("M250 20H260V30H270V40H260V70H250ZM80 20V30H60V20ZM150 30H160V60H150ZM160 70V60H180V30H160V20H180V0H1"
+            "90V70ZM30 20V30H10V60H30V70H10V90H0V20ZM230 30H240V70H210V60H230V50H210V40H230ZM230 30H200V20H230ZM6"
+            "0 60H50V30H60V40H80V30H90V50H60ZM60 60H90V70H60ZM130 30H110V70H100V20H130ZM130 30H140V70H130ZM270 30"
+            "V20H290V30ZM40 60H30V30H40ZM210 60H200V50H210Z")
+HEADER = f"""<header class="site-bar">
+<a class="lockup" href="{BASE}" aria-label="Sarfeh"><svg class="wordmark" viewBox="0 0 290 90" aria-hidden="true"><path d="{WORDMARK}"/></svg>
+<span class="lockup-rule"></span><span>Sarfeh</span></a>
+<nav class="site-links" aria-label="Pages"><a href="{BASE}prices/">Prices</a><a href="{BASE}performance/">Performance</a>
+<a href="{BASE}submit/">Submit prices</a><a href="{BASE}">The tool</a><a href="{BASE}docs/">Docs</a></nav>
+<a class="site-repo" href="https://github.com/{REPO}">GitHub</a>
+</header>"""
+FOOTER = f"""<footer class="site-foot"><span>Sarfeh — infrastructure cost transparency for Iran</span>
+<a href="https://github.com/{REPO}">GitHub</a><a href="{BASE}docs/">Docs</a>
+<a href="https://github.com/{REPO}/blob/main/LICENSE">Apache 2.0 license</a><span>© 2026</span><p>Powered by Pendar</p></footer>"""
+CURRENT = ' aria-current="page"'
+
+
+def admin_nav(current: str) -> str:
+    """The admin pages' tabs. The badge says how many are on the site now; it stays hidden until a script knows."""
+    tabs = (("../", "Price submissions", ""), ("./", "Visits", ""),
+            ("live.html", "Right now", '<span class="badge" id="now" hidden></span>'))
+    return '<nav class="admin-nav" aria-label="Admin">' + "".join(
+        f'<a href="{href}"{CURRENT if name == current else ""}>{name}{badge}</a>' for href, name, badge in tabs) + "</nav>"
+
 
 # The hover layer: the same figures are in the table under each chart, so this only saves a click.
 SCRIPT = """
@@ -559,6 +612,24 @@ SCRIPT = """
   document.querySelectorAll(".scroll").forEach(function (el) {
     if (el.querySelector("svg")) el.scrollLeft = el.scrollWidth;
   });
+  // how many are on the site now, beside its tab, as on the admin page; nothing when that can't be read
+  function badge(here) {
+    var b = document.getElementById("now");
+    b.hidden = typeof here !== "number";
+    if (b.hidden) return;
+    b.textContent = here.toLocaleString("en-US");
+    b.title = b.textContent + " in the last 5 minutes";
+    b.className = here > 0 ? "badge some" : "badge";
+  }
+  function count() {
+    if (document.hidden) return;
+    fetch("live.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) { badge(d.here); })
+      .catch(function () { badge(null); });
+  }
+  count();
+  setInterval(count, 30000);
 })();
 """
 
@@ -712,8 +783,7 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
                  n(v.get("clones_unique", 0))] for k, v in sorted(traffic.items(), reverse=True)]
         cards.append(("GitHub repository", _table(["Day", "People", "Views", "People who cloned"], rows)))
     card_html = "".join(f'<section class="card"><h2>{esc(t)}</h2>{body}</section>' for t, body in cards)
-    current = ' aria-current="page"'
-    links = "".join(f'<a href="{f}"{current if s == span else ""}>{esc(text)}</a>' for f, text, s in RANGES)
+    links = "".join(f'<a href="{f}"{CURRENT if s == span else ""}>{esc(text)}</a>' for f, text, s in RANGES)
     updated = now.astimezone(TEHRAN)
     notes = [
         f"Counting started on {started.day} {started:%B %Y}. Days are Tehran days.",
@@ -733,8 +803,8 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark">
 <title>Sarfeh visits</title><style>{STYLE}</style></head>
-<body><main>
-<nav class="admin-nav" aria-label="Admin"><a href="../">Price submissions</a><a href="./" aria-current="page">Visits</a><a href="live.html">Right now</a></nav>
+<body>{HEADER}<main>
+{admin_nav("Visits")}
 <div class="top"><h1>Sarfeh visits</h1>
 <p class="muted">Updated {day_name(updated.date())}, {updated:%H:%M} Tehran time</p></div>
 <nav class="ranges" aria-label="Period">{links}</nav>
@@ -748,7 +818,7 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
 <details><summary>Every day as a table</summary><div class="scroll">{daily}</div></details></section>
 <div class="grid">{card_html}</div>
 <ul class="notes">{"".join(f"<li>{x}</li>" for x in notes)}</ul>
-</main><script src="panel.js" defer></script></body></html>
+</main>{FOOTER}<script src="panel.js" defer></script></body></html>
 """
 
 
@@ -766,8 +836,8 @@ LIVE_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark">
 <title>Sarfeh right now</title><style>{style}</style></head>
-<body><main>
-<nav class="admin-nav" aria-label="Admin"><a href="../">Price submissions</a><a href="./">Visits</a><a href="live.html" aria-current="page">Right now</a></nav>
+<body>{header}<main>
+{nav}
 <div class="top"><h1>Right now</h1><p class="muted" id="updated" aria-live="polite">Loading&hellip;</p></div>
 <div class="lead">
 <div class="card hero"><span>On the site now</span><b id="here">&ndash;</b><span id="here-note">opened a page in the last 5 minutes</span></div>
@@ -791,7 +861,7 @@ everyone who opened one in the last 5 minutes; someone still reading a page they
 <li>Refreshed every 20 seconds while this page is open. A visitor is a row, nothing more: no address, nothing kept
 past 30 minutes but the day's counts. You are left out, as on Visits.</li>
 </ul>
-</main><script src="live.js" defer></script></body></html>
+</main>{footer}<script src="live.js" defer></script></body></html>
 """
 
 # Draws stats/live.json, written every 20 seconds by `stats.py --live`, and reads it again while the page is shown.
@@ -906,8 +976,18 @@ LIVE_SCRIPT = """
     });
     box.appendChild(ul);
   }
+  // how many are on the site now, beside its tab, as on the admin page; nothing when that can't be read
+  function badge(here) {
+    var b = document.getElementById("now");
+    b.hidden = typeof here !== "number";
+    if (b.hidden) return;
+    b.textContent = here.toLocaleString("en-US");
+    b.title = b.textContent + " in the last 5 minutes";
+    b.className = here > 0 ? "badge some" : "badge";
+  }
   function render() {
     var up = $("updated");
+    badge(data && !failed ? data.here : null);
     if (!data) { up.textContent = failed ? "The live figures could not be read." : "Loading\u2026"; return; }
     var age = (Date.now() - Date.parse(data.at)) / 1000;
     up.textContent = "";
@@ -949,7 +1029,8 @@ def write_panel(state: dict[str, Any], now: datetime, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     files = {name: page(state, now, label, span) for name, label, span in RANGES}
     files["panel.js"] = SCRIPT
-    files["live.html"] = LIVE_PAGE.replace("{style}", STYLE + LIVE_STYLE)
+    files["live.html"] = (LIVE_PAGE.replace("{style}", STYLE + LIVE_STYLE).replace("{header}", HEADER)
+                          .replace("{nav}", admin_nav("Right now")).replace("{footer}", FOOTER))
     files["live.js"] = LIVE_SCRIPT
     for name, text in files.items():
         _write(out / name, text)

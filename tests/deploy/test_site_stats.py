@@ -154,9 +154,9 @@ def test_the_panel_shows_the_counts_and_carries_no_inline_script(tmp_path):
     assert 'href="index.html" aria-current="page"' in page
     # served at /sarfeh/admin/visits/, with the admin bar back to the price submissions at /sarfeh/admin/
     assert '<a href="../">Price submissions</a><a href="./" aria-current="page">Visits</a>' in page
-    assert '<a href="live.html">Right now</a>' in page
+    assert '<a href="live.html">Right now<span class="badge" id="now" hidden></span></a>' in page
     live = (tmp_path / "live.html").read_text(encoding="utf-8")
-    assert '<a href="live.html" aria-current="page">Right now</a>' in live and '<script src="live.js" defer>' in live
+    assert '<a href="live.html" aria-current="page">Right now<span class="badge"' in live and '<script src="live.js" defer>' in live
     assert re.findall(r"<script(?![^>]*\bsrc=)", live) == []
     # the live page's script draws what it reads with the DOM, never as markup
     assert "innerHTML" not in (tmp_path / "live.js").read_text(encoding="utf-8")
@@ -285,3 +285,13 @@ def test_the_pages_font_is_the_file_deploy_puts_beside_them(tmp_path):
         assert (ROOT / "apps/web/src/pendar/fonts" / font).is_file()
         assert f"cp src/apps/web/src/pendar/fonts/{font} stats/" in (site / "deploy.sh").read_text(encoding="utf-8")
         assert f"location = /sarfeh/admin/visits/{font} {{" in (site / "site.conf").read_text(encoding="utf-8")
+
+
+def test_every_page_has_the_sites_bar_and_footer(tmp_path):
+    stats.write_panel(stats.new_state(), NOW, tmp_path)
+    logo = (ROOT / "apps/web/src/pendar/logo.ts").read_text(encoding="utf-8")
+    assert f'"brick": "{stats.WORDMARK}"' in logo  # Pendar's own mark, as the site's bar draws it
+    for name in ("index.html", "week.html", "all.html", "live.html"):
+        page = (tmp_path / name).read_text(encoding="utf-8")
+        assert stats.HEADER in page and stats.FOOTER in page and page.count('aria-label="Admin"') == 1, name
+        assert "{header}" not in page and "{nav}" not in page and "{footer}" not in page
