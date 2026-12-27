@@ -452,56 +452,82 @@ def read_github(state: dict[str, Any], now: datetime, token: str | None = None, 
 
 RANGES = (("week.html", "Last 7 days", 7), ("index.html", "Last 30 days", 30), ("all.html", "All time", None))
 
+# The look of the admin page beside these (site/src/Admin.tsx, styled in site/src/site.css): its nav bar, chips, cards
+# and tables, light and dark by the system's setting. These pages are written outside the site's build, so the few
+# values they use are copied here as literals from Pendar's tokens (apps/web/src/pendar/tokens.css) and the --series-*
+# chart colours in site.css; when one changes there, change it here. The tokens, light / dark:
+#   page surface-page, neutral-950 in dark      raised surface-raised       sunken surface-sunken
+#   ink ink-default                             ink2 ink-muted              grid line-default
+#   axis line-control                           action action-default       on-action ink-on-action
+#   series --series-1, brick-600 / brick-400    series-hover brick-700 / brick-300
+#   focus focus                                 tip, tip-ink surface-inverse, ink-inverse
+#   good success-text                           dot success-line            warn warning-text
+# Type is type-body-default, -body-small, -label, -caption, -heading-large and -small, and -display; corners are
+# radius-card (4px) and radius-control (2px). deploy.sh puts the font file beside the pages.
 STYLE = """
-:root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
-  --grid:#e1e0d9; --axis:#c3c2b7; --series:#2a78d6; --series-hover:#1c5cab; --ring:rgba(11,11,11,.10);
-  --good:#0f7b3f; --warn:#a15c07; }
-@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec;
-  --ink2:#c3c2b7; --muted:#898781; --grid:#2c2c2a; --axis:#383835; --series:#3987e5; --series-hover:#6da7ec;
-  --ring:rgba(255,255,255,.10); --good:#4cc283; --warn:#f0a43a; } }
+@font-face { font-family:"Estedad"; src:url("Estedad-wght.woff2") format("woff2"); font-weight:100 900;
+  font-display:swap; }
+:root { color-scheme: light dark; --page:#ffffff; --raised:#ffffff; --sunken:#f7f7f5; --ink:#2b1d17; --ink2:#5d473c;
+  --grid:#d9cfc1; --axis:#8c7a6d; --action:#a5472a; --on-action:#ffffff; --series:#a5472a; --series-hover:#86371f;
+  --focus:#15847a; --tip:#2b1d17; --tip-ink:#f7f7f5; --good:#1c662e; --dot:#287f3d; --warn:#814e00; }
+@media (prefers-color-scheme: dark) { :root { --page:#2b1d17; --raised:#392720; --sunken:#1d1512; --ink:#eceae4;
+  --ink2:#c1b4a6; --grid:#4a332a; --series:#d18c76; --series-hover:#e6ae9d; --focus:#3fb7aa; --tip:#eceae4;
+  --tip-ink:#2b1d17; --good:#a0cca5; --dot:#7bb282; --warn:#e0bb95; } }
 * { box-sizing: border-box; }
-body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
-main { max-width:1040px; margin:0 auto; padding:24px 16px 56px; }
-h1 { font-size:20px; margin:0; } h2 { font-size:15px; margin:0 0 12px; }
-p { margin:0; } a { color:inherit; }
+html { -webkit-text-size-adjust:100%; scrollbar-color:var(--axis) var(--sunken); }
+body { margin:0; background:var(--page); color:var(--ink); font:16px/1.8 "Estedad","Tahoma","Arial",sans-serif; }
+main { max-width:960px; margin:0 auto; padding:40px 24px 64px; display:flex; flex-direction:column; gap:24px; }
+main > * { min-width:0; }
+h1 { font-size:36px; font-weight:800; line-height:1.3; margin:0; }
+h2 { font-size:20px; font-weight:700; line-height:1.5; margin:0 0 16px; }
+p { margin:0; }
+:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .top { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; justify-content:space-between; }
-.muted { color:var(--ink2); font-size:13px; }
-.admin-nav { display:flex; gap:4px; border-bottom:1px solid var(--grid); margin:0 0 16px; }
-.admin-nav a { padding:10px 14px; margin-bottom:-1px; border-bottom:2px solid transparent; text-decoration:none;
-  color:var(--ink2); font-weight:600; }
+.muted { color:var(--ink2); font-size:13px; line-height:1.6; }
+.admin-nav { display:flex; gap:8px; border-bottom:1px solid var(--grid); }
+.admin-nav a { display:inline-flex; align-items:center; padding:12px 16px; margin-bottom:-1px;
+  border-bottom:2px solid transparent; text-decoration:none; color:var(--ink2); font-size:14px; font-weight:500;
+  line-height:1.5; }
 .admin-nav a:hover { color:var(--ink); }
-.admin-nav a[aria-current] { color:var(--ink); border-bottom-color:var(--series); }
-.ranges { display:flex; gap:4px; margin:16px 0 20px; }
-.ranges a { padding:6px 12px; border-radius:6px; text-decoration:none; color:var(--ink2); }
-.ranges a:hover { background:var(--ring); }
-.ranges a[aria-current] { background:var(--ink); color:var(--page); font-weight:600; }
-.card { background:var(--surface); border:1px solid var(--ring); border-radius:10px; padding:16px; }
-.grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); margin-top:12px; }
-.lead { display:grid; gap:12px; grid-template-columns:minmax(220px,1fr) 2fr; }
-.hero b { display:block; font-size:56px; line-height:1.1; font-weight:600; }
-.tiles { display:grid; gap:12px; grid-template-columns:repeat(3,minmax(0,1fr)); }
-.tile b { display:block; font-size:24px; font-weight:600; line-height:1.3; }
-.tile span, .hero span { color:var(--ink2); font-size:13px; }
-.scroll { overflow-x:auto; } svg { display:block; min-width:520px; width:100%; height:auto; }
-svg text { fill:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
-svg text.value { fill:var(--ink); font-weight:600; }
+.admin-nav a[aria-current] { color:var(--ink); border-bottom-color:var(--action); }
+.ranges { display:flex; flex-wrap:wrap; gap:8px; }
+.ranges a { display:inline-flex; align-items:center; min-height:44px; padding:0 12px; border:1px solid var(--axis);
+  border-radius:2px; text-decoration:none; color:var(--ink); font-weight:700; line-height:1.5; }
+.ranges a:hover { background:var(--sunken); }
+.ranges a[aria-current] { background:var(--action); border-color:var(--action); color:var(--on-action); }
+.card { min-width:0; background:var(--raised); border:1px solid var(--grid); border-radius:4px; padding:20px; }
+.grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); }
+.lead { display:grid; gap:16px; grid-template-columns:minmax(220px,1fr) 2fr; }
+.hero b { display:block; font-size:46px; line-height:1.25; font-weight:900; }
+.tiles { display:grid; gap:16px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.tile { padding:16px; }
+.tile b { display:block; font-size:28px; font-weight:800; line-height:1.35; }
+.tile span, .hero span { display:block; color:var(--ink2); font-size:13px; line-height:1.6; }
+.scroll { overflow-x:auto; } svg { display:block; min-width:640px; width:100%; height:auto; }
+svg text { fill:var(--ink2); font-size:12px; }
+svg text.value { fill:var(--ink); font-weight:700; }
 .bar { fill:var(--series); } .col:hover .bar, .col:focus-within .bar { fill:var(--series-hover); }
-.hit { fill:transparent; outline:none; } .hit:focus-visible { stroke:var(--ink); stroke-width:1; }
-.rank { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.hit { fill:transparent; outline:none; } .hit:focus-visible { stroke:var(--focus); stroke-width:2; }
+.rank { list-style:none; margin:0; padding:0; display:grid; gap:8px; font-size:14px; line-height:1.75; }
 .rank li { display:grid; grid-template-columns:minmax(0,11em) 1fr; gap:12px; align-items:center; }
 .rank .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .rank .track { display:flex; align-items:center; gap:8px; min-width:0; }
-.rank .fill { height:12px; min-width:2px; background:var(--series); border-radius:0 4px 4px 0; }
-.rank .val { font-variant-numeric:tabular-nums; font-weight:600; }
-table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
-th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--grid); white-space:nowrap; }
+.rank .fill { height:12px; min-width:2px; background:var(--series); border-radius:0 2px 2px 0; }
+.rank .val { font-weight:700; }
+.scroll:has(> table) { border:1px solid var(--grid); border-radius:2px; }
+table { border-collapse:collapse; width:100%; font-size:14px; line-height:1.75; }
+th, td { text-align:right; padding:8px 12px; border-bottom:1px solid var(--grid); white-space:nowrap; }
 th:first-child, td:first-child { text-align:left; white-space:normal; }
-th { color:var(--ink2); font-weight:600; font-size:13px; }
-details { margin-top:12px; } summary { cursor:pointer; color:var(--ink2); font-size:13px; }
-.notes { margin-top:12px; } .notes li { margin:4px 0; color:var(--ink2); font-size:13px; }
-#tip { position:fixed; z-index:9; pointer-events:none; background:var(--ink); color:var(--page); padding:8px 10px;
-  border-radius:6px; font-size:13px; line-height:1.4; } #tip b { display:block; font-size:15px; }
-@media (max-width:700px) { .lead { grid-template-columns:1fr; } .hero b { font-size:48px; }
+th { color:var(--ink2); background:var(--sunken); font-weight:500; line-height:1.5; }
+tbody tr:last-child td { border-bottom:0; }
+details { margin-top:16px; } details[open] summary { margin-bottom:12px; }
+details td:first-child { white-space:nowrap; } details th { white-space:normal; vertical-align:bottom; }
+summary { cursor:pointer; color:var(--ink2); font-size:14px; font-weight:500; line-height:1.5; }
+.notes { margin:0; padding-left:20px; } .notes li { margin:4px 0; color:var(--ink2); font-size:13px; line-height:1.6; }
+#tip { position:fixed; z-index:9; pointer-events:none; background:var(--tip); color:var(--tip-ink); padding:8px 12px;
+  border-radius:2px; font-size:13px; line-height:1.6; box-shadow:0 1px 3px #2b1d171f,0 8px 24px #2b1d172e; }
+#tip b { display:block; font-size:16px; }
+@media (max-width:720px) { main { padding:32px 16px 48px; } .lead { grid-template-columns:1fr; } .card { padding:16px; }
   .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 """
 
@@ -580,7 +606,7 @@ def column_chart(days: list[tuple[date, dict[str, Any]]]) -> str:
     for i, (d, c) in enumerate(days):
         x = left + band * i + (band - bar_w) / 2
         h = plot_h * c["visitors"] / axis_top
-        r = min(4.0, bar_w / 2, h)
+        r = min(2.0, bar_w / 2, h)
         y = base - h
         tip = f'{day_name(d)}|{plural(c["visitors"], "visitor")}|{plural(sum(c["views"].values()), "page view")}'
         mark = (f'<path class="bar" d="M{x:.1f},{base} V{y + r:.1f} Q{x:.1f},{y:.1f} {x + r:.1f},{y:.1f} '
@@ -717,7 +743,7 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
 <span>{plural(here["visitors"], "visitor")} today</span></div>
 <div class="tiles">{tile_html}</div>
 </div>
-<section class="card" style="margin-top:12px"><h2>Visitors per day</h2>
+<section class="card"><h2>Visitors per day</h2>
 <div class="scroll">{column_chart(days)}</div>
 <details><summary>Every day as a table</summary><div class="scroll">{daily}</div></details></section>
 <div class="grid">{card_html}</div>
@@ -727,11 +753,12 @@ def page(state: dict[str, Any], now: datetime, label: str, span: int | None) -> 
 
 
 LIVE_STYLE = """
-.dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--good); margin-right:6px;
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--dot); margin-right:8px;
   vertical-align:middle; }
-.here-now { color:var(--good); font-weight:600; }
-.stale { color:var(--warn); font-weight:600; }
-td.wrap, th.wrap { white-space:normal; text-align:left; min-width:16em; }
+.here-now { color:var(--good); font-weight:700; }
+.stale { color:var(--warn); font-weight:700; }
+#people th, #people td { text-align:left; } #people td:first-child { white-space:nowrap; }
+td.wrap, th.wrap { white-space:normal; min-width:12em; }
 .previews { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
 """
 
@@ -742,22 +769,22 @@ LIVE_PAGE = """<!doctype html>
 <body><main>
 <nav class="admin-nav" aria-label="Admin"><a href="../">Price submissions</a><a href="./">Visits</a><a href="live.html" aria-current="page">Right now</a></nav>
 <div class="top"><h1>Right now</h1><p class="muted" id="updated" aria-live="polite">Loading&hellip;</p></div>
-<div class="lead" style="margin-top:16px">
+<div class="lead">
 <div class="card hero"><span>On the site now</span><b id="here">&ndash;</b><span id="here-note">opened a page in the last 5 minutes</span></div>
 <div class="tiles">
 <div class="card tile"><span>Visitors</span><b id="visitors">&ndash;</b><span>in the last 30 minutes</span></div>
 <div class="card tile"><span>Pages opened</span><b id="views">&ndash;</b><span>in the last 30 minutes</span></div>
 <div class="card tile"><span>Link pasted somewhere</span><b id="pasted">&ndash;</b><span>previews drawn, last 30 minutes</span></div>
 </div></div>
-<section class="card" style="margin-top:12px"><h2>Visitors each minute, last 30 minutes</h2><div class="scroll" id="minutes"></div></section>
+<section class="card"><h2>Visitors each minute, last 30 minutes</h2><div class="scroll" id="minutes"></div></section>
 <div class="grid">
 <section class="card"><h2>What they are on now</h2><div id="reading"></div></section>
 <section class="card"><h2>Where they came from</h2><div id="sources"></div></section>
 <section class="card"><h2>Countries</h2><div id="countries"></div></section>
 <section class="card"><h2>Devices</h2><div id="devices"></div></section>
 </div>
-<section class="card" style="margin-top:12px"><h2>Each visitor, last 30 minutes</h2><div class="scroll" id="people"></div></section>
-<section class="card" style="margin-top:12px"><h2>Link previews, last 30 minutes</h2><div id="previews"></div></section>
+<section class="card"><h2>Each visitor, last 30 minutes</h2><div class="scroll" id="people"></div></section>
+<section class="card"><h2>Link previews, last 30 minutes</h2><div id="previews"></div></section>
 <ul class="notes">
 <li>The pages run no script and set no cookie, so a visitor is seen only when they open a page. "On the site now" is
 everyone who opened one in the last 5 minutes; someone still reading a page they opened earlier isn't seen.</li>
@@ -826,7 +853,7 @@ LIVE_SCRIPT = """
     }
     var band = pw / minutes.length, bw = Math.max(2, Math.min(24, band - 2));
     minutes.forEach(function (v, i) {
-      var x = L + band * i + (band - bw) / 2, h = ph * v / top, y = base - h, r = Math.min(4, bw / 2, h);
+      var x = L + band * i + (band - bw) / 2, h = ph * v / top, y = base - h, r = Math.min(2, bw / 2, h);
       var g = svg("g", { "class": "col" });
       if (h) g.appendChild(svg("path", { "class": "bar", d: "M" + x + "," + base + " V" + (y + r) + " Q" + x + "," + y + " " +
         (x + r) + "," + y + " H" + (x + bw - r) + " Q" + (x + bw) + "," + y + " " + (x + bw) + "," + (y + r) + " V" + base + " Z" }));

@@ -274,3 +274,14 @@ def test_the_live_reader_reads_the_log_without_taking_it_or_counting_it(tmp_path
     # nginx keeps its log and the state is as the count left it: the ten-minute run counts what was read here
     assert (tmp_path / "logs" / "access.log").read_text(encoding="utf-8") == log
     assert (tmp_path / "state" / "stats.json").read_text(encoding="utf-8") == saved
+
+
+def test_the_pages_font_is_the_file_deploy_puts_beside_them(tmp_path):
+    # the site's build renames its own copy every time, so the pages load one of theirs
+    stats.write_panel(stats.new_state(), NOW, tmp_path)
+    site = ROOT / "deploy" / "sarfeh-site"
+    for name in ("index.html", "live.html"):
+        (font,) = re.findall(r'src:url\("([^"]+)"\)', (tmp_path / name).read_text(encoding="utf-8"))
+        assert (ROOT / "apps/web/src/pendar/fonts" / font).is_file()
+        assert f"cp src/apps/web/src/pendar/fonts/{font} stats/" in (site / "deploy.sh").read_text(encoding="utf-8")
+        assert f"location = /sarfeh/admin/visits/{font} {{" in (site / "site.conf").read_text(encoding="utf-8")

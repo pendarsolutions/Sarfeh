@@ -15,6 +15,8 @@ cd ~/sarfeh/src && git pull -q --ff-only
 python3 scripts/static_pages.py --www ~/sarfeh/www >/dev/null
 cp deploy/sarfeh-site/compose.yml deploy/sarfeh-site/site.conf deploy/sarfeh-site/stats.py ~/sarfeh/
 cd ~/sarfeh && mkdir -p logs stats stats-auth state
+# the font of the visit pages: they are written outside the site's build, whose own copy changes its name every time
+cp src/apps/web/src/pendar/fonts/Estedad-wght.woff2 stats/
 # the secret nginx adds to the owner's requests to the submission service, made once (docs/provider-submissions.md);
 # nginx's include of it must exist before the container starts, or Docker mounts an empty folder in its place
 if [ ! -s state/admin-secret ]; then (umask 077; head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' > state/admin-secret); fi
