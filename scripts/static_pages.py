@@ -268,7 +268,8 @@ class Site:
             '<div class="lp" id="top"><header class="lp-nav">'
             f'<a href="{b}" class="st-brand"><img src="{b}favicon.svg" alt="" width="32" height="32"><span>صرفه</span></a>'
             '<nav class="lp-links" aria-label="صفحه‌ها">'
-            f'<a href="{b}prices/">قیمت‌ها</a><a href="{b}performance/">عملکرد</a><a href="{b}submit/">ثبت قیمت</a>'
+            f'<a href="{b}prices/">قیمت‌ها</a><a href="{b}performance/">عملکرد</a><a href="{b}reports/">گزارش‌ها</a>'
+            f'<a href="{b}submit/">ثبت قیمت</a>'
             f'<a href="{b}">معرفی ابزار</a><a href="{b}docs/fa/">راهنما</a></nav></header>'
             f'<main class="pr-main">{main}</main>'
             '<footer class="lp-footer"><span>صرفه — شفافیت هزینه زیرساخت در ایران</span>'
@@ -433,8 +434,8 @@ def sitemap(site: Site, paths: list[str]) -> str:
         mod = f"<lastmod>{site.date}</lastmod>" if lastmod else ""
         return f"<url><loc>{e(site.absolute(path))}</loc>{mod}</url>"
 
-    fixed = [url(site.base), url(site.prices(), site.date), url(f"{site.base}performance/"), url(f"{site.base}submit/"),
-             url(f"{site.base}docs/fa/"), url(f"{site.base}docs/")]
+    fixed = [url(site.base), url(site.prices(), site.date), url(f"{site.base}performance/"), url(f"{site.base}reports/"),
+             url(f"{site.base}submit/"), url(f"{site.base}docs/fa/"), url(f"{site.base}docs/")]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "\n".join(fixed + [url(p, site.date) for p in paths]) + "\n</urlset>\n")
 
@@ -461,7 +462,9 @@ def write(www: Path, url: str = SITE) -> list[str]:
     # the price page itself: its first comparison inside the root, which the script replaces as it starts
     snapshot = f'<div id="root"><!--static-->{site.frame(site.snapshot())}<!--/static--></div>'
     put(shell, with_canonical(ROOT_DIV.sub(lambda _: snapshot, template, count=1), site.absolute(site.prices())))
-    for other, href in ((www / "index.html", site.url), (www / "performance" / "index.html", site.absolute(f"{site.base}performance/"))):
+    for other, href in ((www / "index.html", site.url),
+                        (www / "performance" / "index.html", site.absolute(f"{site.base}performance/")),
+                        (www / "reports" / "index.html", site.absolute(f"{site.base}reports/"))):
         if other.exists():
             put(other, with_canonical(other.read_text(encoding="utf-8"), href))
     put(www / "sitemap.xml", sitemap(site, made))

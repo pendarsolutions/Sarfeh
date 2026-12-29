@@ -41,9 +41,10 @@ SITE_HOST = "pendarsolutions.ir"
 BASE = "/sarfeh/"
 REPO = "pendarsolutions/Sarfeh"
 CONTAINER = "sarfeh-site"
-PAGES = {BASE: "home", BASE + "prices/": "prices", BASE + "performance/": "performance", BASE + "submit/": "submit"}
+PAGES = {BASE: "home", BASE + "prices/": "prices", BASE + "performance/": "performance", BASE + "submit/": "submit",
+         BASE + "reports/": "reports"}
 PAGE_NAMES = {"prices": "Price comparison", "home": "Home page", "performance": "Performance",
-              "submit": "Price submission form", "docs": "Documentation"}
+              "submit": "Price submission form", "docs": "Documentation", "reports": "Test reports"}
 #: how long the live view looks back, and what counts as on the site now
 LIVE_WINDOW = timedelta(minutes=30)
 NOW_WINDOW = timedelta(minutes=5)
@@ -570,7 +571,7 @@ summary { cursor:pointer; color:var(--ink2); font-size:14px; font-weight:500; li
 # live.json and the words live.js writes come first: live.js carries those itself.
 FA_LIVE = {
     "Price comparison": "مقایسه قیمت‌ها", "Home page": "صفحه اصلی", "Performance": "عملکرد",
-    "Price submission form": "فرم ثبت قیمت", "Documentation": "راهنما",
+    "Price submission form": "فرم ثبت قیمت", "Documentation": "راهنما", "Test reports": "گزارش تست‌ها",
     "Direct, or not told": "مستقیم یا نامشخص",
     "pendarsolutions.ir (other pages)": "صفحه‌های دیگر پندار",
     "Iran": "ایران", "Germany": "آلمان", "United States": "آمریکا", "Netherlands": "هلند",
@@ -599,7 +600,7 @@ FA_LIVE = {
 }
 #: said in site/src/strings.ts too, with these same words (a test compares them)
 FA_SITE = {
-    "Sarfeh": "صرفه", "Prices": "قیمت‌ها", "Performance": "عملکرد", "Submit prices": "ثبت قیمت",
+    "Sarfeh": "صرفه", "Prices": "قیمت‌ها", "Performance": "عملکرد", "Reports": "گزارش‌ها", "Submit prices": "ثبت قیمت",
     "The tool": "معرفی ابزار", "Docs": "راهنما", "Apache 2.0 license": "مجوز Apache 2.0",
     "Sarfeh — infrastructure cost transparency for Iran": "صرفه — شفافیت هزینه زیرساخت در ایران",
     "Powered by Pendar": "قدرت‌گرفته از پندار", "Admin": "بخش مدیریت", "Price submissions": "درخواست‌های ثبت قیمت",
@@ -778,7 +779,8 @@ def site_bar(w: Words) -> str:
     view, brick, glaze = MARKS[w.lang]
     mark = f'<path d="{brick}"/>' + "".join(f'<path class="glaze" d="{d}"/>' for d in glaze)
     links = "".join(f'<a href="{BASE}{path}">{w(name)}</a>' for path, name in (
-        ("prices/", "Prices"), ("performance/", "Performance"), ("submit/", "Submit prices"), ("", "The tool"),
+        ("prices/", "Prices"), ("performance/", "Performance"), ("reports/", "Reports"), ("submit/", "Submit prices"),
+        ("", "The tool"),
         ("docs/fa/" if w.fa else "docs/", "Docs")))
     other, label = ("en", "EN") if w.fa else ("fa", "فا")
     return f"""<header class="site-bar">
