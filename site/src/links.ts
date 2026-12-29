@@ -14,6 +14,13 @@ export const providerLogo = (id: string) => `${BASE}logos/${id}.png`;
 /** what Pendar's server tests measured (src/Performance.tsx), its data, and the rules for it */
 export const PERFORMANCE = `${BASE}performance/`;
 export const PERFORMANCE_JSON = `${BASE}performance.json`;
+/** the reports of finished tests (src/Reports.tsx, src/report-list.ts): the list is here, each report is read on
+ *  Pendar's own site, in the browser or as a PDF; a report's cover is in public/reports/ */
+export const REPORTS = `${BASE}reports/`;
+export const PENDAR_REPORTS = "https://pendarsolutions.ir/reports/";
+export const report = (slug: string) => `${PENDAR_REPORTS}${slug}/`;
+export const reportPdf = (slug: string, file: string) => `${PENDAR_REPORTS}${slug}/${file}`;
+export const reportCover = (slug: string) => `${BASE}reports/${slug}.png`;
 /** the owner's pages, behind the password: price submissions, and the visit counts deploy/sarfeh-site/stats.py writes */
 export const ADMIN = `${BASE}admin/`;
 export const ADMIN_VISITS = `${BASE}admin/visits/`;

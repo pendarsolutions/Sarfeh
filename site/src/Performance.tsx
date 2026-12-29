@@ -3,6 +3,9 @@
  * (scripts/build_performance_page.py). Every figure arrives worked out, as on the price page; this only shows it.
  * The rules for testing and publishing are in docs/performance-policy.md.
  *
+ * The tests come first, a line each: the ones still running, then the finished ones, whose dates and figures no longer
+ * change and which link to their report (src/report-list.ts). How a server was obtained opens under its line.
+ *
  * Each measure is drawn on its own: a bar per server, in the same order on every one, so a provider is found in the
  * same place all down the page; the order is the data's, never the result's (the results are not a ranking). A table
  * of the same figures is one switch away, and the servers shown can be narrowed to the ones being weighed.
@@ -12,7 +15,7 @@ import { Shell } from "./Shell";
 import { localizeDigits } from "./format";
 import { ProviderLogo } from "./Logo";
 import type { Lang } from "./lang";
-import { PERFORMANCE_JSON, PERFORMANCE_POLICY, PRICES } from "./links";
+import { PERFORMANCE_JSON, PERFORMANCE_POLICY, PRICES, REPORTS, report } from "./links";
 import { at, useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
@@ -56,6 +59,14 @@ interface Server {
   groups: string[];
   figures: Figure[];
   sites?: Site[];
+  /** the test has ended: `last` is its last run for good (deploy/sarfeh-site/performance-servers.json) */
+  finished?: boolean;
+  /** who paid for the server: Pendar, or the provider with a credit */
+  paid_by?: "pendar" | "provider";
+  /** the server also ran other work during the test */
+  in_use?: boolean;
+  /** its report at pendarsolutions.ir/reports/<report>/ */
+  report?: string;
 }
 interface Data {
   generated_at: string;
@@ -110,6 +121,19 @@ function day(iso: string, lang: Lang): string {
   return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR-u-ca-persian" : "en-GB", {
     day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tehran",
   }).format(d);
+}
+
+/** A day without its year and hour, for a line of the test list: ۲۳ آذر, or 14 December. */
+function shortDay(iso: string, lang: Lang): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { day: "numeric", month: "long", timeZone: "Asia/Tehran" }).format(d);
+}
+
+/** A count for reading: 2,097, or ۲٬۰۹۷. */
+function count(v: number, lang: Lang): string {
+  const s = v.toLocaleString("en-US");
+  return lang === "fa" ? localizeDigits(s.replace(/,/g, "٬"), lang) : s;
 }
 
 const WEEK_MS = 7 * 24 * 3600 * 1000;
@@ -458,6 +482,104 @@ function SitesGrid({ servers }: { servers: Server[] }) {
   );
 }
 
+/** One test in the list: who, what size, when, who paid, and its report; the rest opens under it. */
+function TestLine({ s, generatedAt }: { s: Server; generatedAt: string }) {
+  const { t, lang } = useT();
+  const fa = lang === "fa";
+  const [open, setOpen] = useState(false);
+  const weekEnds = s.finished ? null : firstWeekEnds(s, generatedAt);
+  const paid = s.in_use ? "pfPaidInUse" : s.paid_by === "pendar" ? "pfPaidPendar" : s.paid_by === "provider" ? "pfPaidProvider" : null;
+  const id = `pf-test-${s.label}`;
+  return (
+    <li className="pf-test">
+      <div className="pf-test-main">
+        <span className="pf-test-who">
+          <ProviderLogo id={s.provider_id} size={30} />
+          <span>
+            <strong>{fa ? s.name_fa : s.name_en}</strong>
+            <span className="note">
+              {fill(t("pfSize"), { cpus: localizeDigits(String(s.cpus), lang), memory: localizeDigits(String(s.memory_gb), lang) })}
+            </span>
+          </span>
+        </span>
+        <span className="pf-test-when">
+          <span>
+            {s.finished
+              ? fill(t("pfPeriod"), { first: shortDay(s.first, lang), last: shortDay(s.last, lang) })
+              : fill(t("pfSince"), { first: shortDay(s.first, lang) })}
+          </span>
+          <span className="note">{fill(t(s.finished ? "pfRunsDone" : "pfRunsSoFar"), { runs: count(s.runs, lang) })}</span>
+        </span>
+        <span className="pf-test-paid note">{paid && t(paid)}</span>
+        <span className="pf-test-actions">
+          {s.report && (
+            <a className="btn btn-sm" href={report(s.report)}>
+              {t("pfReport")}
+            </a>
+          )}
+          <button type="button" className="btn btn-ghost btn-sm pf-test-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+            {t("pfAbout")}
+            <span className="pf-test-chevron" aria-hidden />
+          </button>
+        </span>
+      </div>
+      {open && (
+        <div className="pf-test-more" id={id}>
+          <p>{fa ? s.how_fa : s.how_en}</p>
+          <p className="note">
+            {/* not a middle dot in Persian: beside Persian digits it reads as a zero (۰), "· ۲ اجرا" as "۲۰ اجرا" */}
+            {fill(t("pfRuns"), { runs: count(s.runs, lang), first: day(s.first, lang), last: day(s.last, lang) })}
+          </p>
+          {weekEnds && (
+            <p className="note">
+              <strong>{fill(t("pfFirstWeek"), { date: day(weekEnds, lang) })}</strong>
+            </p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The tests behind the figures: the ones still running, then the finished ones, each a line. */
+function Tests({ data }: { data: Data }) {
+  const { t, lang } = useT();
+  const running = data.servers.filter((s) => !s.finished);
+  const finished = data.servers.filter((s) => s.finished);
+  const groups: [string, Key, Server[]][] = [
+    ["running", "pfTestsRunning", running],
+    ["finished", "pfTestsFinished", finished],
+  ];
+  return (
+    <section className="pf-tests" aria-label={t("pfTests")}>
+      {groups.map(
+        ([kind, title, servers], g) =>
+          servers.length > 0 && (
+            <div key={kind} className={`pf-tests-group pf-tests-${kind}`} style={at(g)}>
+              <div className="pf-tests-head">
+                <h2>
+                  <span className="pf-dot" aria-hidden />
+                  {t(title)}
+                  <span className="pf-tests-count">{localizeDigits(String(servers.length), lang)}</span>
+                </h2>
+                {kind === "finished" && (
+                  <p className="note">
+                    {t("pfTestsFinishedNote")} <a href={REPORTS}>{t("pfAllReports")}</a>
+                  </p>
+                )}
+              </div>
+              <ul className="pf-test-list">
+                {servers.map((s) => (
+                  <TestLine key={s.label} s={s} generatedAt={data.generated_at} />
+                ))}
+              </ul>
+            </div>
+          ),
+      )}
+    </section>
+  );
+}
+
 /** The section links, held at the top of the screen; the one being read is marked. */
 function Jump({ groups }: { groups: [string, Key, Key][] }) {
   const { t } = useT();
@@ -520,28 +642,7 @@ function Results({ data }: { data: Data }) {
   useReveal();
   return (
     <>
-      <section className="pf-servers">
-        {all.map((s, i) => (
-          <article key={s.label} className="pf-server" style={at(i)}>
-            <h2 className="pf-server-name">
-              <ProviderLogo id={s.provider_id} size={28} />
-              {fa ? s.name_fa : s.name_en}
-            </h2>
-            <p className="note">
-              {/* not a middle dot in Persian: beside Persian digits it reads as a zero (۰), "· ۲ اجرا" as "۲۰ اجرا" */}
-              {fill(t("pfSize"), { cpus: localizeDigits(String(s.cpus), lang), memory: localizeDigits(String(s.memory_gb), lang) })}
-              {fa ? "؛ " : " · "}
-              {fill(t("pfRuns"), { runs: localizeDigits(String(s.runs), lang), first: day(s.first, lang), last: day(s.last, lang) })}
-            </p>
-            {firstWeekEnds(s, data.generated_at) && (
-              <p className="note">
-                <strong>{fill(t("pfFirstWeek"), { date: day(firstWeekEnds(s, data.generated_at)!, lang) })}</strong>
-              </p>
-            )}
-            <p>{fa ? s.how_fa : s.how_en}</p>
-          </article>
-        ))}
-      </section>
+      <Tests data={data} />
 
       <section className="pf-controls" aria-label={t("pfPick")}>
         <div className="pf-control">
@@ -673,6 +774,9 @@ export function Performance() {
         <ul className="pr-links reveal" style={at(2)}>
           <li>
             <a href={PERFORMANCE_POLICY(lang)}>{t("pfPolicy")}</a>
+          </li>
+          <li>
+            <a href={REPORTS}>{t("pfAllReports")}</a>
           </li>
           <li>
             <a href={PERFORMANCE_JSON} download>

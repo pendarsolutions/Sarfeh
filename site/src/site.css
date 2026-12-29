@@ -1842,6 +1842,9 @@ ul.plain {
 }
 /* a table of plans scrolls inside its own box, never the page */
 .sb-table-wrap {
+  /* what is placed out of the flow inside it (a cell's .sr-only words) scrolls with the table; without this those
+     words sit where the unscrolled table would be, and on a phone the whole page pans sideways to reach them */
+  position: relative;
   max-inline-size: 100%;
   overflow-x: auto;
   border: 1px solid var(--color-line-default);
@@ -2030,32 +2033,141 @@ ul.plain {
   background: var(--color-info-surface);
   color: var(--color-info-text);
 }
-.pf-servers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: var(--spacing-3);
-}
-.pf-server {
+/* the tests behind the figures: a line each, the ones still running first, the finished ones after */
+.pf-tests {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-2);
-  padding: var(--spacing-4) var(--spacing-5);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-line-default);
-  border-radius: var(--radius-card);
+  gap: var(--spacing-6);
 }
-.pf-server h2,
+.pf-tests-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+.pf-tests-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-1) var(--spacing-5);
+}
+.pf-tests-head p {
+  margin: 0;
+}
+.pf-tests-head h2,
 .pf-group h2 {
   margin: 0;
   font: var(--type-heading-small);
 }
-.pf-server-name {
+.pf-tests-head h2 {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
 }
-.pf-server p {
+/* running: a lit lamp; finished: the lamp out */
+.pf-dot {
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--color-success-text);
+}
+.pf-tests-finished .pf-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-ink-muted);
+}
+.pf-tests-count {
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+}
+.pf-test-list {
   margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+}
+.pf-test + .pf-test {
+  border-block-start: 1px solid var(--color-line-default);
+}
+/* who, when, who paid, and what to open: in the same columns on every line, so the list reads down as well as across */
+.pf-test-main {
+  display: grid;
+  /* the last column is as wide on a line without a report as on one with it, so the columns line up down the list */
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr) 13rem;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-5);
+  padding: var(--spacing-3) var(--spacing-5);
+}
+.pf-test-who {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.pf-test-who > span,
+.pf-test-when {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.pf-test-who strong {
+  font: var(--type-label);
+  font-size: var(--type-body-default-font-size);
+}
+.pf-test-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+}
+.pf-test-chevron {
+  inline-size: 7px;
+  block-size: 7px;
+  margin-block-start: -3px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+.pf-test-toggle[aria-expanded="true"] .pf-test-chevron {
+  margin-block-start: 3px;
+  transform: rotate(-135deg);
+}
+.pf-test-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  max-inline-size: 84ch;
+  padding: 0 var(--spacing-5) var(--spacing-4);
+}
+.pf-test-more p {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .pf-test-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: var(--spacing-4);
+  }
+  .pf-test-when {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .pf-test-paid {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .pf-test-paid:empty {
+    display: none;
+  }
+  .pf-test-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pf-test-more {
+    padding-inline: var(--spacing-4);
+  }
 }
 .pf-group {
   display: flex;
@@ -2088,8 +2200,8 @@ ul.plain {
 }
 /* flex children keep a wide table inside its own scrolling box instead of widening the page */
 .pf-group,
-.pf-servers,
-.pf-server {
+.pf-tests,
+.pf-tests-group {
   min-inline-size: 0;
 }
 .pf-group .sb-table-wrap {
@@ -2113,6 +2225,112 @@ ul.plain {
 .pf-why {
   max-inline-size: 72ch;
   margin: 0;
+}
+
+/* ---- The reports page (src/Reports.tsx) ---- */
+.rp-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+.rp-item {
+  display: grid;
+  grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-10);
+  padding: var(--spacing-8);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+}
+/* the report's first page, lying a little askew on the pages under it */
+.rp-cover {
+  position: relative;
+  display: block;
+  transform: rotate(-2.5deg);
+}
+[dir="ltr"] .rp-cover {
+  transform: rotate(2.5deg);
+}
+.rp-cover::before,
+.rp-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: #f4f1ea;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  transform: rotate(4deg) translate(6px, 3px);
+}
+.rp-cover::after {
+  background: #e7e2d7;
+  transform: rotate(8deg) translate(11px, 7px);
+  z-index: -1;
+}
+.rp-cover img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 14px 30px -14px rgb(0 0 0 / 0.6);
+}
+.rp-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+}
+.rp-copy h2 {
+  margin: 0;
+  font: var(--type-heading-medium);
+}
+.rp-copy h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.rp-copy h2 a:hover {
+  color: var(--color-ink-action);
+}
+.rp-copy p {
+  margin: 0;
+  max-inline-size: 62ch;
+}
+.rp-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-label);
+  color: var(--color-ink-muted);
+}
+.rp-who li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.rp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  margin-block-start: var(--spacing-2);
+}
+@media (max-width: 700px) {
+  .rp-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-8);
+    padding: var(--spacing-5);
+  }
+  .rp-cover {
+    inline-size: min(190px, 60%);
+    margin-inline: auto;
+  }
 }
 
 /* which servers are shown, and chart or table */
@@ -3307,9 +3525,26 @@ ul.plain {
     animation: item-in var(--duration-slow) var(--ease-enter) backwards;
     animation-delay: calc(var(--duration-stagger) * min(var(--i, 0), 10));
   }
-  .pf-server {
+  .pf-tests-group,
+  .rp-item {
     animation: hero-rise var(--duration-brand) var(--ease-enter) backwards;
-    animation-delay: calc(var(--duration-stagger) * 3 * min(var(--i, 0), 7));
+    animation-delay: calc(var(--duration-stagger) * 3 * (3 + min(var(--i, 0), 7)));
+  }
+  .pf-test-more {
+    animation: item-in var(--duration-slow) var(--ease-enter) backwards;
+  }
+  /* the lamp of a running test breathes: a ring grows out of it and fades */
+  .pf-tests-running .pf-dot {
+    animation: pf-lamp 2.4s var(--ease-standard) infinite;
+  }
+  @keyframes pf-lamp {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success-text) 55%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 7px transparent;
+    }
   }
   /* rows a "show all" adds */
   .pr-change.is-extra {
@@ -3373,17 +3608,24 @@ ul.plain {
   }
   .pr-offer,
   .pr-event,
-  .pf-server {
+  .rp-item,
+  .rp-cover {
     transition:
       transform var(--duration-base) var(--ease-standard),
       border-color var(--duration-base) var(--ease-standard);
   }
   @media (hover: hover) {
     .pr-offer:hover,
-    .pr-event:hover,
-    .pf-server:hover {
+    .pr-event:hover {
       transform: translateY(-2px);
       border-color: var(--color-line-control);
+    }
+    .rp-item:hover {
+      border-color: var(--color-line-control);
+    }
+    /* the report straightens and lifts off its pile as the card is pointed at */
+    .rp-item:hover .rp-cover {
+      transform: rotate(0deg) translateY(-4px);
     }
     .pr-offer:first-child:hover {
       border-color: var(--color-action-default);

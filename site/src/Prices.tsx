@@ -11,7 +11,7 @@ import { Icon } from "./Icon";
 import { ProviderLogo } from "./Logo";
 import { formatWhole, localizeDigits } from "./format";
 import type { Lang } from "./lang";
-import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PERFORMANCE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, SUBMIT, WRONG_PRICE, docs } from "./links";
+import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PERFORMANCE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, REPORTS, SUBMIT, WRONG_PRICE, docs } from "./links";
 import { at, transition, useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
@@ -811,6 +811,7 @@ export function Prices() {
             <span className="nav-ink" aria-hidden />
           </a>
           <a href={PERFORMANCE}>{t("pfNav")}</a>
+          <a href={REPORTS}>{t("rpNav")}</a>
           {/* the same links as the other pages' header (Shell.tsx), so only the mark moves from page to page */}
           <a href={SUBMIT}>{t("sbNav")}</a>
           <a href={HOME}>{t("prNavTool")}</a>
