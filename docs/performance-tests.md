@@ -64,6 +64,19 @@ A server whose SSH lets in only listed users (Mahan Cloud's image allows only `r
 Add the server to `deploy/sarfeh-site/performance-servers.json`, and the
 performance page picks it up within the hour (`sarfeh-performance.timer`, [deploy/sarfeh-site/README.md](../deploy/sarfeh-site/README.md#performance)).
 
+### When a test ends
+
+1. Stop the schedule on the test server while it still exists: move `/etc/cron.d/sarfeh-bench` away (on a container
+   platform, stop the app).
+2. Let the site server read the results one last time (`sudo systemctl start sarfeh-performance`, or wait for the
+   hour), and check that the last result in `~/sarfeh/state/bench/<host>` is the server's last one.
+3. Set `"finished": true` on its entry in `performance-servers.json`, and `"report"` to its report's name once that
+   is published (the list of reports is `site/src/report-list.ts`). Push, and `git pull` in `~/sarfeh/src`.
+
+From then on the server isn't read again: the results kept on the site server are its figures for good, the page
+lists it under finished tests with its last run as the end of the test, and its dates no longer move. Those kept
+results are the only copy the page is built from, so they stay in `~/sarfeh/state/bench/`.
+
 ### On a container platform
 
 A provider that sells containers, not servers (PaastaCloud), is tested as an app:

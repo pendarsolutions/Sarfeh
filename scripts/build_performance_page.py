@@ -6,7 +6,9 @@ Each RESULTS_DIR holds sarfeh-bench.sh results (any number of servers). Only ser
 deploy/sarfeh-site/performance-servers.json are shown, with what that file says about how each was obtained. Every
 figure is the median of all runs and its bad end (scripts/bench_summary.py), in Persian and English, so the page
 does no arithmetic. A place that never answered a ping gets a figure with no_answer: true and no numbers.
-scripts/update_performance.sh fetches the results from the test servers and runs this.
+What that file says about the test itself goes to the page as it is: finished (the test has ended, so the dates and
+figures are final), paid_by, in_use and report. scripts/update_performance.sh fetches the results from the test
+servers and runs this.
 """
 
 from __future__ import annotations
@@ -23,6 +25,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from bench_summary import load, summarize  # noqa: E402
 
 SERVERS = ROOT / "deploy" / "sarfeh-site" / "performance-servers.json"
+#: who paid for a test server: Pendar, or the provider (a credit it gave)
+PAID_BY = {"pendar", "provider"}
 
 #: summary figure -> (group, Persian name, English name). Figures not here aren't shown.
 NAMES = {
@@ -108,8 +112,12 @@ def build(paths: list[Path], servers_file: Path = SERVERS, now: datetime | None 
                   "bad_end": v["time_ms"]["bad_end"] if v["time_ms"] else None}
                  for name, (fa, en) in SITES.items() if (v := s.get("sites", {}).get(name))]
         groups = {f["group"] for f in figures} | ({"sites"} if sites else set())
+        if about.get("paid_by") not in PAID_BY | {None}:
+            raise ValueError(f"{label}: paid_by is {about['paid_by']!r}, not one of {sorted(PAID_BY)}")
+        test = {"finished": bool(about.get("finished")), "in_use": bool(about.get("in_use")),
+                **{k: about[k] for k in ("paid_by", "report") if about.get(k)}}
         out.append({**{k: about[k] for k in ("label", "provider_id", "name_fa", "name_en", "cpus", "memory_gb",
-                                             "how_fa", "how_en")},
+                                             "how_fa", "how_en")}, **test,
                     "first": s["first"], "last": s["last"], "runs": s["runs"],
                     "groups": sorted(groups), "figures": figures, "sites": sites})
     return {"schema": 1, "generated_at": (now or datetime.now(UTC)).isoformat(timespec="seconds"), "servers": out}

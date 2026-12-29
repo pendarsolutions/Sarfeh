@@ -1,5 +1,5 @@
 {
-  "note": "The servers shown on pendarsolutions.ir/sarfeh/performance/: each result label (sarfeh-bench.sh --label) and what the page says about it. scripts/build_performance_page.py reads this. fetch_from is the SSH host scripts/update_performance.sh reads the results from; a test app on a container platform has fetch_url (its /results.tgz over HTTPS) instead, and fetch_via if another SSH host must fetch it.",
+  "note": "The servers shown on pendarsolutions.ir/sarfeh/performance/: each result label (sarfeh-bench.sh --label) and what the page says about it. scripts/build_performance_page.py reads this. fetch_from is the SSH host scripts/update_performance.sh reads the results from; a test app on a container platform has fetch_url (its /results.tgz over HTTPS) instead, and fetch_via if another SSH host must fetch it. finished: true marks a test that has ended: its server is no longer read, and the results the site server keeps (~/sarfeh/state/bench/<host>) stay as its figures. paid_by says who paid for the server (pendar, or provider for a provider's credit), in_use: true that the server also ran other work, and report names its report at pendarsolutions.ir/reports/<report>/.",
   "servers": [
     {
       "label": "parspack-iran-db",
@@ -8,9 +8,12 @@
       "name_en": "ParsPack",
       "cpus": 16,
       "memory_gb": 32,
-      "how_fa": "یکی از سرورهای خود پندار که با قیمت عادی خریده شده و سرویس‌های پندار روی آن کار می‌کند. همه تست‌ها رویش اجرا می‌شود؛ چون سرور در حال کار است، بار خود این سرویس‌ها ممکن است عددها را کمی پایین‌تر نشان دهد.",
-      "how_en": "One of Pendar's own servers, bought at list price, running Pendar's services. Every test runs on it; because the server is in use, the load of those services may make its figures slightly lower.",
-      "fetch_from": "iran-db"
+      "how_fa": "یکی از سرورهای خود پندار که با قیمت عادی خریده شده و سرویس‌های پندار روی آن کار می‌کند. همه تست‌ها رویش اجرا شد؛ چون سرور در حال کار بود، بار خود این سرویس‌ها ممکن است عددها را کمی پایین‌تر نشان داده باشد.",
+      "how_en": "One of Pendar's own servers, bought at list price, running Pendar's services. Every test ran on it; because the server was in use, the load of those services may have made its figures slightly lower.",
+      "fetch_from": "iran-db",
+      "finished": true,
+      "paid_by": "pendar",
+      "in_use": true
     },
     {
       "label": "hostiran-economy",
@@ -19,9 +22,12 @@
       "name_en": "HostIran",
       "cpus": 4,
       "memory_gb": 4,
-      "how_fa": "یک سرور ابری که مثل هر مشتری دیگری از پنل ابری هاست‌ایران سفارش داده شد، با ۴۰ گیگابایت دیسک. اعتبار هزینه‌ی آن را خود هاست‌ایران داده است. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. این سرور به SSH فقط از داخل ایران جواب می‌دهد و پینگ به مقصدهای خارج از ایران جوابی نمی‌گیرد؛ دانلود از خارج ایران کار می‌کند.",
-      "how_en": "A cloud server ordered from HostIran's cloud panel like any customer's, with 40 GB of disk. HostIran gave the credit that paid for it. It runs the tests and nothing else. It answers SSH only from inside Iran, and pings to places outside Iran get no answer; downloads from outside Iran work.",
-      "fetch_from": "hostiran-bench"
+      "how_fa": "یک سرور ابری که مثل هر مشتری دیگری از پنل ابری هاست‌ایران سفارش داده شد، با ۴۰ گیگابایت دیسک. اعتبار هزینه‌ی آن را خود هاست‌ایران داده است. فقط برای تست بود و سرویس دیگری رویش کار نمی‌کرد. این سرور به SSH فقط از داخل ایران جواب می‌داد و پینگ به مقصدهای خارج از ایران جوابی نمی‌گرفت؛ دانلود از خارج ایران کار می‌کرد. از روز نهم تست، هاست‌ایران سرور را محدود کرد و پیامک داد که مصرف پهنای باندش از حد منصفانه گذشته است؛ عددهای این صفحه آن روزها را هم در خود دارد و شرحش در گزارش آمده است.",
+      "how_en": "A cloud server ordered from HostIran's cloud panel like any customer's, with 40 GB of disk. HostIran gave the credit that paid for it. It ran the tests and nothing else. It answered SSH only from inside Iran, and pings to places outside Iran got no answer; downloads from outside Iran worked. From the ninth day of the test HostIran limited the server and sent a text message saying its bandwidth use had passed the fair-use limit; the figures on this page include those days, and the report tells the story.",
+      "fetch_from": "hostiran-bench",
+      "finished": true,
+      "paid_by": "provider",
+      "report": "liara-hostiran-server-test"
     },
     {
       "label": "liara-2-4-40",
@@ -30,9 +36,12 @@
       "name_en": "Liara",
       "cpus": 2,
       "memory_gb": 4,
-      "how_fa": "یک سرور ابری با پلن «زحل» لیارا (۲ هسته، ۴ گیگابایت حافظه و ۴۰ گیگابایت دیسک) که پندار خودش با قیمت عادی خریده است، مثل هر مشتری دیگری. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. این سرور به SSH فقط از داخل ایران جواب می‌دهد.",
-      "how_en": "A cloud server on Liara's Saturn plan (2 vCPU, 4 GB of memory, 40 GB of disk), bought by Pendar itself at list price, like any customer. It runs the tests and nothing else. It answers SSH only from inside Iran.",
-      "fetch_from": "liara-bench"
+      "how_fa": "یک سرور ابری با پلن «زحل» لیارا (۲ هسته، ۴ گیگابایت حافظه و ۴۰ گیگابایت دیسک) که پندار خودش با قیمت عادی خریده است، مثل هر مشتری دیگری. فقط برای تست بود و سرویس دیگری رویش کار نمی‌کرد. این سرور به SSH فقط از داخل ایران جواب می‌داد.",
+      "how_en": "A cloud server on Liara's Saturn plan (2 vCPU, 4 GB of memory, 40 GB of disk), bought by Pendar itself at list price, like any customer. It ran the tests and nothing else. It answered SSH only from inside Iran.",
+      "fetch_from": "liara-bench",
+      "finished": true,
+      "paid_by": "pendar",
+      "report": "liara-hostiran-server-test"
     },
     {
       "label": "arvan-4-12-128",
@@ -41,9 +50,12 @@
       "name_en": "ArvanCloud",
       "cpus": 4,
       "memory_gb": 12,
-      "how_fa": "یک سرور ابری ابر آروان با ۴ هسته، ۱۲ گیگابایت حافظه و ۱۲۸ گیگابایت دیسک که پندار با هزینه‌ی خودش خریده است، مثل هر مشتری دیگری. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. این سرور به SSH فقط از داخل ایران جواب می‌دهد.",
-      "how_en": "An ArvanCloud cloud server with 4 vCPU, 12 GB of memory and 128 GB of disk, bought by Pendar with its own money, like any customer. It runs the tests and nothing else. It answers SSH only from inside Iran.",
-      "fetch_from": "arvan-bench"
+      "how_fa": "یک سرور ابری ابر آروان با ۴ هسته، ۱۲ گیگابایت حافظه و ۱۲۸ گیگابایت دیسک که پندار با هزینه‌ی خودش خریده است، مثل هر مشتری دیگری. فقط برای تست بود و سرویس دیگری رویش کار نمی‌کرد. این سرور به SSH فقط از داخل ایران جواب می‌داد.",
+      "how_en": "An ArvanCloud cloud server with 4 vCPU, 12 GB of memory and 128 GB of disk, bought by Pendar with its own money, like any customer. It ran the tests and nothing else. It answered SSH only from inside Iran.",
+      "fetch_from": "arvan-bench",
+      "finished": true,
+      "paid_by": "pendar",
+      "report": "arvancloud-server-test"
     },
     {
       "label": "mahan-2-4-40",
@@ -54,7 +66,8 @@
       "memory_gb": 4,
       "how_fa": "یک سرور ابری که مثل هر مشتری دیگری از ابر ماهان سفارش داده شد، با ۲ هسته، ۴ گیگابایت حافظه و ۴۰ گیگابایت دیسک، هم‌اندازه‌ی پلن SSD40-4-2-200. اعتبار هزینه‌ی آن را خود ابر ماهان داده است. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند.",
       "how_en": "A cloud server ordered from Mahan Cloud like any customer's, with 2 vCPU, 4 GB of memory and 40 GB of disk, the size of its SSD40-4-2-200 plan. Mahan Cloud gave the credit that paid for it. It runs the tests and nothing else.",
-      "fetch_from": "mahan-bench"
+      "fetch_from": "mahan-bench",
+      "paid_by": "provider"
     },
     {
       "label": "paasta-proplus-2-4",
@@ -65,7 +78,8 @@
       "memory_gb": 4,
       "how_fa": "پاستاکلود پلتفرم کانتینری است، نه سرور: تست داخل یک برنامه روی پلن ProPlus اجرا می‌شود (۲ هسته و ۴ گیگابایت حافظه، با ۵ گیگابایت دیسک پایدار در کلاستر ندا ۱ تهران) که مثل هر مشتری دیگری ساخته شد. اعتبار هزینه‌ی آن را خود پاستاکلود داده است. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند. سرعت شبکه‌ی این پلن به اعلام پاستاکلود ۲۰ مگابیت بر ثانیه است. کانتینر اجازه‌ی پینگ ندارد، پس تأخیر شبکه برایش اندازه گرفته نمی‌شود، و سهم پردازنده‌ای که میزبان برمی‌دارد از آمار کل ماشین میزبان خوانده می‌شود، نه فقط این برنامه.",
       "how_en": "PaastaCloud is a container platform, not a server: the test runs inside an app on its ProPlus plan (2 vCPU and 4 GB of memory, with a 5 GB persistent disk in its Tehran Neda 1 cluster), created like any customer's. PaastaCloud gave the credit that paid for it. It runs the tests and nothing else. PaastaCloud states this plan's network speed as 20 Mbps. The container may not ping, so network latency isn't measured for it, and the CPU share the host takes is read from the whole host machine's figures, not this app's alone.",
-      "fetch_url": "https://sarfeh-bench.neda1.paasta.app/results.tgz"
+      "fetch_url": "https://sarfeh-bench.neda1.paasta.app/results.tgz",
+      "paid_by": "provider"
     },
     {
       "label": "trusthost-2-4-80",
@@ -76,7 +90,8 @@
       "memory_gb": 4,
       "how_fa": "یک سرور ابری که مثل هر مشتری دیگری از تراست‌هاست سفارش داده شد، با ۲ هسته، ۴ گیگابایت حافظه و ۸۰ گیگابایت دیسک، هم‌اندازه‌ی پلن «آغاز». اعتبار هزینه‌ی آن را خود تراست‌هاست داده است. فقط برای تست است و سرویس دیگری رویش کار نمی‌کند.",
       "how_en": "A cloud server ordered from TrustHost like any customer's, with 2 vCPU, 4 GB of memory and 80 GB of disk, the size of its آغاز plan. TrustHost gave the credit that paid for it. It runs the tests and nothing else.",
-      "fetch_from": "trusthost-bench"
+      "fetch_from": "trusthost-bench",
+      "paid_by": "provider"
     }
   ]
 }

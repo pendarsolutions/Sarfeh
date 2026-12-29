@@ -146,7 +146,9 @@ keeps the results in `~/sarfeh/state/bench/`, and rewrites `~/sarfeh/www/perform
 site server's key belongs to the user `sarfeh-results`, and it may only send the results folder: no shell, no other
 command, no forwarding. The test servers hold no key to anything. A test app on a container platform
 (`deploy/paas-bench`) is read over HTTPS instead (`fetch_url`, its `/results.tgz`; `fetch_via` names an SSH host that
-fetches it, where this server can't reach the address), and its results are kept under its label.
+fetches it, where this server can't reach the address), and its results are kept under its label. A server marked
+`"finished": true` isn't read: the results already kept for it are its figures for good
+([When a test ends](../../docs/performance-tests.md#when-a-test-ends)), so don't clear `~/sarfeh/state/bench/`.
 
 ```bash
 journalctl -u sarfeh-performance -n 40

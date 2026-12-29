@@ -10,6 +10,8 @@
 # On the site server each fetch_from is an SSH host in ~/.ssh/config whose key may only hand over the results
 # (scripts/setup_bench_server.sh sets that up), and each server's last good results are kept in
 # ~/sarfeh/state/bench/<host>, so a test server that can't be reached keeps its figures on the page.
+# A finished test (finished: true) isn't read any more: its server is gone, and the results kept there are its
+# figures for good. From a laptop those kept results are read from the site server.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
@@ -28,10 +30,16 @@ mkdir -p "$CACHE"
 # results are kept under its label.
 servers=$("$PY" -c 'import json
 for s in json.load(open("deploy/sarfeh-site/performance-servers.json", encoding="utf-8"))["servers"]:
-    print(s.get("fetch_from") or s["label"], s.get("fetch_url") or "-", s.get("fetch_via") or "-")')
+    print(s.get("fetch_from") or s["label"], s.get("fetch_url") or "-", s.get("fetch_via") or "-",
+          "finished" if s.get("finished") else "running")')
 hosts=$(printf '%s\n' "$servers" | awk '{print $1}' | tr '\n' ' ')
-fetch() {  # host url via: the results as a tar stream on stdout
-  if [ "$2" = - ]; then
+fetch() {  # host url via state: the results as a tar stream on stdout
+  if [ "$4" = finished ]; then
+    # from a laptop: what the site server keeps of a finished test. The name goes into a command on that server:
+    # letters, digits and ._- only
+    case "$1" in *[!A-Za-z0-9._-]*) echo "finished server: unexpected characters in its name" >&2; return 1;; esac
+    ssh -o BatchMode=yes -o ConnectTimeout=20 "$SITE" "tar -C sarfeh/state/bench/$1 -czf - ."
+  elif [ "$2" = - ]; then
     # a key that may only hand over the results ignores the command sent; a full login runs it. Both give the same.
     ssh -o BatchMode=yes -o ConnectTimeout=20 "$1" 'tar -C /var/lib/sarfeh-bench/results -czf - .'
   elif [ "$3" = - ]; then
@@ -44,10 +52,18 @@ fetch() {  # host url via: the results as a tar stream on stdout
   fi
 }
 failed=0
-while read -r host url via; do
+while read -r host url via state; do
   [ -n "$host" ] || continue
+  if [ "$state" = finished ] && [ "$MODE" = server ]; then
+    if [ -d "$CACHE/$host" ]; then
+      echo "$host: finished; $(find "$CACHE/$host" -maxdepth 1 -type f -name '*.json' | wc -l) results kept"
+    else
+      failed=1; echo "$host: finished, but its results aren't in $CACHE" >&2
+    fi
+    continue
+  fi
   new="$work/new-$host"; mkdir -p "$new"
-  if fetch "$host" "$url" "$via" < /dev/null \
+  if fetch "$host" "$url" "$via" "$state" < /dev/null \
        | tar -C "$new" --no-same-owner --no-same-permissions -xzf - 2>"$work/tar-$host.log" \
      && [ -n "$(find "$new" -maxdepth 1 -type f -name '*.json' -print -quit)" ]; then
     find "$new" -mindepth 1 ! -type f ! -type d -delete  # the files are read, nothing else: no links out of here

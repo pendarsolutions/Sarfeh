@@ -63,3 +63,44 @@ def test_services_come_in_the_page_order_and_each_figure_keeps_its_direction(tmp
     by = {f["name_en"]: f for f in server["figures"]}
     assert by["Database-like mix (4k)"]["more_is_better"] is True
     assert by["Database-like mix, slowest 1%"]["more_is_better"] is False
+
+
+def test_a_finished_test_says_so_and_carries_who_paid_and_its_report(tmp_path: Path) -> None:
+    res = tmp_path / "results"
+    res.mkdir()
+    for i, label in enumerate(["over", "over", "going"]):
+        (res / f"{i}.json").write_text(json.dumps(result(label, f"2026-12-1{i}T00:00:00Z", True)), encoding="utf-8")
+    p = servers_file(tmp_path, ["over", "going"])
+    listed = json.loads(p.read_text(encoding="utf-8"))
+    listed["servers"][0].update(finished=True, paid_by="pendar", in_use=True, report="some-report")
+    listed["servers"][1].update(paid_by="provider")
+    p.write_text(json.dumps(listed), encoding="utf-8")
+    over, going = bp.build([res], p)["servers"]
+
+    assert (over["finished"], over["paid_by"], over["in_use"], over["report"]) == (True, "pendar", True, "some-report")
+    assert (over["first"], over["last"]) == ("2026-12-10T00:00:00Z", "2026-12-11T00:00:00Z")  # its own last run
+    assert (going["finished"], going["paid_by"], going["in_use"]) == (False, "provider", False)
+    assert "report" not in going
+
+
+def test_an_unknown_payer_stops_the_build(tmp_path: Path) -> None:
+    res = tmp_path / "results"
+    res.mkdir()
+    (res / "0.json").write_text(json.dumps(result("a", "2026-12-10T00:00:00Z", True)), encoding="utf-8")
+    p = servers_file(tmp_path, ["a"])
+    listed = json.loads(p.read_text(encoding="utf-8"))
+    listed["servers"][0]["paid_by"] = "someone"
+    p.write_text(json.dumps(listed), encoding="utf-8")
+    try:
+        bp.build([res], p)
+    except ValueError as exc:
+        assert "paid_by" in str(exc)
+    else:
+        raise AssertionError("a payer the page has no words for was accepted")
+
+
+def test_the_real_list_names_a_payer_for_every_server() -> None:
+    servers = json.loads(bp.SERVERS.read_text(encoding="utf-8"))["servers"]
+    assert all(s.get("paid_by") in bp.PAID_BY for s in servers), [s["label"] for s in servers if not s.get("paid_by")]
+    # a finished test names its report only by a plain slug: it goes into an address on the page
+    assert all(s["report"].replace("-", "").isalnum() for s in servers if s.get("report"))
