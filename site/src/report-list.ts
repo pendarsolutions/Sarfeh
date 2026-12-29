@@ -22,6 +22,18 @@ export interface Report {
 
 export const REPORT_LIST: readonly Report[] = [
   {
+    slug: "parspack-server-test",
+    pdf: "Pendar-server-performance-report-ParsPack.pdf",
+    published: "2026-12-29",
+    pages: 9,
+    title: ["تست عملکرد سرور پارس‌پک", "ParsPack server test"],
+    summary: [
+      "سرور کاری خود پندار، ۲۱۸ اجرای کامل و ۴٬۱۲۲ بررسی در ۲۷ روز. شبکه‌اش یک بار هم قطع نشد و پردازنده‌اش یکنواخت ماند. دیسکش در میانه ۵٬۲۵۰ مگابایت بر ثانیه خواند، ولی در ۱۶ اجرا به کمتر از ۸۰٪ آن رسید.",
+      "Pendar's own working server, 218 full runs and 4,122 checks in 27 days. Its network never went down and its CPU stayed even. Its disk read 5,250 MB/s at the median, but in 16 runs fell below 80% of that.",
+    ],
+    servers: [{ provider_id: "parspack", name: ["پارس‌پک", "ParsPack"] }],
+  },
+  {
     slug: "arvancloud-server-test",
     pdf: "Pendar-server-performance-report-ArvanCloud.pdf",
     published: "2026-12-28",

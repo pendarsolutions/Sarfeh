@@ -13,7 +13,8 @@
       "fetch_from": "iran-db",
       "finished": true,
       "paid_by": "pendar",
-      "in_use": true
+      "in_use": true,
+      "report": "parspack-server-test"
     },
     {
       "label": "hostiran-economy",
