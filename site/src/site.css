@@ -3,6 +3,12 @@
  * Forked from the app (apps/web/src/styles.css and experience.css) on 9 Nov 2026: base, brand marks, buttons,
  * badges, the share bar and the landing page. The site is free to diverge from the app from here on.
  */
+/* the pen of the notes on the reports page: fetched only where a note is shown */
+@font-face {
+  font-family: "Playpen Sans Arabic";
+  src: url("./fonts/PlaypenSansArabic.woff2") format("woff2");
+  font-display: swap;
+}
 @font-face {
   font-family: "Estedad";
   src: url("@pendar/fonts/Estedad-wght.woff2") format("woff2");
@@ -2235,7 +2241,7 @@ ul.plain {
 }
 .rp-item {
   display: grid;
-  grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+  grid-template-columns: 17rem minmax(0, 1fr);
   align-items: center;
   gap: var(--spacing-10);
   padding: var(--spacing-8);
@@ -2243,40 +2249,119 @@ ul.plain {
   border: 1px solid var(--color-line-default);
   border-radius: var(--radius-card);
 }
-/* the report's first page, lying a little askew on the pages under it */
-.rp-cover {
+/* The note beside a report: its finding as if written by hand, on a paper of its own kind (report-list.ts, `note`).
+   Paper and ink keep their colours in both themes: it is a thing lying on the page, not part of the page. */
+.rp-note {
+  --tilt: -3deg;
+  --paper: #f8f6f0;
   position: relative;
-  display: block;
-  transform: rotate(-2.5deg);
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  inline-size: 16.4rem;
+  max-inline-size: 100%;
+  padding: 1.4rem 1.4rem 1.3rem;
+  background: var(--paper);
+  color: #171d1d;
+  text-decoration: none;
+  transform: rotate(var(--tilt));
+  box-shadow:
+    0 16px 28px -12px rgb(0 0 0 / 0.55),
+    0 2px 3px rgb(0 0 0 / 0.22);
 }
-[dir="ltr"] .rp-cover {
-  transform: rotate(2.5deg);
+.rp-note-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1.5;
 }
-.rp-cover::before,
-.rp-cover::after {
+.rp-note-name .logo-tile {
+  flex: none;
+  padding: 3px;
+  background: #fff;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.rp-pen {
+  font-family: "Playpen Sans Arabic", "Estedad", sans-serif;
+  font-size: 1.42rem;
+  font-weight: 400;
+  line-height: 1.55;
+  white-space: pre-line;
+  -webkit-text-stroke: 0.6px currentColor;
+}
+.rp-pen-blue {
+  color: #1d3fa8;
+}
+.rp-pen-red {
+  color: #c93621;
+  -webkit-text-stroke-width: 0.9px;
+}
+.rp-pen-big {
+  font-size: 2.15rem;
+  line-height: 1.4;
+}
+.rp-note-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.rp-note-quote b {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.8;
+}
+.rp-note-quote small {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #7a726a;
+}
+.rp-note-rule {
+  block-size: 2px;
+  margin-block: 0.45rem 0.25rem;
+  background: #171d1d;
+}
+/* a yellow sticky note, held by a strip of tape */
+.rp-note-sticky {
+  --paper: #f6de6e;
+  min-block-size: 16.4rem;
+}
+/* a page from a lined notebook, its margin line on the side writing starts from */
+.rp-note-lined {
+  --tilt: 2deg;
+  min-block-size: 16.8rem;
+  padding-block-start: 1.6rem;
+  background: repeating-linear-gradient(var(--paper) 0 35px, #b9cbe4 35px 36.5px);
+  border-inline-start: 3px double #e2a3a0;
+}
+/* a notice taped up by its top corners */
+.rp-note-taped {
+  --tilt: -1.5deg;
+  padding-block-start: 1.9rem;
+}
+.rp-note-sticky::before,
+.rp-note-taped::before,
+.rp-note-taped::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: 2px;
-  background: #f4f1ea;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
-  transform: rotate(4deg) translate(6px, 3px);
+  inset-block-start: -12px;
+  inset-inline-start: calc(50% - 43px);
+  inline-size: 86px;
+  block-size: 26px;
+  background: rgb(226 208 150 / 0.85);
+  transform: rotate(-2deg);
 }
-.rp-cover::after {
-  background: #e7e2d7;
-  transform: rotate(8deg) translate(11px, 7px);
-  z-index: -1;
+.rp-note-taped::before {
+  inset-inline-start: 30px;
+  transform: rotate(3deg);
 }
-.rp-cover img {
-  position: relative;
-  z-index: 1;
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  border-radius: 2px;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.14),
-    0 14px 30px -14px rgb(0 0 0 / 0.6);
+.rp-note-taped::after {
+  inset-inline: auto 34px;
+  transform: rotate(-5deg);
 }
 .rp-copy {
   display: flex;
@@ -2327,9 +2412,8 @@ ul.plain {
     gap: var(--spacing-8);
     padding: var(--spacing-5);
   }
-  .rp-cover {
-    inline-size: min(190px, 60%);
-    margin-inline: auto;
+  .rp-note {
+    margin-block-start: var(--spacing-3);
   }
 }
 
@@ -3609,7 +3693,7 @@ ul.plain {
   .pr-offer,
   .pr-event,
   .rp-item,
-  .rp-cover {
+  .rp-note {
     transition:
       transform var(--duration-base) var(--ease-standard),
       border-color var(--duration-base) var(--ease-standard);
@@ -3623,8 +3707,8 @@ ul.plain {
     .rp-item:hover {
       border-color: var(--color-line-control);
     }
-    /* the report straightens and lifts off its pile as the card is pointed at */
-    .rp-item:hover .rp-cover {
+    /* the note straightens and lifts as the card is pointed at */
+    .rp-item:hover .rp-note {
       transform: rotate(0deg) translateY(-4px);
     }
     .pr-offer:first-child:hover {

@@ -20,7 +20,6 @@ export const REPORTS = `${BASE}reports/`;
 export const PENDAR_REPORTS = "https://pendarsolutions.ir/reports/";
 export const report = (slug: string) => `${PENDAR_REPORTS}${slug}/`;
 export const reportPdf = (slug: string, file: string) => `${PENDAR_REPORTS}${slug}/${file}`;
-export const reportCover = (slug: string) => `${BASE}reports/${slug}.png`;
 /** the owner's pages, behind the password: price submissions, and the visit counts deploy/sarfeh-site/stats.py writes */
 export const ADMIN = `${BASE}admin/`;
 export const ADMIN_VISITS = `${BASE}admin/visits/`;
