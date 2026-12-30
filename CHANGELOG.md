@@ -7,6 +7,12 @@ and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a min
 
 ### Added
 
+- **Customers' experiences of a provider**, a tab of the price page (`?view=experiences`): a customer says what they
+  run there and for how long, gives three marks out of five (stability, support, no billing surprises) and writes a
+  few lines. Nothing is shown before the owner has read it on the admin page; a filter flags insults, accusations,
+  links and contact details for that reading, through spacing, spelling and Latin-letter tricks. A provider can
+  answer under an experience, and its answer waits for the owner too. No address is stored, only a keyed hash of it.
+  See `docs/customer-experiences.md`.
 - **Sepehr Sabz** (سپهر سبز), which asked to be listed: its six Iran VPS plans, sold over three uplinks (TIC,
   Asiatech, Respina), read from its store's plan pages. Its plans come with 10 or 20 GB of disk and more is bought
   per GB on the order form, so the reader asks that form for its summary: the price of a GB of disk (5,000 Toman),

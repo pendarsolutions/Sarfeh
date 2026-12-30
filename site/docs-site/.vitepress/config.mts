@@ -65,6 +65,7 @@ const enSidebar: DefaultTheme.SidebarItem[] = [
       { text: "Architecture", link: "/architecture" },
       { text: "Provider adapters", link: "/provider-adapters" },
       { text: "Price submissions (server side)", link: "/provider-submissions" },
+      { text: "Customers' experiences", link: "/customer-experiences" },
       { text: "AI safety", link: "/ai-safety" },
       { text: "The shared Bale bot", link: "/relay" },
     ],
@@ -89,6 +90,7 @@ const faSidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: "خواندن صفحه قیمت", link: "/fa/price-page" },
       { text: "ثبت قیمت برای ارائه‌دهنده‌ها", link: "/fa/submitting-prices" },
+      { text: "تجربه‌ی مشتری‌ها", link: "/fa/customer-experiences" },
       { text: "سیاست تست عملکرد سرورها", link: "/fa/performance-policy" },
     ],
   },
