@@ -79,7 +79,7 @@ interface PriceData {
 }
 interface PerfData {
   generated_at: string;
-  servers: { label: string; provider_id: string; name_fa: string; name_en: string; first: string }[];
+  servers: { label: string; provider_id: string; name_fa: string; name_en: string; first: string; finished?: boolean }[];
 }
 interface ChangeEvent {
   at: string;
@@ -151,6 +151,13 @@ function useSceneProgress(root: RefObject<HTMLElement | null>) {
 
 const at = (v: number) => ({ "--at": v }) as CSSProperties;
 const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
+
+/** The sentence for a change: with its typical percentage only when the change record has one. */
+function changeLine(direction: string | null | undefined, hasPercent: boolean): Key {
+  if (direction === "up") return hasPercent ? "stUp" : "stUpPlain";
+  if (direction === "down") return hasPercent ? "stDown" : "stDownPlain";
+  return "stMixed";
+}
 
 function Scene({ title, body, children }: { title: Key; body: Key; children: ReactNode }) {
   const { t } = useT();
@@ -506,7 +513,9 @@ export function Story() {
                     <i key={d} data-done={d < s.day || undefined} style={{ "--d": d } as CSSProperties} />
                   ))}
                 </span>
-                <span className="st-day-text">{s.day >= 7 ? t("stWeekDone") : fill(t("stDay"), { d: n(s.day) })}</span>
+                <span className="st-day-text">
+                  {s.finished ? t("stTestDone") : s.day >= 7 ? t("stWeekDone") : fill(t("stDay"), { d: n(s.day) })}
+                </span>
               </li>
             ))}
           </ul>
@@ -530,7 +539,7 @@ export function Story() {
                   {name(e.provider_id)}
                 </strong>
                 <span>
-                  {fill(t(e.direction === "up" ? "stUp" : e.direction === "down" ? "stDown" : "stMixed"), {
+                  {fill(t(changeLine(e.direction, e.typical_percent != null)), {
                     n: n(e.counts?.changed ?? 0),
                     pct: n(e.typical_percent ?? ""),
                   })}

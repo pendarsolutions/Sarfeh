@@ -372,7 +372,8 @@ export function Submit() {
                 <>
                   <p className={sheetErrors.length ? "sb-error" : "sb-ok"}>
                     {fill(t("sbPlansFound"), { n: n(preview.plans.length) })}
-                    {" · "}
+                    {/* not a middle dot in Persian: before a Persian digit it reads as a zero */}
+                    {lang === "fa" ? "؛ " : " · "}
                     {sheetErrors.length ? fill(t("sbHasErrors"), { n: n(sheetErrors.length) }) : t("sbNoErrors")}
                   </p>
                   {sheetErrors.filter((i) => i.row === null).length > 0 && (

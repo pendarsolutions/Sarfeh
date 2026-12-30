@@ -935,8 +935,29 @@ ul.plain {
   color: inherit;
   text-decoration: none;
 }
+/* on a phone or tablet the links take a row of their own under the name, and scroll sideways if they don't fit */
 @media (max-width: 960px) {
+  .lp-nav {
+    row-gap: var(--spacing-2);
+  }
   .lp-links {
+    order: 3;
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
+    gap: var(--spacing-5);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    white-space: nowrap;
+    /* room for the current page's mark under its link, which the scroll box would otherwise cut */
+    padding-block-end: var(--spacing-2);
+    /* the last link fades where more are waiting past the edge */
+    mask-image: linear-gradient(to left, transparent, #000 var(--spacing-6));
+  }
+  [dir="rtl"] .lp-links {
+    mask-image: linear-gradient(to right, transparent, #000 var(--spacing-6));
+  }
+  .lp-links::-webkit-scrollbar {
     display: none;
   }
 }
@@ -1344,6 +1365,14 @@ ul.plain {
   content: "·";
   margin-inline-end: var(--spacing-2);
   color: var(--color-ink-muted);
+}
+/* in Persian a comma after each size, not a dot before the next: beside Persian digits a middle dot reads as a zero
+   ("· ۴ گیگابایت" as "۰۴ گیگابایت"), and at the start of a wrapped line it hangs alone */
+[dir="rtl"] .pr-specs bdi + bdi::before {
+  content: none;
+}
+[dir="rtl"] .pr-specs bdi:has(+ bdi)::after {
+  content: "،";
 }
 .pr-terms {
   list-style: none;
@@ -2815,6 +2844,12 @@ ul.plain {
   position: sticky;
   top: 0;
   z-index: 10;
+}
+/* with its links on a second row the header is too tall to keep over a phone's screen while the scenes play */
+@media (max-width: 960px) {
+  .lp-story .lp-nav {
+    position: static;
+  }
 }
 
 /* ---- the opening */
