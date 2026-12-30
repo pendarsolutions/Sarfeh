@@ -4,6 +4,7 @@
  * (docs/provider-submissions.md).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ExperiencesAdmin } from "./AdminExperiences";
 import { formatWhole, localizeDigits } from "./format";
 import { ADMIN, ADMIN_LIVE, ADMIN_LIVE_JSON, ADMIN_VISITS } from "./links";
 import { PlanTable, Shell } from "./Shell";
@@ -539,6 +540,8 @@ export function Admin() {
           {t("adEmailOff")}
         </p>
       )}
+
+      {!open && status && <ExperiencesAdmin providers={status.providers} />}
 
       {!open && status?.reads && <ReadsView status={status} />}
 

@@ -3751,3 +3751,318 @@ ul.plain {
     }
   }
 }
+
+/* ---- Customers' experiences of a provider: a tab of the price page (src/Experiences.tsx), and the owner's reading
+   of them on the admin page (src/AdminExperiences.tsx) ---- */
+/* the way in from an offer on the price list */
+.pr-xp {
+  grid-column: 2 / -1;
+  justify-self: start;
+  font: var(--type-caption);
+}
+.xp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+.xp-head h2 {
+  margin: 0 0 var(--spacing-2);
+  font: var(--type-heading-small);
+}
+.xp-head p {
+  margin: 0;
+  max-inline-size: 70ch;
+  color: var(--color-ink-muted);
+}
+/* a provider as a chip: its logo, its name, and how many experiences it has */
+.xp-pick .pr-chip span {
+  gap: var(--spacing-2);
+  font: var(--type-label);
+}
+.xp-pick .pr-chip b {
+  padding-inline: var(--spacing-1);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-plaster);
+  color: var(--color-ink-default);
+  font: var(--type-caption);
+  font-weight: var(--font-weight-bold);
+}
+.xp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  padding-block-start: var(--spacing-6);
+  border-block-start: 1px solid var(--color-line-default);
+}
+.xp-panel > h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin: 0;
+  font: var(--type-heading-small);
+}
+.xp-panel > h2 small {
+  font: var(--type-body-small);
+  color: var(--color-ink-muted);
+}
+.xp-panel > .note,
+.xp-none {
+  margin: 0;
+}
+.xp-none {
+  padding: var(--spacing-5);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-card);
+}
+/* a mark out of five, laid as five bricks; --fill is how much of a brick is laid (an average's last one in part) */
+.xp-bricks {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+.xp-bricks i {
+  inline-size: var(--spacing-4);
+  block-size: var(--spacing-2);
+  background: linear-gradient(to right, var(--color-action-default) calc(var(--fill, 0) * 100%), var(--color-line-default) 0);
+}
+[dir="rtl"] .xp-bricks i {
+  background: linear-gradient(to left, var(--color-action-default) calc(var(--fill, 0) * 100%), var(--color-line-default) 0);
+}
+.xp-sum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--spacing-4);
+  margin: 0;
+}
+.xp-sum div {
+  padding: var(--spacing-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-card);
+}
+.xp-sum dt {
+  font: var(--type-label);
+  color: var(--color-ink-muted);
+}
+.xp-sum dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  margin: var(--spacing-1) 0 0;
+  font: var(--type-heading-small);
+}
+.xp-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xp-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: var(--spacing-5);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+}
+.xp-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1) var(--spacing-3);
+}
+.xp-who strong {
+  font: var(--type-action);
+}
+.xp-who time {
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+}
+.xp-about {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font: var(--type-label);
+}
+.xp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.xp-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.xp-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-5);
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+}
+.xp-reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin-block-start: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--color-success-surface);
+  border-radius: var(--radius-card);
+}
+.xp-answer-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  font: var(--type-caption);
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-1);
+  cursor: pointer;
+}
+.xp-answer-link:hover {
+  color: var(--color-ink-action);
+}
+.xp-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-5);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-card);
+}
+.xp-form h3 {
+  margin: 0;
+  font: var(--type-heading-small);
+}
+.xp-form .note {
+  margin: 0;
+}
+.xp-form textarea {
+  padding-block: var(--spacing-2);
+  resize: vertical;
+}
+.xp-answer {
+  margin-block-start: var(--spacing-2);
+  padding: var(--spacing-4);
+}
+.xp-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-1) var(--spacing-4);
+}
+.xp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+/* never shown, never reached with the keyboard: only a robot fills it in */
+.xp-trap {
+  position: absolute;
+  inset-inline-start: -200vw;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+.xp-mark-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--spacing-4);
+}
+.xp-mark {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.xp-mark legend {
+  padding: 0;
+  font: var(--type-label);
+}
+/* five radio buttons drawn as bricks: each covers its brick, so a brick is the whole of what is pressed */
+.xp-mark-bricks {
+  display: inline-flex;
+  gap: var(--spacing-1);
+}
+.xp-mark-bricks label {
+  position: relative;
+  inline-size: var(--spacing-10);
+  block-size: var(--spacing-6);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-control);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-standard), border-color var(--duration-quick) var(--ease-standard);
+}
+.xp-mark-bricks label[data-on],
+.xp-mark-bricks:hover label:has(~ label:hover),
+.xp-mark-bricks label:hover {
+  background: var(--color-action-default);
+  border-color: var(--color-action-default);
+}
+/* while a mark is being picked, the bricks past the pointer show what the pick would leave */
+.xp-mark-bricks:hover label:hover ~ label {
+  background: var(--color-surface-raised);
+  border-color: var(--color-line-control);
+}
+.xp-mark-bricks input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.xp-mark-bricks label:has(input:focus-visible) {
+  outline: 2px solid var(--color-ink-action);
+  outline-offset: 2px;
+}
+.xp-mark-word {
+  font: var(--type-caption);
+  color: var(--color-ink-muted);
+}
+.ax h2 {
+  margin: 0;
+  font: var(--type-heading-small);
+}
+.ax-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-default);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+.ax-item[data-marked] {
+  border-color: var(--color-action-default);
+}
+.ax-item .note {
+  margin: 0;
+}
+.ax-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.ax-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-card);
+}

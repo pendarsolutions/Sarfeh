@@ -7,11 +7,12 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Lockup, PoweredBy } from "./Brand";
+import { ExperienceLink, ExperienceLinks, ExperiencesView, type ExperiencesFile } from "./Experiences";
 import { Icon } from "./Icon";
 import { ProviderLogo } from "./Logo";
 import { formatWhole, localizeDigits } from "./format";
 import type { Lang } from "./lang";
-import { CATALOG, CHANGES_JSON, CPU_MODEL, HOME, LICENSE, PERFORMANCE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, REPORTS, SUBMIT, WRONG_PRICE, docs } from "./links";
+import { CATALOG, CHANGES_JSON, CPU_MODEL, EXPERIENCES_JSON, HOME, LICENSE, PERFORMANCE, PRICES, PRICES_JSON, PRICING_MODEL, REPO, REPORTS, SUBMIT, WRONG_PRICE, docs } from "./links";
 import { at, transition, useReveal } from "./motion";
 import { useT, type Key } from "./strings";
 
@@ -158,7 +159,7 @@ interface Changes {
   events: ChangeEvent[];
 }
 type Want = { cpu: number | null; ram: number | null; disk: number | null };
-type View = "prices" | "paas" | "changes";
+type View = "prices" | "paas" | "changes" | "experiences";
 /** How many rows of one event show before "show more". */
 const ROWS_SHOWN = 6;
 type SpecField = "cpu_cores" | "ram_gb" | "storage_gb" | "included_traffic_gb";
@@ -393,6 +394,7 @@ function OfferRow({ offer, rank, size, table }: { offer: Offer; rank: number; si
           )}
         </p>
       )}
+      <ExperienceLink id={offer.provider_id} />
     </li>
   );
 }
@@ -742,13 +744,24 @@ function ChangesView({ changes }: { changes: Changes }) {
   );
 }
 
-/** Which part of the page an address asks for: ?view=changes (or the #changes that older links carry), ?view=paas. */
+/** Which part of the page an address asks for: ?view=changes (or the #changes that older links carry), ?view=paas,
+ *  ?view=experiences (with &provider=liara for one provider's). */
 function viewFromAddress(): View {
   const v = new URLSearchParams(window.location.search).get("view");
+  if (v === "experiences") return "experiences";
   return v === "changes" || window.location.hash === "#changes" ? "changes" : v === "paas" ? "paas" : "prices";
 }
-const VIEW_ORDER: View[] = ["prices", "paas", "changes"];
-const TAB_LABEL: Record<View, Key> = { prices: "prTabPrices", paas: "prTabPaas", changes: "prTabChanges" };
+const VIEW_ORDER: View[] = ["prices", "paas", "changes", "experiences"];
+const TAB_LABEL: Record<View, Key> = { prices: "prTabPrices", paas: "prTabPaas", changes: "prTabChanges", experiences: "xpTab" };
+/** The address of the page with these parameters set (null takes one away), the rest kept. */
+function addressWith(changes: Record<string, string | null>): string {
+  const params = new URLSearchParams(window.location.search);
+  for (const [k, v] of Object.entries(changes)) {
+    if (v === null) params.delete(k);
+    else params.set(k, v);
+  }
+  return `?${params}`;
+}
 
 export function Prices() {
   const { t, lang, setLang } = useT();
@@ -756,14 +769,20 @@ export function Prices() {
   const [failed, setFailed] = useState(false);
   const [changes, setChanges] = useState<Changes | null>(null);
   const [view, setView] = useState<View>(viewFromAddress);
+  // customers' experiences: the approved ones, and the provider whose experiences are open
+  const [experiences, setExperiences] = useState<ExperiencesFile | null>(null);
+  const [about, setAbout] = useState<string | null>(() => new URLSearchParams(window.location.search).get("provider"));
   // after a tab change the new part moves in as a whole, so the rows inside it don't arrive one by one as well; and
   // where there are no view transitions, it says from which side, for site.css to bring it in from there
   const [switched, setSwitched] = useState(false);
   const [moved, setMoved] = useState<"fwd" | "back" | null>(null);
   // the sections under the list wait for it, so they rise as they scroll in rather than while it loads
   useReveal(table !== null || failed);
-  // the tabs there is something to show in: the container platforms and the changes are extras
-  const views = VIEW_ORDER.filter((v) => v === "prices" || (v === "paas" ? !!table?.paas?.plans.length : changes !== null));
+  // the tabs there is something to show in: the container platforms and the changes are extras, and the experiences
+  // need the list of providers
+  const views = VIEW_ORDER.filter(
+    (v) => v === "prices" || (v === "paas" ? !!table?.paas?.plans.length : v === "changes" ? changes !== null : table !== null),
+  );
 
   // the address names the part on screen, so a link to the changes opens the changes
   const show = (next: View) => {
@@ -777,11 +796,25 @@ export function Prices() {
       change();
       setMoved(dir);
     }
-    const params = new URLSearchParams(window.location.search);
-    if (next === "prices") params.delete("view");
-    else params.set("view", next);
-    window.history.replaceState(null, "", `?${params}`);
+    window.history.replaceState(null, "", addressWith({ view: next === "prices" ? null : next, ...(next === "experiences" ? {} : { provider: null }) }));
   };
+  const pickProvider = (id: string) => {
+    setAbout(id);
+    window.history.replaceState(null, "", addressWith({ view: "experiences", provider: id }));
+  };
+  const experienceLinks = useMemo(
+    () => ({
+      counts: Object.fromEntries(Object.entries(experiences?.providers ?? {}).map(([id, p]) => [id, p.count])),
+      href: (id: string) => addressWith({ view: "experiences", provider: id }),
+      open: (id: string) => {
+        show("experiences");
+        pickProvider(id);
+        document.getElementById("top")?.scrollIntoView();
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [experiences, view],
+  );
 
   useEffect(() => {
     let live = true;
@@ -793,6 +826,11 @@ export function Prices() {
     fetch(CHANGES_JSON)
       .then((r) => (r.ok ? r.json() : null))
       .then((data: Changes | null) => live && data && data.events?.length > 0 && setChanges(data))
+      .catch(() => undefined);
+    // so are the experiences: without the file the tab still has its form
+    fetch(EXPERIENCES_JSON, { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: ExperiencesFile | null) => live && data && typeof data.providers === "object" && setExperiences(data))
       .catch(() => undefined);
     return () => {
       live = false;
@@ -853,9 +891,15 @@ export function Prices() {
           <div className="pr-panel" key="paas" data-dir={moved ?? undefined} data-switched={switched || undefined}>
             <PaasView paas={table.paas} />
           </div>
+        ) : view === "experiences" && table ? (
+          <div className="pr-panel" key="experiences" data-dir={moved ?? undefined} data-switched={switched || undefined}>
+            <ExperiencesView providers={table.providers} data={experiences} picked={about} onPick={pickProvider} />
+          </div>
         ) : table ? (
           <div className="pr-panel" key="prices" data-dir={moved ?? undefined} data-switched={switched || undefined}>
-            <Comparison table={table} />
+            <ExperienceLinks.Provider value={experienceLinks}>
+              <Comparison table={table} />
+            </ExperienceLinks.Provider>
           </div>
         ) : (
           <p role="status">{t(failed ? "prError" : "prLoading")}</p>
