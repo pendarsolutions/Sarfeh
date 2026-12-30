@@ -1,4 +1,4 @@
-"""The submission service: the public endpoints providers use, and the owner's, behind nginx's password.
+"""The submission service: the public endpoints providers and visitors use, and the owner's, behind nginx's password.
 
     uvicorn --factory finops_submit.app:create_app --host 0.0.0.0 --port 8000
 
@@ -6,8 +6,9 @@ nginx passes /sarfeh/api/<path> here as /<path> (deploy/sarfeh-site/site.conf). 
 X-Sarfeh-Admin header nginx adds after the password check; without the right one (the state's admin-secret file) they
 are refused, since other projects' containers can reach this one on the shared Docker network. Settings come from
 the environment: SARFEH_STATE_DIR (the reader's state folder), SARFEH_WWW_DIR (the site's files: prices.json and
-changes.json are rewritten there on approval), SARFEH_PUBLIC_URL (https://pendarsolutions.ir/sarfeh). See
-docs/provider-submissions.md.
+changes.json are rewritten there on approval, and experiences.json when the owner decides on a customer's
+experience), SARFEH_PUBLIC_URL (https://pendarsolutions.ir/sarfeh). See docs/provider-submissions.md and
+docs/customer-experiences.md.
 """
 
 from __future__ import annotations
@@ -30,11 +31,12 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Upload
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel
 
-from . import notify
+from . import experience, notify
 from .catalog import diff, to_rows
 from .form import PROVIDER_ID, FormError, email_matches_website, suggest_provider_id, validate
 from .sheet import MAX_BYTES, TRAFFIC_MODES, Unreadable, read, template
 from .store import Store
+from .textcheck import flags
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 import price_feed  # noqa: E402
@@ -98,12 +100,25 @@ class Reject(BaseModel):
     note: str = ""
 
 
+class ProviderReply(BaseModel):
+    text: str = ""
+
+
+#: what the owner's Telegram message calls each flag (finops_submit.textcheck)
+FLAG_FA = {"word": "واژه‌ی فهرست", "accusation": "اتهام", "link": "لینک", "contact": "راه تماس"}
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     store = Store(settings.state_dir)
+    experiences = experience.Experiences(settings.state_dir)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.settings, app.state.store = settings, store
+    app.state.settings, app.state.store, app.state.experiences = settings, store, experiences
     previews, sends, verifies = Limiter(60, 3600), Limiter(6, 3600), Limiter(30, 3600)
+    # a customer writes a few experiences at most; a provider may have several to answer
+    notes, answers = Limiter(5, 3600), Limiter(20, 3600)
+    if settings.www_dir.is_dir() and not (settings.www_dir / "experiences.json").exists():
+        experiences.write_public(settings.www_dir)  # the price page reads it from its first day
     origin = "{0.scheme}://{0.netloc}".format(urlsplit(settings.public_url))
     approving = threading.Lock()
     template_bytes: list[bytes] = []
@@ -121,7 +136,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not secret or not hmac.compare_digest(given.encode(), secret.encode()):
             raise HTTPException(403, _msg("دسترسی ندارید.", "Not allowed."))
         sent_from = request.headers.get("origin")
-        if request.method == "POST" and sent_from and sent_from != origin:
+        if request.method in ("POST", "PUT") and sent_from and sent_from != origin:
             raise HTTPException(403, _msg("از این صفحه پذیرفته نیست.", "Not accepted from this page."))
 
     # ------------------------------------------------------------------------------------------- public
@@ -186,7 +201,115 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             _tell_owner(settings, sub["form"], len(sub["plans"]), confirmed=True)
         return RedirectResponse(f"{settings.public_url}/submit/?verified={1 if sub else 0}", status_code=303)
 
+    @app.post("/experiences", status_code=201)
+    async def write_experience(request: Request) -> Any:
+        """A customer's experience of a provider (finops_submit.experience): kept for the owner, never shown unread."""
+        sent_from = request.headers.get("origin")
+        if sent_from and sent_from != origin:
+            raise HTTPException(403, _msg("از این صفحه پذیرفته نیست.", "Not accepted from this page."))
+        address = _client(request)
+        notes.check(address)
+        try:
+            raw = json.loads(await request.body())
+        except ValueError:
+            raw = None
+        if isinstance(raw, dict) and raw.get("website"):
+            # a field no person sees, filled in: a robot. It gets the same answer as a person, and nothing is kept.
+            return {"status": "pending"}
+        snap = rp.snapshot_from(rp._load_state(settings.state_path), datetime.now(UTC))
+        try:
+            form = experience.validate(raw, set(snap.policy["providers"]) & set(snap.providers))
+        except FormError as exc:
+            return JSONResponse({"detail": {"errors": exc.errors}}, status_code=422)
+        who = experiences.address_hash(address)
+        if experiences.already(who, form["provider_id"]):
+            raise HTTPException(409, _msg("از این نشانی به‌تازگی تجربه‌ای برای این ارائه‌دهنده ثبت شده است.",
+                                          "An experience of this provider was sent from this address recently."))
+        exp = experiences.create(form, who)
+        provider = snap.providers[form["provider_id"]]
+        found = "، ".join(FLAG_FA[f] for f in exp["flags"]) or "چیزی پیدا نشد"
+        notify.notify_owner(
+            settings.state_dir,
+            f"تجربه‌ی تازه در صرفه، منتظر خواندن شما\nدرباره‌ی: {provider.name_fa or provider.name_en}\n"
+            f"از: {form['name']}\nفیلتر: {found}\n\n«{form['text']}»",
+            ("خواندن و تصمیم", f"{settings.public_url}/admin/?experience={exp['id']}"))
+        return {"status": "pending"}
+
+    @app.post("/experiences/{eid}/reply", status_code=201)
+    async def answer_experience(eid: str, request: Request) -> Any:
+        """A provider's answer to a published experience: it waits for the owner too."""
+        sent_from = request.headers.get("origin")
+        if sent_from and sent_from != origin:
+            raise HTTPException(403, _msg("از این صفحه پذیرفته نیست.", "Not accepted from this page."))
+        answers.check(_client(request))
+        try:
+            raw = json.loads(await request.body())
+        except ValueError:
+            raw = None
+        if isinstance(raw, dict) and raw.get("website"):
+            return {"status": "pending"}
+        exp = experiences.get(eid)
+        if exp is None or exp["status"] != "approved":
+            raise HTTPException(404, _msg("این تجربه پیدا نشد.", "No such experience."))
+        try:
+            answer = experience.validate_reply(raw)
+        except FormError as exc:
+            return JSONResponse({"detail": {"errors": exc.errors}}, status_code=422)
+        snap = rp.snapshot_from(rp._load_state(settings.state_path), datetime.now(UTC))
+        provider = snap.providers.get(exp["provider_id"])
+        answer["email_at_website"] = experience.email_at(answer["email"], getattr(provider, "website", None))
+        answer["flags"] = flags(answer["name"], answer["text"], state_dir=settings.state_dir)
+        answer["sent_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+        experiences.reply_waiting(eid, answer)
+        named = (provider.name_fa or provider.name_en) if provider else exp["provider_id"]
+        at_site = "ایمیل از دامنه‌ی خود ارائه‌دهنده است" if answer["email_at_website"] else "ایمیل از دامنه‌ی ارائه‌دهنده نیست"
+        notify.notify_owner(
+            settings.state_dir,
+            f"پاسخ ارائه‌دهنده به یک تجربه در صرفه، منتظر خواندن شما\n"
+            f"درباره‌ی: {named}\n"
+            f"از: {answer['name']} ({answer['email']})\n{at_site}\n\n«{answer['text']}»",
+            ("خواندن و تصمیم", f"{settings.public_url}/admin/?experience={eid}"))
+        return {"status": "pending"}
+
     # -------------------------------------------------------------------------------------------- admin
+
+    @app.get("/admin/experiences", dependencies=[Depends(admin)])
+    def list_experiences() -> Any:
+        return {"experiences": experiences.all()}
+
+    @app.post("/admin/experiences/{eid}/{decision}", dependencies=[Depends(admin)])
+    def decide_experience(eid: str, decision: str) -> Any:
+        status = {"approve": "approved", "reject": "rejected", "remove": "removed"}.get(decision)
+        if status is None or experiences.get(eid) is None:
+            raise HTTPException(404, _msg("این تجربه پیدا نشد.", "No such experience."))
+        if not experiences.decide(eid, status):
+            raise HTTPException(409, _msg("وضعیت این تجربه عوض شده؛ صفحه را تازه کنید.",
+                                          "This experience has changed; reload the page."))
+        experiences.write_public(settings.www_dir)
+        return {"status": status}
+
+    @app.post("/admin/experiences/{eid}/reply/{decision}", dependencies=[Depends(admin)])
+    def decide_reply(eid: str, decision: str) -> Any:
+        """Publish the provider's answer that waits under an experience, or drop it."""
+        if decision not in ("publish", "discard"):
+            raise HTTPException(404, _msg("این تجربه پیدا نشد.", "No such experience."))
+        done = experiences.publish_reply(eid) if decision == "publish" else experiences.reply_waiting(eid, None)
+        if not done:
+            raise HTTPException(409, _msg("پاسخی منتظر نیست؛ صفحه را تازه کنید.", "No answer is waiting; reload the page."))
+        experiences.write_public(settings.www_dir)
+        return {"reply": (experiences.get(eid) or {}).get("reply")}
+
+    @app.put("/admin/experiences/{eid}/reply", dependencies=[Depends(admin)])
+    def reply_to_experience(eid: str, body: ProviderReply) -> Any:
+        """The provider's answer, put under the experience by the owner, who knows it came from the provider."""
+        text = " ".join(body.text.split())
+        if len(text) > experience.REPLY_MAX:
+            raise HTTPException(400, _msg("پاسخ از ۶۰۰ حرف بیشتر است.", "The answer is longer than 600 characters."))
+        if not experiences.reply(eid, text or None):
+            raise HTTPException(409, _msg("فقط زیر تجربه‌ی منتشرشده می‌شود پاسخ گذاشت.",
+                                          "An answer can only go under a published experience."))
+        experiences.write_public(settings.www_dir)
+        return {"reply": text or None}
 
     @app.get("/admin/status", dependencies=[Depends(admin)])
     def status() -> Any:

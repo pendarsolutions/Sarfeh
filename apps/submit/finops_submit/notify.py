@@ -1,4 +1,5 @@
-"""What the service sends: email to providers (smtp.json) and a Telegram message to the owner (admin-notify.json).
+"""What the service sends: email to providers (smtp.json) and a Telegram message to the owner (admin-notify.json),
+for a new price submission and for a customer's experience waiting to be read.
 
 Both are optional files beside the reader's state. Without smtp.json nothing is emailed, and the service says so
 wherever it matters (a submission goes straight to review, unconfirmed; a rejection note isn't sent). A message that
@@ -58,16 +59,19 @@ def send_email(state_dir: Path, to: str, subject: str, body: str) -> bool:
         return False
 
 
-def notify_owner(state_dir: Path, text: str) -> bool:
+def notify_owner(state_dir: Path, text: str, button: tuple[str, str] | None = None) -> bool:
+    """A Telegram message to the owner; `button` (its words, its address) puts one link under the message."""
     s = _settings(state_dir, "admin-notify.json")
     tg = (s or {}).get("telegram") or {}
     if not (tg.get("token") and tg.get("chat_id")):
         return False
     import httpx
 
+    data = {"chat_id": tg["chat_id"], "text": text, "disable_web_page_preview": "true"}
+    if button:
+        data["reply_markup"] = json.dumps({"inline_keyboard": [[{"text": button[0], "url": button[1]}]]})
     try:
-        r = httpx.post(f"https://api.telegram.org/bot{tg['token']}/sendMessage", timeout=15,
-                       data={"chat_id": tg["chat_id"], "text": text, "disable_web_page_preview": "true"})
+        r = httpx.post(f"https://api.telegram.org/bot{tg['token']}/sendMessage", timeout=15, data=data)
         return r.status_code < 400
     except httpx.HTTPError as exc:
         log.warning("Telegram message failed: %s", type(exc).__name__)
